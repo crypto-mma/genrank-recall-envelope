@@ -12,7 +12,7 @@ import { FRONT_KEYS, frontCategories, HEADLINE, home } from './views/home.ts';
 import type { Raw } from './views/html.ts';
 import { page, type Frame, type PageMeta } from './views/layout.ts';
 import { brandPage, categoryPage, kindPage, messagePage, questionPage, recallPage, verdictText, type OtherBrands, type RankedProduct } from './views/pages.ts';
-import { agencyOf, dotted, genrankNotice, holder, shorten } from './views/parts.ts';
+import { agencyOf, dotted, genrankNotice, holder, shorten, titleOf } from './views/parts.ts';
 
 export interface Env {
   ASSETS: Fetcher;
@@ -270,7 +270,7 @@ async function recallRoute(context: Context, id: string): Promise<Response> {
   return show(
     context,
     {
-      title: `${holder(record)} ${shorten(record.product_name, 44)} 리콜 공표 ${dotted(record.published_date)} (${record.id}) | 리콜 봉투`,
+      title: `${titleOf(record, 44)} 리콜 공표 ${dotted(record.published_date)} (${record.id}) | 리콜 봉투`,
       description: `${dotted(record.published_date)} ${agencyOf(record)} 공표, ${TYPE_LABEL[record.recall_type]}. ${shorten(record.hazard_summary || '사유는 공표 원문에 있어요.', 90)}`,
       og: `/og/recall/${record.id}.png`,
     },

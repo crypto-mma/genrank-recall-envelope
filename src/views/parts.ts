@@ -75,6 +75,12 @@ export const agencyOf = (record: RecallRecord) =>
 
 export const holder = (record: RecallRecord) => record.brand_raw || displayName(record.company_raw) || '사업자 표기 없음';
 
+/** Brand and product, without saying the brand twice when the notice already starts with it. */
+export const titleOf = (record: RecallRecord, limit = Infinity) => {
+  const [who, product] = [holder(record), shorten(record.product_name, limit)];
+  return product.toLowerCase().startsWith(who.toLowerCase()) ? product : `${who} ${product}`;
+};
+
 export const noticeRow = (record: RecallRecord) => html`
   <li class="record">
     <div class="record-when"><time datetime="${record.published_date}">${dotted(record.published_date)}</time>${typeTag(record)}</div>

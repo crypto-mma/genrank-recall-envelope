@@ -19,9 +19,9 @@
 | 9 | ETag 304, `X-GenRank-Stale`, 301 병합, 410 종료 처리 | [`src/genrank/client.ts:194`](src/genrank/client.ts#L194) |
 | 10 | 비어 있음·느림·오류를 화면에 문장으로 표시 | [`src/views/parts.ts:40`](src/views/parts.ts#L40) |
 | | **사용자의 다음 행동 (5점)** | |
-| 11 | 모델명·제조번호·바코드 대조기 | [`src/recalls/match.ts:135`](src/recalls/match.ts#L135) [`src/views/parts.ts:92`](src/views/parts.ts#L92) |
-| 12 | 공표 원문 열기, 교환·환불 문의 문구 복사 | [`src/views/parts.ts:103`](src/views/parts.ts#L103) [`public/app.js:67`](public/app.js#L67) |
-| 13 | 같은 카테고리에서 공표 0건인 추천 브랜드 | [`src/app.ts:208`](src/app.ts#L208) [`src/views/pages.ts:132`](src/views/pages.ts#L132) |
+| 11 | 모델명·제조번호·바코드 대조기 | [`src/recalls/match.ts:135`](src/recalls/match.ts#L135) [`src/views/parts.ts:98`](src/views/parts.ts#L98) |
+| 12 | 공표 원문 열기, 교환·환불 문의 문구 복사 | [`src/views/parts.ts:109`](src/views/parts.ts#L109) [`public/app.js:67`](public/app.js#L67) |
+| 13 | 같은 카테고리에서 공표 0건인 추천 브랜드 | [`src/app.ts:208`](src/app.ts#L208) [`src/views/pages.ts:133`](src/views/pages.ts#L133) |
 | 14 | 내 집 보관함과 재방문 때 새 공표 확인 | [`public/app.js:91`](public/app.js#L91) [`public/app.js:159`](public/app.js#L159) |
 | 15 | 첫 화면의 대표 공표 4건 | [`src/views/home.ts:16`](src/views/home.ts#L16) |
 | 16 | 카메라 바코드 스캔, 안 되면 직접 입력 안내 | [`public/app.js:188`](public/app.js#L188) |
@@ -30,7 +30,7 @@
 | 18 | 자발적 시정·강제 회수·행정처분 구분, 원문 표기도 함께 | [`src/recalls/normalize.ts:47`](src/recalls/normalize.ts#L47) |
 | 19 | 다른 회사 호환품을 브랜드 건수에서 제외 | [`src/recalls/brands.ts:236`](src/recalls/brands.ts#L236) [`tests/recalls.test.mjs:97`](tests/recalls.test.mjs#L97) |
 | 20 | 브랜드 전체 평가가 아니라는 안내를 모든 결과에 고정 | [`src/views/parts.ts:7`](src/views/parts.ts#L7) |
-| 21 | AI 답변 원문과 공표를 나란히 대조 | [`src/views/pages.ts:336`](src/views/pages.ts#L336) [`src/recalls/match.ts:205`](src/recalls/match.ts#L205) |
+| 21 | AI 답변 원문과 공표를 나란히 대조 | [`src/views/pages.ts:337`](src/views/pages.ts#L337) [`src/recalls/match.ts:205`](src/recalls/match.ts#L205) |
 | | **화면과 재현성** | |
 | 22 | 375px·1280px에서 가로 넘침 0px, 콘솔 오류 0건 | [`scripts/capture_responsive.mjs:11`](scripts/capture_responsive.mjs#L11) |
 | 23 | 외부 통신 없는 시험과 `--dry-run` | [`tests/`](tests) [`scripts/match_recalls.mjs:24`](scripts/match_recalls.mjs#L24) |

@@ -29,6 +29,7 @@ import {
   noticeRow,
   stamp,
   typeTag,
+  titleOf,
 } from './parts.ts';
 
 const typeSummary = (records: RecallRecord[]) => {
@@ -271,7 +272,7 @@ export function recallPage(record: RecallRecord, model: string, check: ModelChec
 <section class="sheet">
   <p class="crumb"><a href="/">대조하기</a> / <a href="/category/${record.category}">${CATEGORY_LABEL[record.category]}</a></p>
   <div class="sheet-head">
-    <h1>${who} ${record.product_name}</h1>
+    <h1>${titleOf(record)}</h1>
     ${stamp(1)}
   </div>
   <dl class="fields">${fields.map(([key, value]) => html`<div><dt>${key}</dt><dd>${value}</dd></div>`)}</dl>
