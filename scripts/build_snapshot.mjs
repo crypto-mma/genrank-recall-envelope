@@ -57,7 +57,7 @@ export async function buildSnapshot({ root, cache, from }) {
         status: 'collected',
         listed: c24List.items.length,
         kept: consumer24.length,
-        note: `국가기술표준원 공표 ${relayed.length}건은 원 기관 포털에서 직접 읽어 중복을 뺐습니다. 식품 공표는 이 포털에 2024년 이후 등록분이 없습니다.`,
+        note: `국가기술표준원 공표 ${relayed.length}건은 원 기관 포털에서 직접 읽어 중복을 뺐어요. 식품 공표는 이 포털에 2024년 이후 등록분이 없어요.`,
       },
       {
         portal: '국가기술표준원 제품안전정보센터',
@@ -73,7 +73,7 @@ export async function buildSnapshot({ root, cache, from }) {
         status: 'collected',
         listed: foodList.items.length,
         kept: food.length,
-        note: '포털이 현재 공개하는 회수·판매중지 목록 중 2024년 이후 등록분. 포털에서 내려간 과거 공표는 들어 있지 않습니다.',
+        note: '포털이 현재 공개하는 회수·판매중지 목록 중 2024년 이후 등록분. 포털에서 내려간 과거 공표는 들어 있지 않아요.',
       },
       {
         portal: '의약품안전나라',
@@ -81,7 +81,7 @@ export async function buildSnapshot({ root, cache, from }) {
         status: 'not_collected',
         listed: 0,
         kept: 0,
-        note: 'robots.txt가 모든 수집기를 거절해 읽지 않았습니다. 의약품·의약외품·화장품 회수는 소비자24에 등록된 공표로 대신합니다. 행정처분 목록은 data.go.kr 무료 키가 필요합니다.',
+        note: 'robots.txt가 모든 수집기를 거절해 읽지 않았어요. 의약품·의약외품·화장품 회수는 소비자24에 등록된 공표로 대신해요. 행정처분 목록은 data.go.kr 무료 키가 필요해요.',
       },
     ],
     records,

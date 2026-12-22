@@ -1,7 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '../scripts/render.mjs';
+import { ogFallback } from '../src/og.ts';
+import { PRESETS } from '../src/views/home.ts';
 import { DISCLAIMER } from '../src/views/parts.ts';
 
+/** Width and height from a PNG header, or null when the bytes are not a PNG. */
+const pngSize = (bytes) => (bytes.subarray(1, 4).toString() === 'PNG' ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] : null);
 const HEADLINE = '결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하세요.';
 const PAGES = [
   '/',
@@ -34,7 +38,15 @@ describe.each(['fixture', 'off'])('server-rendered pages, GenRank %s', (mode) =>
       expect(title, path).not.toBe('');
       expect(description, path).not.toBe('');
       expect(tag(text, /<link rel="canonical" href="([^"]+)"/), path).toBe(`https://recall.example${path}`);
-      expect(tag(text, /<meta property="og:image" content="([^"]+)"/), path).toMatch(/^https:\/\/recall\.example\/og\/.+\.svg$/);
+      expect(tag(text, /<meta property="og:image" content="([^"]+)"/), path).toMatch(/^https:\/\/recall\.example\/og\/.+\.png$/);
+      expect(text, path).toContain('<meta property="og:image:type" content="image/png">');
+      expect(text, path).toContain('<meta property="og:image:width" content="1200">');
+      expect(text, path).toContain('<meta property="og:image:height" content="630">');
+      expect(tag(text, /<meta property="og:image:alt" content="([^"]+)"/), path).not.toBe('');
+      expect(tag(text, /<meta name="twitter:card" content="([^"]+)"/), path).toBe('summary_large_image');
+      expect(tag(text, /<meta name="twitter:title" content="([^"]+)"/), path).toBe(title);
+      expect(tag(text, /<meta name="twitter:description" content="([^"]+)"/), path).toBe(description);
+      expect(tag(text, /<meta name="twitter:image" content="([^"]+)"/), path).toBe(tag(text, /<meta property="og:image" content="([^"]+)"/));
       if (mode === 'fixture') {
         titles.add(title);
         descriptions.add(description);
@@ -59,7 +71,10 @@ describe('what a shopper can do', () => {
   it('home leads with the headline, search, scan, real presets and the home box', async () => {
     const { status, text } = await render('/');
     expect(status).toBe(200);
-    expect(text).toContain(`<h1>${HEADLINE}</h1>`);
+    expect(tag(text, /<h1>([\s\S]+?)<\/h1>/).replace(/<[^>]+>/g, '')).toBe(HEADLINE);
+    expect(text).toContain('<span class="whole">리콜·회수</span>');
+    expect(text).toContain('소비기한 2026.12.25');
+    expect(text).toContain('?model=2026-12-25');
     expect(text).toMatch(/<input id="q" name="q"/);
     expect(text).toContain('data-scan="q"');
     expect(text).toContain('data-box-form');
@@ -135,12 +150,26 @@ describe('crawlers and machines', () => {
     }
   });
 
-  it('draws an image for each kind of page', async () => {
-    for (const path of ['/og/page/home.svg', '/og/recall/kats-10021263.svg', '/og/brand/anker.svg', '/og/category/baby.svg', '/og/question/sample-electronics-best.svg']) {
-      const { headers, text } = await render(path);
-      expect(headers.get('content-type'), path).toContain('image/svg+xml');
-      expect(text, path).toMatch(/^<svg[\s\S]+<\/svg>\s*$/);
+  it('every page, listed or missing, shares a real 1200x630 PNG', async () => {
+    const { text, index } = await render('/sitemap.xml');
+    const listed = [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+    const oneOfEach = ['voluntary', 'mandatory', 'administrative'].map((type) => `/recall/${index.snapshot.records.find((record) => record.recall_type === type).id}`);
+    const paths = [...PAGES, ...PRESETS.map(({ id }) => `/recall/${id}`), ...oneOfEach, '/nope', ...listed.filter((_, at) => at < 40 || at % 200 === 0)];
+    for (const path of new Set(paths)) {
+      const image = new URL(tag((await render(path)).text, /<meta property="og:image" content="([^"]+)"/)).pathname;
+      const { status, headers, bytes } = await render(image);
+      expect(status, image).toBe(200);
+      expect(headers.get('content-type'), image).toBe('image/png');
+      expect(pngSize(bytes), image).toEqual([1200, 630]);
     }
+  });
+
+  it('gives a page without its own card one that matches its notice', async () => {
+    const { index } = await render('/');
+    expect(ogFallback(index, 'brand', 'winix')).toBe('/og/fallback/brand-clear.png');
+    expect(ogFallback(index, 'brand', 'anker')).toBe('/og/fallback/brand-found.png');
+    expect(ogFallback(index, 'recall', 'kats-10021263')).toBe('/og/fallback/recall-voluntary.png');
+    expect((await render('/og/recall/none.png')).status).toBe(404);
   });
 
   it('answers the JSON routes', async () => {

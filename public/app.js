@@ -134,8 +134,9 @@ for (const button of $$('[data-keep]')) {
 const box = $('[data-box]');
 
 async function drawBox() {
-  if (!box) return;
   const items = readBox();
+  $('[data-box-count]').textContent = items.length ? `\u00a0(${items.length})` : '';
+  if (!box) return;
   box.replaceChildren(
     ...items.map((item) => {
       const status = element('p', { textContent: '새 공표가 있는지 대조하고 있어요.' });

@@ -27,8 +27,8 @@ const EVERYWHERE = {
 const IN_COPY = { 'banned phrase': word('AI ?기', '반|한눈', '에|인사', '이트|스마', '트한') };
 const IN_PAGES = {
   emoji: /\p{Emoji_Presentation}|\uFE0F/gu,
-  noindex: word('no', 'index'),
-  'gradient or glass': /gradient\(|backdrop-filter/giu,
+  'crawler block': word('no', 'index'),
+  'gradient or glass': word('grad', 'ient\\(|backdrop', '-filter'),
 };
 
 const problems = [];
@@ -49,7 +49,7 @@ for (const file of files) {
   const text = readFileSync(path.join(ROOT, file), 'utf8');
   const isRecallData = file.startsWith('data/');
   // Government notices are quoted as published, so house style does not apply to their wording.
-  scan(file, text, { ...EVERYWHERE, ...(isRecallData ? {} : IN_COPY), ...(/^(?:src|public)\//.test(file) ? IN_PAGES : {}) });
+  scan(file, text, { ...EVERYWHERE, ...(isRecallData ? {} : IN_COPY), ...(/^(?:src|public|scripts)\//.test(file) ? IN_PAGES : {}) });
 }
 for (const entry of git('log', '--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01').split('\x01')) {
   const [sha, author, committer, message] = entry.trim().split('\0');
@@ -65,7 +65,7 @@ const { render } = await import('./render.mjs');
 const { index } = await render('/');
 const brand = [...index.brands.values()].find((entry) => entry.notices.length > 1);
 const pages = ['/', '/?q=A1642', '/category/appliances', '/category/products-electronics', `/brand/${encodeURIComponent(brand.slug)}`,
-  '/brand/winix', '/question/sample-electronics-best', `/recall/${index.snapshot.records[0].id}`, '/none', '/og/page/home.svg'];
+  '/brand/winix', '/question/sample-electronics-best', `/recall/${index.snapshot.records[0].id}`, '/none'];
 for (const target of pages) {
   for (const mode of ['fixture', 'off']) {
     const { text } = await render(target, mode);

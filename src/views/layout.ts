@@ -20,6 +20,7 @@ const PRETENDARD =
 
 export function page(frame: Frame, meta: PageMeta, body: Raw): string {
   const url = frame.origin + meta.path;
+  const alt = `리콜 봉투 공유 카드: ${meta.title.replace(' | 리콜 봉투', '')}`;
   return `<!doctype html>\n${html`<html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -28,7 +29,7 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
 <meta name="description" content="${meta.description}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#FAF9F6">
+<meta name="theme-color" content="#F2EFE7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="리콜 봉투">
 <meta property="og:locale" content="ko_KR">
@@ -36,9 +37,14 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
 <meta property="og:description" content="${meta.description}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${frame.origin}${meta.og}">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${meta.title}">
+<meta name="twitter:description" content="${meta.description}">
+<meta name="twitter:image" content="${frame.origin}${meta.og}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="${PRETENDARD}">
@@ -51,10 +57,10 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
   <a class="wordmark" href="/">${icon.envelope}리콜 봉투</a>
   <nav aria-label="주 메뉴">
     <a href="/#categories">카테고리</a>
-    <a href="/#box">내 집 보관함</a>
+    <a href="/#box">내 집 보관함<span data-box-count></span></a>
   </nav>
 </header>
-${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</strong> GenRank 순위와 AI 답변은 화면 확인용 예시예요. 정부 공표는 실제 기록이에요.</p>` : null}
+${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</strong>AI 순위·답변은 예시, 정부 공표는 실제예요.</p>` : null}
 <main id="main">
 ${body}
 </main>

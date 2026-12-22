@@ -4,16 +4,20 @@ import type { CategoriesResponse, Category } from '../genrank/types.ts';
 import { matchBrand, recallCategoryOf, type RecallIndex, type SearchResult } from '../recalls/match.ts';
 import { CATEGORY_LABEL, type RecallCategory } from '../recalls/types.ts';
 import { html, type Raw } from './html.ts';
-import { DISCLAIMER, dotted, genrankNotice, genrankSource, icon, noticeRow } from './parts.ts';
+import { DISCLAIMER, dotted, genrankNotice, genrankSource, icon, noticeRow, typeTag } from './parts.ts';
 
 export const HEADLINE = '결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하세요.';
 
+/** Kept on one line in the headline; browsers would otherwise break at the dot. */
+const UNBROKEN = '리콜·회수';
+const [before = '', after = ''] = HEADLINE.split(UNBROKEN);
+
 /** Real notices that open with a label number already filled in. */
 export const PRESETS = [
-  { id: 'kats-10022122', model: 'STH-600G', say: '사은품으로 받은 스타벅스 가습기' },
-  { id: 'kats-10021263', model: 'A1642', say: '가방 속 앤커 보조배터리' },
-  { id: 'kats-10020829', model: 'YOYO3', say: '중고로 들인 스토케 요요3 유모차' },
-  { id: 'food-3000204999', model: '2026-12-25', say: '찬장 속 메타그린 슬림업' },
+  { id: 'kats-10022122', model: 'STH-600G', shown: 'STH-600G', name: '스타벅스 가습기', say: '사은품으로 받은 스타벅스 가습기' },
+  { id: 'kats-10021263', model: 'A1642', shown: 'A1642', name: '앤커 보조배터리', say: '가방 속 앤커 보조배터리' },
+  { id: 'kats-10020829', model: 'YOYO3', shown: 'YOYO3', name: '스토케 요요3 유모차', say: '중고로 들인 스토케 유모차' },
+  { id: 'food-3000204999', model: '2026-12-25', shown: '소비기한 2026.12.25', name: '메타그린 슬림업', say: '찬장 속 메타그린 슬림업' },
 ];
 
 /** Shopping categories shown first, in the order people tend to check before paying. */
@@ -57,33 +61,36 @@ export function home(options: {
   );
   return html`
 <section class="desk">
-  <h1>${HEADLINE}</h1>
+  <div class="desk-search">
+  <h1>${before}<span class="whole">${UNBROKEN}</span>${after}</h1>
   <form class="envelope" action="/" method="get" role="search">
-    <svg class="flap" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 300 66 600 0" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>
+    <svg class="flap" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 300 66 600 0" vector-effect="non-scaling-stroke"/></svg>
+    <p class="seal"><span>정부 공표</span><strong>${snapshot.records.length.toLocaleString('ko-KR')}건</strong></p>
     <label for="q">브랜드나 라벨의 모델명</label>
     <div class="field-row">
       <input id="q" name="q" type="search" value="${query}" placeholder="예: 앤커, A1642" autocomplete="off" required minlength="2">
       <button class="button button-ink" type="submit">대조하기</button>
       <button class="button button-line" type="button" data-scan="q">${icon.scan}라벨 스캔</button>
     </div>
-    <p class="envelope-note">2024년부터 ${dotted(snapshot.to)}까지 정부 공표 ${snapshot.records.length.toLocaleString('ko-KR')}건에서 찾아요.</p>
+    <p class="envelope-note">특정 모델·제조번호 공표 이력 확인 · 브랜드 전체 평가 아님</p>
   </form>
+  </div>
   ${found ? results(query, found) : null}
-  <p class="fairness">${DISCLAIMER}</p>
-</section>
-
-<section aria-labelledby="presets-title">
-  <h2 id="presets-title">실제 공표로 먼저 해 보세요</h2>
+  <div class="desk-presets">
+  <h2 class="presets-title">실제 공표로 바로 대조</h2>
   <ol class="presets">
     ${presets.map(
-      ({ record, model, say }) => html`<li><a href="/recall/${record.id}?model=${encodeURIComponent(model)}">
+      ({ record, model, shown, say }) => html`<li><a href="/recall/${record.id}?model=${encodeURIComponent(model)}">
         <span class="preset-say">${say}</span>
-        <span class="code">${model}</span>
-        <span class="preset-meta">${CATEGORY_LABEL[record.category]} · ${dotted(record.published_date)} 공표</span>
+        <span class="code">${shown}</span>
+        <span class="preset-meta">${typeTag(record)}${CATEGORY_LABEL[record.category]} · ${dotted(record.published_date)} 공표</span>
       </a></li>`,
     )}
   </ol>
+  </div>
 </section>
+
+<section aria-label="대조 기준"><p class="fairness">${DISCLAIMER} 2024년부터 ${dotted(snapshot.to)}까지 올라온 공표에서 찾아요.</p></section>
 
 <section id="categories" aria-labelledby="categories-title">
   <h2 id="categories-title">AI가 자주 추천한 브랜드와 정부 공표</h2>

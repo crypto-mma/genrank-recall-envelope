@@ -4,7 +4,7 @@ import { GenRankClient, type Failed, type Result } from './genrank/client.ts';
 import { genrankFixture } from './genrank/fixtures.ts';
 import { layeredStore } from './genrank/store.ts';
 import type { EntityOverviewResponse } from './genrank/types.ts';
-import { ogSvg, type OgCard } from './og.ts';
+import { ogFallback } from './og.ts';
 import { BRAND_GROUPS, brandLabel } from './recalls/brands.ts';
 import { checkModel, findModel, matchBrand, recallCategoryOf, search, type RecallIndex } from './recalls/match.ts';
 import { CATEGORY_LABEL, TYPE_LABEL, type RecallCategory } from './recalls/types.ts';
@@ -61,7 +61,7 @@ const isKind = (key: string): key is RecallCategory => Object.hasOwn(CATEGORY_LA
 const missing = (context: Context, title: string, body: string, notice: Raw | null = null, status = 404) =>
   show(
     context,
-    { title: `${title} | 리콜 봉투`, description: body, og: '/og/page/home.svg' },
+    { title: `${title} | 리콜 봉투`, description: body, og: '/og/page/home.png' },
     messagePage(title, body, notice),
     { status, settled: false },
   );
@@ -75,7 +75,7 @@ async function homeRoute(context: Context): Promise<Response> {
     {
       title: '리콜 봉투: AI 추천 브랜드와 정부 리콜 공표 대조',
       description: HEADLINE,
-      og: '/og/page/home.svg',
+      og: '/og/page/home.png',
     },
     home({ index, categories, query, found: query ? search(index, query) : null }),
     { settled: settled(categories) },
@@ -90,8 +90,8 @@ async function categoryRoute(context: Context, key: string): Promise<Response> {
       context,
       {
         title: `${CATEGORY_LABEL[key]} 정부 리콜·회수 공표 ${count.toLocaleString('ko-KR')}건 | 리콜 봉투`,
-        description: `2024년부터 ${dotted(index.snapshot.to)}까지 공표된 ${CATEGORY_LABEL[key]} 리콜·회수 ${count}건을 공표일, 대상 모델, 사유, 원문 링크와 함께 봅니다.`,
-        og: `/og/category/${key}.svg`,
+        description: `2024년부터 ${dotted(index.snapshot.to)}까지 공표된 ${CATEGORY_LABEL[key]} 리콜·회수 ${count}건을 공표일, 대상 모델, 사유, 원문 링크와 함께 봐요.`,
+        og: `/og/category/${key}.png`,
       },
       kindPage(key, index, Number(url.searchParams.get('page')) || 1),
     );
@@ -107,8 +107,8 @@ async function categoryRoute(context: Context, key: string): Promise<Response> {
     context,
     {
       title: `${audit.name} AI 추천 브랜드 ${audit.rows.length}곳의 정부 리콜 공표 대조 | 리콜 봉투`,
-      description: `AI 추천 상위 ${audit.rows.length}곳 중 ${count}곳에 2024년 이후 정부 공표가 있습니다. AI 답변 ${audit.answers}건 중 리콜을 말한 답변은 ${audit.answersWithRecallWords}건입니다.`,
-      og: `/og/category/${encodeURIComponent(key)}.svg`,
+      description: `AI 추천 상위 ${audit.rows.length}곳 중 ${count}곳에 2024년 이후 정부 공표가 있어요. AI 답변 ${audit.answers}건 중 리콜을 말한 답변은 ${audit.answersWithRecallWords}건이에요.`,
+      og: `/og/category/${encodeURIComponent(key)}.png`,
     },
     categoryPage(audit),
     { settled: settled(rankings, audit.answersResult) },
@@ -145,9 +145,9 @@ async function brandRoute(context: Context, slug: string): Promise<Response> {
     {
       title: `${name} 리콜·회수 공표 ${notices.length}건과 대상 모델 | 리콜 봉투`,
       description: latest
-        ? `${name} 관련 정부 공표 ${notices.length}건. 최근 공표 ${dotted(latest.published_date)} ${shorten(latest.product_name, 40)}. 모델명과 제조번호로 내 제품이 대상인지 대조합니다.`
-        : `${name} 이름으로 2024년 이후 스냅샷에 올라온 정부 공표가 없습니다. 같은 카테고리 브랜드와 비교해 보세요.`,
-      og: `/og/brand/${encodeURIComponent(slug)}.svg`,
+        ? `${name} 관련 정부 공표 ${notices.length}건. 최근 공표 ${dotted(latest.published_date)} ${shorten(latest.product_name, 40)}. 모델명과 제조번호로 내 제품이 대상인지 대조해요.`
+        : `${name} 이름으로 2024년 이후 스냅샷에 올라온 정부 공표가 없어요. 같은 카테고리 브랜드와 비교해 보세요.`,
+      og: `/og/brand/${encodeURIComponent(slug)}.png`,
     },
     brandPage({
       label: name,
@@ -217,8 +217,8 @@ async function questionRoute(context: Context, slug: string): Promise<Response> 
     context,
     {
       title: `"${shorten(data.question.text, 40)}" AI 답변과 정부 공표 대조 | 리콜 봉투`,
-      description: `"${data.question.text}"에 AI가 추천한 브랜드 ${brands.length}곳 중 ${found}곳에 정부 공표가 있습니다. AI 답변 원문과 공표 원문을 나란히 봅니다.`,
-      og: `/og/question/${encodeURIComponent(slug)}.svg`,
+      description: `"${data.question.text}"에 AI가 추천한 브랜드 ${brands.length}곳 중 ${found}곳에 정부 공표가 있어요. AI 답변 원문과 공표 원문을 나란히 봐요.`,
+      og: `/og/question/${encodeURIComponent(slug)}.png`,
     },
     questionPage(data, result, brands),
     { settled: settled(result) },
@@ -237,8 +237,8 @@ async function recallRoute(context: Context, id: string): Promise<Response> {
     context,
     {
       title: `${holder(record)} ${shorten(record.product_name, 44)} 리콜 공표 ${dotted(record.published_date)} (${record.id}) | 리콜 봉투`,
-      description: `${dotted(record.published_date)} ${agencyOf(record)} 공표, ${TYPE_LABEL[record.recall_type]}. ${shorten(record.hazard_summary || '사유는 공표 원문에 있습니다.', 90)}`,
-      og: `/og/recall/${record.id}.svg`,
+      description: `${dotted(record.published_date)} ${agencyOf(record)} 공표, ${TYPE_LABEL[record.recall_type]}. ${shorten(record.hazard_summary || '사유는 공표 원문에 있어요.', 90)}`,
+      og: `/og/recall/${record.id}.png`,
     },
     recallPage(record, model, model ? checkModel(record, model) : null, related, brand, others),
   );
@@ -278,40 +278,26 @@ async function sitemap({ index, genrank, frame }: Context): Promise<Response> {
   );
 }
 
-async function og({ index, genrank }: Context, kind: string, slug: string): Promise<Response> {
-  let card: OgCard = { title: HEADLINE, detail: `정부 공표 ${index.snapshot.records.length.toLocaleString('ko-KR')}건 · 2024년부터 ${dotted(index.snapshot.to)}까지`, count: null };
-  if (kind === 'recall') {
-    const record = index.byId.get(slug);
-    if (record) card = { title: `${holder(record)} ${record.product_name}`, detail: `${dotted(record.published_date)} ${agencyOf(record)} 공표 · ${TYPE_LABEL[record.recall_type]}`, count: 1 };
-  } else if (kind === 'brand') {
-    const brand = index.brands.get(slug);
-    card = { title: `${brand?.label ?? brandLabel(slug) ?? slug} 정부 공표 대조`, detail: '대상 모델과 제조번호를 공표 원문과 함께 확인', count: brand?.notices.length ?? 0 };
-  } else if (kind === 'category' && isKind(slug)) {
-    const count = index.snapshot.records.filter((record) => record.category === slug).length;
-    card = { title: `${CATEGORY_LABEL[slug]} 정부 리콜·회수 공표`, detail: `2024년부터 ${dotted(index.snapshot.to)}까지`, count };
-  } else if (kind === 'category') {
-    const rankings = await genrank.rankings(slug);
-    if (rankings.ok) {
-      const scope = recallCategoryOf(rankings.data.category) ?? undefined;
-      const found = rankings.data.rankings.filter((rank) => matchBrand(index, rank.name, [], scope).notices.length).length;
-      card = { title: `${rankings.data.category.name_ko ?? slug} AI 추천 브랜드와 정부 공표`, detail: `AI 추천 상위 ${rankings.data.rankings.length}곳 중 ${found}곳에 공표`, count: null };
+/** Serves the card drawn for this page, or the one drawn for its kind of notice. */
+async function og({ url, env, index }: Context, kind: string, slug: string): Promise<Response> {
+  for (const path of [url.pathname, ogFallback(index, kind, slug)]) {
+    const image = path && (await env.ASSETS.fetch(new Request(url.origin + path)));
+    if (image && image.ok) {
+      return new Response(image.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', ...SECURITY } });
     }
-  } else if (kind === 'question') {
-    const result = await genrank.question(slug);
-    if (result.ok) card = { title: `"${result.data.question.text}"`, detail: 'AI 답변 원문과 정부 공표를 나란히', count: null };
   }
-  return send(ogSvg(card), 'image/svg+xml', 200, 'public, max-age=86400');
+  return json({ error: '없는 이미지예요.' }, 404);
 }
 
 function checkModelApi({ url, index }: Context): Response {
   const brand = (url.searchParams.get('brand') ?? '').trim().slice(0, 80);
   const model = (url.searchParams.get('model') ?? '').trim().slice(0, 60);
   const recall = url.searchParams.get('recall') ?? '';
-  if (!brand && model.replace(/[^\p{L}\p{N}]/gu, '').length < 3) return json({ error: 'brand 또는 세 글자 이상의 model이 필요합니다.' }, 400);
+  if (!brand && model.replace(/[^\p{L}\p{N}]/gu, '').length < 3) return json({ error: 'brand 또는 세 글자 이상의 model이 필요해요.' }, 400);
   const base = { brand, model, snapshot: index.snapshot.collected_at_kst };
   if (recall) {
     const record = index.byId.get(recall);
-    if (!record) return json({ error: '공표를 찾지 못했습니다.' }, 404);
+    if (!record) return json({ error: '공표를 찾지 못했어요.' }, 404);
     const check = checkModel(record, model);
     return json({ ...base, verdict: check.verdict, matched: check.matched, html: String(verdictText(check, record)), hits: [] });
   }
@@ -373,13 +359,13 @@ async function route(context: Context): Promise<Response> {
   if (head === 'brand' && tail) return brandRoute(context, tail);
   if (head === 'question' && tail) return questionRoute(context, tail);
   if (head === 'recall' && tail) return recallRoute(context, tail);
-  if (head === 'og' && rest.length >= 2 && tail.endsWith('.svg')) return og(context, rest[0] ?? '', rest.slice(1).join('/').slice(0, -4));
+  if (head === 'og' && rest.length >= 2 && tail.endsWith('.png')) return og(context, rest[0] ?? '', rest.slice(1).join('/').slice(0, -4));
   if (head === 'api') {
     if (tail === 'health') return json({ ok: true, notices: index.snapshot.records.length });
     if (tail === 'runs') return runsApi(context);
     if (tail === 'check-model') return checkModelApi(context);
     if (tail === 'diagnose') return diagnoseApi(context);
-    return json({ error: '없는 경로입니다.' }, 404);
+    return json({ error: '없는 경로예요.' }, 404);
   }
   return missing(context, '이 주소에는 페이지가 없어요', '주소를 다시 확인하거나 첫 화면에서 찾아보세요.');
 }
@@ -396,7 +382,7 @@ const edgeCache = () => (typeof caches === 'undefined' ? undefined : caches.defa
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'GET만 받습니다.' }, 405);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'GET만 받아요.' }, 405);
     const url = new URL(request.url);
     try {
       const index = await loadRecalls(env.RECALL_KV);

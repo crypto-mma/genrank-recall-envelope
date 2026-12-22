@@ -7,11 +7,11 @@
 | # | 조건 | 구현 위치 |
 |---|---|---|
 | | **검색 노출 (10점)** | |
-| 1 | 모든 화면이 첫 200 응답에 본문까지 담긴 HTML | [`src/index.ts:48`](src/index.ts#L48) [`tests/pages.test.mjs:22`](tests/pages.test.mjs#L22) |
-| 2 | 화면마다 다른 제목·설명·대표 이미지 | [`src/views/layout.ts:27`](src/views/layout.ts#L27) [`tests/pages.test.mjs:28`](tests/pages.test.mjs#L28) |
+| 1 | 모든 화면이 첫 200 응답에 본문까지 담긴 HTML | [`src/index.ts:48`](src/index.ts#L48) [`tests/pages.test.mjs:26`](tests/pages.test.mjs#L26) |
+| 2 | 화면마다 다른 제목·설명·대표 이미지 | [`src/views/layout.ts:28`](src/views/layout.ts#L28) [`tests/pages.test.mjs:32`](tests/pages.test.mjs#L32) |
 | 3 | `/sitemap.xml`에 공표·브랜드·카테고리·질문 주소 | [`src/index.ts:250`](src/index.ts#L250) |
-| 4 | `/robots.txt` 전체 허용, 색인 차단 표기 없음 | [`src/index.ts:370`](src/index.ts#L370) |
-| 5 | 화면별 공유 이미지 `/og/:kind/:slug.svg` | [`src/index.ts:281`](src/index.ts#L281) [`src/og.ts:23`](src/og.ts#L23) |
+| 4 | `/robots.txt` 전체 허용, 색인 차단 표기 없음 | [`src/index.ts:356`](src/index.ts#L356) |
+| 5 | 모든 화면에 1200x630 PNG 공유 이미지 `/og/:kind/:slug.png` | [`src/views/layout.ts:40`](src/views/layout.ts#L40) [`src/og.ts:7`](src/og.ts#L7) [`scripts/generate_og_pngs.mjs:30`](scripts/generate_og_pngs.mjs#L30) |
 | | **GenRank 연결 (10점)** | |
 | 6 | 순위·브랜드·질문 옆에 해당 `/ko-kr/` 원본 링크와 측정 주 | [`src/views/parts.ts:34`](src/views/parts.ts#L34) [`src/genrank/links.ts:9`](src/genrank/links.ts#L9) |
 | 7 | API 키는 서버에서만 사용 | [`src/genrank/client.ts:179`](src/genrank/client.ts#L179) [`tests/genrank.test.mjs:61`](tests/genrank.test.mjs#L61) |
@@ -22,9 +22,9 @@
 | 11 | 모델명·제조번호·바코드 대조기 | [`src/recalls/match.ts:93`](src/recalls/match.ts#L93) [`src/views/parts.ts:92`](src/views/parts.ts#L92) |
 | 12 | 공표 원문 열기, 교환·환불 문의 문구 복사 | [`src/views/parts.ts:103`](src/views/parts.ts#L103) [`public/app.js:67`](public/app.js#L67) |
 | 13 | 같은 카테고리에서 공표 0건인 추천 브랜드 | [`src/index.ts:177`](src/index.ts#L177) [`src/views/pages.ts:125`](src/views/pages.ts#L125) |
-| 14 | 내 집 보관함과 재방문 때 새 공표 확인 | [`public/app.js:91`](public/app.js#L91) [`public/app.js:158`](public/app.js#L158) |
-| 15 | 실제 공표로 채운 첫 화면 예시 4개 | [`src/views/home.ts:12`](src/views/home.ts#L12) |
-| 16 | 카메라 바코드 스캔, 안 되면 직접 입력 안내 | [`public/app.js:187`](public/app.js#L187) |
+| 14 | 내 집 보관함과 재방문 때 새 공표 확인 | [`public/app.js:91`](public/app.js#L91) [`public/app.js:159`](public/app.js#L159) |
+| 15 | 실제 공표로 채운 첫 화면 예시 4개 | [`src/views/home.ts:16`](src/views/home.ts#L16) |
+| 16 | 카메라 바코드 스캔, 안 되면 직접 입력 안내 | [`public/app.js:188`](public/app.js#L188) |
 | | **데이터와 공정성** | |
 | 17 | 정부 포털에서 읽은 실제 공표 **3,507건** | [`data/recalls-snapshot.json`](data/recalls-snapshot.json) [`tests/recalls.test.mjs:14`](tests/recalls.test.mjs#L14) |
 | 18 | 자발적 시정·강제 회수·행정처분 구분, 원문 표기도 함께 | [`src/recalls/normalize.ts:47`](src/recalls/normalize.ts#L47) |
@@ -36,11 +36,13 @@
 | 23 | 외부 통신 없는 시험과 `--dry-run` | [`tests/`](tests) [`scripts/match_recalls.mjs:22`](scripts/match_recalls.mjs#L22) |
 | 24 | 저장소 전체와 커밋 문구 위생 검사 | [`scripts/hygiene.mjs:14`](scripts/hygiene.mjs#L14) |
 
-반응형 CSS: [`public/styles.css:208-215`](public/styles.css#L208-L215), [`public/styles.css:218-263`](public/styles.css#L218-L263)
+반응형 CSS: [`public/styles.css:218-222`](public/styles.css#L218-L222), [`public/styles.css:225-231`](public/styles.css#L225-L231), [`public/styles.css:234-291`](public/styles.css#L234-L291)
 
 | 375x812 | 1280x800 |
 |---|---|
 | <img src="docs/screenshots/mobile-375.png" width="250" alt="375px 첫 화면"> | <img src="docs/screenshots/desktop-1280.png" width="560" alt="1280px 첫 화면"> |
+
+[모델명 대조 화면](docs/screenshots/recall-detail-desktop.png) · [AI 답변과 공표 비교 화면](docs/screenshots/question-compare-desktop.png) · [공유 이미지 예시](public/og/page/home.png)
 
 실행: `npm install` 뒤 `make test`, `npm run dev`(http://localhost:8787). 표의 24개 조건은 제작 요건에서 뽑은 목록이며 채점 결과가 아닙니다.
 
@@ -90,7 +92,7 @@ echo 'GENRANK_API_KEY=...' > .dev.vars && npx wrangler dev   # 실제 값으로 
 
 - 0건은 "수집 범위에 공표가 없음"이며 안전하다는 뜻이 아닙니다.
 - 브랜드 표기는 `src/recalls/brands.ts`의 별칭표로 잇습니다. 표에 없는 별칭은 놓칠 수 있습니다.
-- 공유 이미지는 SVG라서 일부 메신저는 미리보기를 그리지 않습니다.
+- 공유 이미지는 첫 화면, 카테고리, 주요 브랜드, 예시 공표에 전용 PNG가 있고 나머지는 공표 종류별 PNG를 씁니다. 새로 수집하면 `make og`로 다시 그려야 건수가 맞습니다.
 - 사이트맵에는 하루 호출 한도를 지키려고 앞쪽 카테고리와 상위 브랜드에 공표가 있는 카테고리만 넣습니다.
 
 ## 명령
@@ -99,6 +101,7 @@ echo 'GENRANK_API_KEY=...' > .dev.vars && npx wrangler dev   # 실제 값으로 
 |---|---|
 | `make test` | 형 검사와 외부 통신 없는 시험 |
 | `make hygiene` | 추적 파일, 커밋 문구, 렌더링한 화면의 금지 문자열 검사 |
+| `make og` | 공유 이미지 PNG를 `public/og/`에 다시 그림 |
 | `make capture` | 두 너비에서 화면과 주요 동작 확인, 스크린샷 저장 (처음 한 번 `npx playwright install chromium-headless-shell`) |
 | `npm run match -- --dry-run` | 예시 순위와 실제 공표로 대조 과정 확인 |
 

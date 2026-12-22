@@ -5,7 +5,7 @@ import { TYPE_LABEL, type RecallRecord } from '../recalls/types.ts';
 import { html, Raw } from './html.ts';
 
 export const DISCLAIMER =
-  '브랜드 전체 품질 평가가 아닌, 특정 대상 모델·제조번호에 대한 정부 공식 공표 이력 확인입니다. 자발적 시정과 강제 회수를 구분해 공표 원문과 함께 제공합니다.';
+  '브랜드 전체 품질 평가가 아니라 특정 대상 모델·제조번호의 정부 공식 공표 이력을 확인해요. 자발적 시정과 강제 회수를 구분해 공표 원문과 함께 보여 드려요.';
 
 export const disclaimer = () => html`<p class="fairness">${DISCLAIMER}</p>`;
 
@@ -110,14 +110,14 @@ export function inquiryText(record: RecallRecord, model = ''): string {
     `- 공표 사유: ${record.hazard_summary || '공표 원문 참고'}`,
     `- 공표 원문: ${record.official_url}`,
     '',
-    '제 제품이 대상에 해당하는지, 해당한다면 교환·환불·수리 중 어떤 조치를 어떤 절차로 받을 수 있는지 알려 주시면 감사하겠습니다.',
+    '제 제품이 대상에 해당하는지, 해당한다면 교환·환불·수리 중 어떤 조치를 어떤 절차로 받을 수 있는지 안내 부탁드립니다.',
   ].join('\n');
 }
 
 export const inquiry = (record: RecallRecord, model = '') => html`
   <section class="tear" aria-labelledby="inquiry-title">
     <h2 id="inquiry-title">교환·환불 문의 문구</h2>
-    <p>공표 내용을 채워 두었어요. 모델명만 확인하고 고객센터나 판매처에 보내세요.${record.contact ? html` 공표문에 적힌 문의처는 <strong>${record.contact}</strong>예요.` : null}</p>
+    <p>공표 내용을 채워 두었어요. 모델명만 확인하고 고객센터나 판매처에 보내세요.${record.contact ? html` 공표문에 적힌 문의처: <strong>${record.contact}</strong>` : null}</p>
     <textarea id="inquiry" rows="11" readonly data-template>${inquiryText(record, model)}</textarea>
     <div class="actions">
       <button class="button button-ink" type="button" data-copy="inquiry">${icon.copy}문구 복사하기</button>

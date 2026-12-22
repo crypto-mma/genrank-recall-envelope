@@ -43,7 +43,7 @@ export const verdictText = (check: ModelCheck, record: RecallRecord): Raw => {
     case 'exact':
       return html`<strong class="found">공표된 번호와 일치해요.</strong> ${check.matched}. 제조번호나 제조일 조건이 더 있는지 원문에서 확인하고, 맞으면 사용을 멈춘 뒤 문의하세요.`;
     case 'prefix':
-      return html`<strong class="found">앞자리가 같아요.</strong> 공표에는 ${check.matched}로 적혀 있어요. 라벨의 나머지 글자를 원문과 비교하세요.`;
+      return html`<strong class="found">앞자리가 같아요.</strong> 공표에 적힌 번호: ${check.matched}. 라벨의 나머지 글자를 원문과 비교하세요.`;
     case 'too_short':
       return html`번호를 세 글자 이상 적어 주세요.`;
     case 'none':
@@ -227,7 +227,7 @@ ${
   mentions.length
     ? html`<section aria-labelledby="mention-title">
   <h2 id="mention-title">제품명에만 이름이 나온 공표 ${mentions.length}건</h2>
-  <p>호환 필터처럼 제품명에 ${label}가 적혀 있지만 다른 사업자가 만들거나 판 제품이에요. 위 건수에는 넣지 않았어요.</p>
+  <p>호환 필터처럼 제품명에 ${label} 이름이 적혀 있지만 다른 사업자가 만들거나 판 제품이에요. 위 건수에는 넣지 않았어요.</p>
   <ul class="records">${mentions.slice(0, 10).map(noticeRow)}</ul>
 </section>`
     : null
@@ -327,7 +327,7 @@ export function questionPage(data: QuestionResultsResponse, result: Result<unkno
       const { named, warned: spoke } = countWarnings([data], brand);
       return html`<li>
         <p class="gov-brand"><a href="${brandHref(brand.match, brand.slug, brand.id)}">${brand.name}</a> <span class="num ${latest ? 'found' : 'clear'}">공표 ${brand.match.notices.length}건</span></p>
-        ${latest ? html`<p>${dotted(latest.published_date)} <a href="/recall/${latest.id}">${latest.product_name}</a> ${typeTag(latest)}</p><p class="aside">${brand.name}를 말한 답변 ${named}건 중 리콜 언급 ${spoke}건</p>
+        ${latest ? html`<p>${dotted(latest.published_date)} <a href="/recall/${latest.id}">${latest.product_name}</a> ${typeTag(latest)}</p><p class="aside">${brand.name} 언급 답변 ${named}건 중 리콜 언급 ${spoke}건</p>
         <a class="record-link" href="${latest.official_url}" target="_blank" rel="noopener">${agencyOf(latest)} 원문${icon.out}</a>` : null}
         ${genrankBrandSource(brand.slug, brand.name, data.week_start)}
       </li>`;
