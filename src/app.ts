@@ -1,6 +1,6 @@
 import { auditCategory, usableAnswers } from './audit.ts';
 import { loadRecalls } from './data.ts';
-import { GenRankClient, type Failed, type Problem, type Result } from './genrank/client.ts';
+import { GenRankClient, type Failed, type Problem, type Result, type Store } from './genrank/client.ts';
 import { measured, outdated, snapshot } from './genrank/snapshot.ts';
 import { layeredStore } from './genrank/store.ts';
 import type { EntityOverviewResponse } from './genrank/types.ts';
@@ -17,7 +17,11 @@ import { agencyOf, dotted, genrankNotice, holder, shorten } from './views/parts.
 export interface Env {
   ASSETS: Fetcher;
   GENRANK_CACHE?: KVNamespace;
-  /** Secret. Set with `wrangler secret put GENRANK_API_KEY`; read here and nowhere else. */
+  /** Shared cache for GenRank answers where there is no Workers KV. */
+  STORE?: Store;
+  /** Address for canonical links, when it differs from the host that was asked. */
+  PUBLIC_ORIGIN?: string;
+  /** Secret. Set in the host's secret store; read here and nowhere else. */
   GENRANK_API_KEY?: string;
 }
 
@@ -40,8 +44,9 @@ const SECURITY = {
 const send = (body: string, type: string, status = 200, cache = 'public, max-age=300') =>
   new Response(body, { status, headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': cache, ...SECURITY } });
 
-const json = (value: unknown, status = 200) =>
-  send(JSON.stringify(value), 'application/json', status, 'no-store');
+const json = (value: unknown, status = 200, cache = 'no-store') =>
+  send(JSON.stringify(value), 'application/json', status, cache);
+const REUSABLE = 'public, max-age=300';
 
 const show = (context: Context, meta: Omit<PageMeta, 'path'>, body: Raw, options: { status?: number; settled?: boolean } = {}) =>
   send(
@@ -328,7 +333,7 @@ function checkModelApi({ url, index }: Context): Response {
     const record = index.byId.get(recall);
     if (!record) return json({ error: '공표를 찾지 못했어요.' }, 404);
     const check = checkModel(record, model);
-    return json({ ...base, verdict: check.verdict, matched: check.matched, html: String(verdictText(check, record)), hits: [] });
+    return json({ ...base, verdict: check.verdict, matched: check.matched, html: String(verdictText(check, record)), hits: [] }, 200, REUSABLE);
   }
   const match = brand ? matchBrand(index, brand) : null;
   const hits = model ? findModel(index, model, brand) : [];
@@ -349,13 +354,13 @@ function checkModelApi({ url, index }: Context): Response {
       url: `/recall/${record.id}?model=${encodeURIComponent(model)}`,
       official_url: record.official_url,
     })),
-  });
+  }, 200, REUSABLE);
 }
 
 async function runsApi({ genrank }: Context): Promise<Response> {
   const runs = await genrank.runs();
   if (!runs.ok) return json({ mode: genrank.mode, problem: runs.problem, retry_after: runs.retryAfter }, runs.problem === 'no_key' ? 200 : 503);
-  return json({ mode: genrank.mode, week_start: await genrank.currentWeek(), methodology_version: runs.data.meta.methodology_version, stale_since: runs.staleSince, runs: runs.data.runs });
+  return json({ mode: genrank.mode, week_start: await genrank.currentWeek(), methodology_version: runs.data.meta.methodology_version, stale_since: runs.staleSince, runs: runs.data.runs }, 200, runs.staleSince ? 'no-store' : REUSABLE);
 }
 
 async function diagnoseApi({ genrank, index, env }: Context): Promise<Response> {
@@ -374,6 +379,7 @@ async function diagnoseApi({ genrank, index, env }: Context): Promise<Response> 
       sources: index.snapshot.sources.map(({ portal, status, kept }) => ({ portal, status, kept })),
     },
     kv: Boolean(env.GENRANK_CACHE),
+    shared_cache: Boolean(env.STORE ?? env.GENRANK_CACHE),
   });
 }
 
@@ -417,12 +423,12 @@ export async function respond(request: Request, env: Env, fixtures?: (path: stri
     const index = await loadRecalls(env.GENRANK_CACHE);
     const genrank = new GenRankClient({
       apiKey: env.GENRANK_API_KEY,
-      store: layeredStore(env.GENRANK_CACHE, edgeCache()),
+      store: env.STORE ?? layeredStore(env.GENRANK_CACHE, edgeCache()),
       snapshot: { read: measured, readAt: snapshot.read_at, outdated },
       fixtures,
     });
     const frame = {
-      origin: url.origin,
+      origin: env.PUBLIC_ORIGIN ?? url.origin,
       sample: genrank.mode === 'fixture',
       collectedAt: index.snapshot.collected_at_kst,
       // Machine routes and images carry no footer, so they skip this read.

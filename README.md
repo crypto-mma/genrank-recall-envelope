@@ -1,27 +1,27 @@
 # 리콜 봉투
 
-결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하는 Cloudflare Workers 앱입니다.
+결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하는 서버 렌더링 앱입니다. 바로 쓰기: **<https://recall-envelope.vercel.app>**
 
 **실측 결과 (GenRank 2026-52주, 2026-12-20 시작, 측정 방법 7.2판):** 소비재 카테고리 117개의 AI 추천 상위 20개를 정부 공표 3,507건(2024-01-01~2026-12-22)과 대조했습니다. **브랜드 50곳**에 공표 266건이 있었고, AI 답변 **684건 중 리콜을 말한 답변은 2건**이었습니다. 그 브랜드를 말한 답변 196건 가운데 해당 브랜드의 리콜을 알린 답변은 0건입니다. 전체 수치는 [`bench/recall-match-report.json`](bench/recall-match-report.json)에 있습니다.
 
 | # | 조건 | 구현 위치 |
 |---|---|---|
 | | **검색 노출 (10점)** | |
-| 1 | 모든 화면이 첫 200 응답에 본문까지 담긴 HTML | [`src/app.ts:46`](src/app.ts#L46) [`tests/pages.test.mjs:32`](tests/pages.test.mjs#L32) |
+| 1 | 모든 화면이 첫 200 응답에 본문까지 담긴 HTML | [`src/app.ts:51`](src/app.ts#L51) [`tests/pages.test.mjs:32`](tests/pages.test.mjs#L32) |
 | 2 | 화면마다 다른 제목·설명·대표 이미지 | [`src/views/layout.ts:29`](src/views/layout.ts#L29) [`tests/pages.test.mjs:38`](tests/pages.test.mjs#L38) |
-| 3 | `/sitemap.xml`에 공표·브랜드·카테고리·질문 주소 | [`src/app.ts:279`](src/app.ts#L279) |
-| 4 | `/robots.txt` 전체 허용, 색인 차단 표기 없음 | [`src/app.ts:385`](src/app.ts#L385) |
+| 3 | `/sitemap.xml`에 공표·브랜드·카테고리·질문 주소 | [`src/app.ts:284`](src/app.ts#L284) |
+| 4 | `/robots.txt` 전체 허용, 색인 차단 표기 없음 | [`src/app.ts:391`](src/app.ts#L391) |
 | 5 | 모든 화면에 1200x630 PNG 공유 이미지 `/og/:kind/:slug.png` | [`src/views/layout.ts:41`](src/views/layout.ts#L41) [`src/og.ts:7`](src/og.ts#L7) [`scripts/generate_og_pngs.mjs:42`](scripts/generate_og_pngs.mjs#L42) |
 | | **GenRank 연결 (10점)** | |
 | 6 | 순위·브랜드·질문 옆에 해당 `/ko-kr/` 원본 링크와 측정 주 | [`src/views/parts.ts:34`](src/views/parts.ts#L34) [`src/genrank/links.ts:9`](src/genrank/links.ts#L9) |
 | 7 | API 키는 서버에서만 사용 | [`src/genrank/client.ts:198`](src/genrank/client.ts#L198) [`tests/genrank.test.mjs:62`](tests/genrank.test.mjs#L62) |
-| 8 | `/runs`의 완료 주차로 묶은 Cache API + KV 캐시 | [`src/genrank/client.ts:128`](src/genrank/client.ts#L128) [`src/genrank/store.ts:9`](src/genrank/store.ts#L9) |
+| 8 | `/runs`의 완료 주차로 묶은 Cache API + KV 캐시, Vercel에서는 Runtime Cache | [`src/genrank/client.ts:128`](src/genrank/client.ts#L128) [`src/genrank/store.ts:9`](src/genrank/store.ts#L9) [`vercel/server.mjs:19`](vercel/server.mjs#L19) |
 | 9 | ETag 304, `X-GenRank-Stale`, 301 병합, 410 종료 처리 | [`src/genrank/client.ts:194`](src/genrank/client.ts#L194) |
 | 10 | 비어 있음·느림·오류를 화면에 문장으로 표시 | [`src/views/parts.ts:40`](src/views/parts.ts#L40) |
 | | **사용자의 다음 행동 (5점)** | |
 | 11 | 모델명·제조번호·바코드 대조기 | [`src/recalls/match.ts:135`](src/recalls/match.ts#L135) [`src/views/parts.ts:92`](src/views/parts.ts#L92) |
 | 12 | 공표 원문 열기, 교환·환불 문의 문구 복사 | [`src/views/parts.ts:103`](src/views/parts.ts#L103) [`public/app.js:67`](public/app.js#L67) |
-| 13 | 같은 카테고리에서 공표 0건인 추천 브랜드 | [`src/app.ts:203`](src/app.ts#L203) [`src/views/pages.ts:132`](src/views/pages.ts#L132) |
+| 13 | 같은 카테고리에서 공표 0건인 추천 브랜드 | [`src/app.ts:208`](src/app.ts#L208) [`src/views/pages.ts:132`](src/views/pages.ts#L132) |
 | 14 | 내 집 보관함과 재방문 때 새 공표 확인 | [`public/app.js:91`](public/app.js#L91) [`public/app.js:159`](public/app.js#L159) |
 | 15 | 첫 화면의 대표 공표 4건 | [`src/views/home.ts:16`](src/views/home.ts#L16) |
 | 16 | 카메라 바코드 스캔, 안 되면 직접 입력 안내 | [`public/app.js:188`](public/app.js#L188) |
@@ -85,6 +85,17 @@
 
 ## 배포
 
+공개 주소 <https://recall-envelope.vercel.app>은 Vercel에서 돌아갑니다. `vercel.json`이 `scripts/build_vercel.mjs`를 실행해 `public/`은 정적 파일로, 나머지 주소는 함수 하나([`vercel/server.mjs`](vercel/server.mjs))로 내보냅니다. 화면과 다시 써도 되는 API 응답은 `s-maxage=21600, stale-while-revalidate=86400`으로 모든 방문자가 함께 쓰고, 문제가 표시된 화면은 저장하지 않습니다. GenRank 답은 Vercel Runtime Cache에 주차별로 남깁니다. 대표 주소는 `vercel/server.mjs`의 `PUBLIC_ORIGIN`입니다.
+
+```bash
+vercel env add GENRANK_API_KEY production   # 키는 비밀값으로만 넣음
+vercel deploy --prod
+curl https://recall-envelope.vercel.app/api/diagnose
+node scripts/capture_responsive.mjs --base=https://recall-envelope.vercel.app   # 배포본을 두 너비에서 검사
+```
+
+같은 코드가 Cloudflare Workers에서도 돌아갑니다. `npm run dev`는 Workers 실행기를 씁니다.
+
 ```bash
 npx wrangler login                        # 처음 한 번
 npx wrangler deploy                       # KV 이름공간 GENRANK_CACHE도 이때 만들어짐
@@ -124,6 +135,6 @@ curl https://<배포 주소>/api/diagnose      # GenRank와 KV 연결 확인
 | `make og` | 공유 이미지 PNG를 `public/og/`에 다시 그림 |
 | `make capture` | 두 너비에서 화면과 주요 동작 확인, 스크린샷 저장 (처음 한 번 `npx playwright install chromium-headless-shell`) |
 | `npm run match -- --dry-run` | 키 없이 시험용 순위와 실제 공표로 대조 과정 확인 |
-| `node scripts/record_demo.mjs` | 자막만 있는 무음 시연 영상을 `artifacts/`에 저장 (ffmpeg 필요) |
+| `node scripts/record_demo.mjs` | 자막만 있는 무음 시연 영상을 `artifacts/`에 저장. `--base=주소`로 배포본을 찍음 (ffmpeg 필요) |
 
 코드는 MIT License입니다. GenRank 순위와 답변은 출처: GenRank.com이며, 정부 공표의 출처는 소비자24, 국가기술표준원, 식품안전나라입니다. 두 자료는 MIT 적용 대상이 아닙니다.

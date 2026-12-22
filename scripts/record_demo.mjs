@@ -20,8 +20,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'artifacts');
 const WORK = path.join(OUT, 'frames');
 const FPS = 30;
+const given = process.argv.find((arg) => arg.startsWith('--base='))?.slice(7).replace(/\/$/, '');
 /** 1280x720 CSS pixels drawn at 1.5x fill 1920x1080. */
 const VIEW = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'ko-KR' };
+/** Height of the address bar drawn above a deployed site, in CSS pixels. */
+const BAR = given ? 44 : 0;
 /** Distance from the caption to the bottom edge, in video pixels. */
 const CAPTION_CLEARANCE = 96;
 const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
@@ -29,7 +32,6 @@ const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web
 const report = JSON.parse(await readFile(path.join(ROOT, 'bench', 'recall-match-report.json'), 'utf8'));
 const number = (value) => value.toLocaleString('ko-KR');
 const total = number(report.recall_snapshot.count);
-const given = process.argv.find((arg) => arg.startsWith('--base='))?.slice(7).replace(/\/$/, '');
 const worker = given ? null : await startWorker(8793, 9333);
 const BASE = given ?? worker.base;
 const LIVE_LABEL = given ? new URL(given).host : 'github.com/crypto-mma/genrank-recall-envelope';
@@ -43,7 +45,22 @@ class Scene {
   }
   async open(target) {
     await this.page.goto(BASE + target, { waitUntil: 'load' });
+    if (BAR) await this.addressBar(target);
     await this.dress();
+  }
+  /** Shows where the page lives, the way a browser window would, and moves the page down by its height. */
+  async addressBar(target) {
+    await this.page.evaluate(({ height, host, path }) => {
+      const bar = document.createElement('div');
+      bar.id = 'demo-address';
+      bar.style.cssText = `position:fixed;inset:0 0 auto;height:${height}px;z-index:2147483645;display:flex;align-items:center;justify-content:center;background:#18181B;font:600 19px/1 "Pretendard Variable","Apple SD Gothic Neo",sans-serif;color:#fff`;
+      const field = document.createElement('div');
+      field.style.cssText = 'padding:7px 26px;border-radius:7px;background:#3A3A3F;white-space:nowrap';
+      field.textContent = host + path;
+      bar.append(field);
+      document.body.append(bar);
+      document.documentElement.style.paddingTop = `${height}px`;
+    }, { height: BAR, host: new URL(BASE).host, path: target === '/' ? '' : target });
   }
   /** Adds the caption bar and the pointer on top of the page; neither moves its layout. */
   async dress() {
@@ -108,15 +125,15 @@ class Scene {
     }
   }
   async scrollTo(selector, seconds, offset = 90) {
-    const [from, to] = await this.page.evaluate(({ selector, offset }) => {
-      const top = selector === 'top' ? 0 : document.querySelector(selector).getBoundingClientRect().top + scrollY - offset;
+    const [from, to] = await this.page.evaluate(({ selector, offset, bar }) => {
+      const top = selector === 'top' ? 0 : document.querySelector(selector).getBoundingClientRect().top + scrollY - offset - bar;
       return [scrollY, Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight))];
-    }, { selector, offset });
+    }, { selector, offset, bar: BAR });
     await this.animate(seconds, (t) => this.page.evaluate((y) => window.scrollTo(0, y), from + (to - from) * t));
   }
   async point(selector, seconds = 0.6) {
     const box = await this.page.locator(selector).first().boundingBox();
-    if (!box || box.y < 0 || box.y > 700) throw new Error(`${selector} is not on screen`);
+    if (!box || box.y < BAR || box.y > 700) throw new Error(`${selector} is not on screen`);
     const from = this.cursor;
     const to = { x: box.x + Math.min(box.width / 2, 120), y: box.y + box.height / 2 };
     await this.animate(seconds, (t) => {
@@ -286,7 +303,8 @@ try {
   await run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', joined, '-c', 'copy', '-an', '-movflags', '+faststart', film]);
   const stills = path.join(OUT, 'demo-frames');
   await mkdir(stills, { recursive: true });
-  await Promise.all([10, 38, 66].map((second) => run('ffmpeg', ['-y', '-v', 'error', '-ss', String(second), '-i', film, '-frames:v', '1', path.join(stills, `at-${second}s.png`)])));
+  const keyframes = { 'at-10s': 10, 'at-38s': 38, 'at-66s': 66, endcard: 71 };
+  await Promise.all(Object.entries(keyframes).map(([name, second]) => run('ffmpeg', ['-y', '-v', 'error', '-ss', String(second), '-i', film, '-frames:v', '1', path.join(stills, `${name}.png`)])));
   await rm(WORK, { recursive: true, force: true });
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate', '-of', 'compact', film]);
   console.log(stdout.trim());

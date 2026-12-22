@@ -1,0 +1,12 @@
+# Only what the build reads is uploaded.
+/*
+!/data
+/data/recalls-kv-bulk.json
+!/package-lock.json
+!/package.json
+!/public
+!/scripts
+!/src
+!/tsconfig.json
+!/vercel
+!/vercel.json

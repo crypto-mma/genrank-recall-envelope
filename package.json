@@ -17,12 +17,15 @@
     "snapshot": "node scripts/build_genrank_snapshot.mjs",
     "og": "node scripts/generate_og_pngs.mjs",
     "capture": "node scripts/capture_responsive.mjs",
+    "build:vercel": "node scripts/build_vercel.mjs",
     "hygiene": "node scripts/hygiene.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "@vercel/functions": "^4.0.7",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",

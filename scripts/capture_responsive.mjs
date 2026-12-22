@@ -19,9 +19,12 @@ const DETAILS = {
   '/recall/kats-10021263?model=A1642': 'recall-detail-desktop',
   '/question/power-banks-ko': 'question-compare-desktop',
 };
-const shoot = (page, name, options = {}) => page.screenshot({ path: path.join(ROOT, 'docs', 'screenshots', `${name}.png`), ...options });
+const shoot = (page, name, options = {}) => page.screenshot({ path: path.join(SHOTS, `${name}.png`), ...options });
 
-const { base: BASE, stop } = await startWorker(8791, 9331);
+// With --base=https://... the same checks run against a deployed site, and its screenshots stay out of the repository.
+const given = process.argv.find((arg) => arg.startsWith('--base='))?.slice(7).replace(/\/$/, '');
+const { base: BASE, stop } = given ? { base: given, stop: () => {} } : await startWorker(8791, 9331);
+const SHOTS = path.join(ROOT, ...(given ? ['artifacts', 'live'] : ['docs', 'screenshots']));
 const failures = [];
 try {
   const browser = await chromium.launch();
@@ -34,6 +37,7 @@ try {
       failures.push(`${view.name} ${page.url()} ${kind}: ${text}`);
     };
     page.on('console', (message) => message.type() === 'error' && report('console', message.text()));
+    page.on('response', (response) => response.status() >= 400 && report('http', `${response.status()} ${response.url()}`));
     page.on('pageerror', (error) => report('page', error.message));
     const check = (name, passed) => passed || failures.push(`${view.name}: ${name}`);
 
@@ -48,7 +52,9 @@ try {
       if (target === '/') {
         await shoot(page, view.name);
         presets = await page.locator('.presets li').evaluateAll((items) => items.filter((item) => item.getBoundingClientRect().bottom <= innerHeight).length);
-        check(`only ${presets} presets fit the first screen`, presets >= 2);
+        check(`only ${presets} presets fit the first screen`, presets >= (view.width === 375 ? 3 : 2));
+        const seal = await page.locator('.seal').boundingBox();
+        check('the red seal is on the first screen', seal && seal.y >= 0 && seal.y + seal.height <= view.height);
       }
       if (view.width === 1280 && DETAILS[target]) {
         // Tall enough to reach the part each page is about.
@@ -89,4 +95,4 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log('saved mobile-375, desktop-1280, recall-detail-desktop and question-compare-desktop in docs/screenshots');
+console.log(`saved mobile-375, desktop-1280, recall-detail-desktop and question-compare-desktop in ${path.relative(ROOT, SHOTS)}`);
