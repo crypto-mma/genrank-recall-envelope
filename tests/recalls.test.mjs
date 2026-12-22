@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { categorize, extractModels, fromFood, fromKats, recallType, summarize } from '../src/recalls/normalize.ts';
-import { buildIndex, checkModel, findModel, matchBrand, recallWordsIn, warnsAbout } from '../src/recalls/match.ts';
+import { buildIndex, checkModel, findModel, matchBrand, namesProduct, recallWordsIn, warnsAbout } from '../src/recalls/match.ts';
+import { productOf } from '../src/recalls/brands.ts';
+import { answerBody, answerLines } from '../src/views/answer.ts';
 import { PRESETS } from '../src/views/home.ts';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
@@ -118,10 +120,56 @@ describe('brand and model matching', () => {
   });
 });
 
+describe('ranked products', () => {
+  it('takes the brand off a ranked name', () => {
+    expect(productOf('기아 EV3', 'mobility')).toBe('EV3');
+    expect(productOf('Hyundai Palisade', 'mobility')).toBe('팰리세이드');
+    expect(productOf('이케아')).toBe('');
+    expect(matchBrand(index, '이케아', [], 'household').sameProduct).toEqual([]);
+  });
+
+  it('finds only notices that name that very model', () => {
+    const named = (product, product_name, model_numbers = []) => namesProduct({ product_name, model_numbers }, product);
+    expect(named('X3', 'BMW X3 xDrive20i')).toBe(true);
+    expect(named('X3', 'BMW iX3 50 xDrive')).toBe(false);
+    expect(named('K5', 'K5 등 2차종', ['K5(DL3)'])).toBe(true);
+    expect(named('아반떼', '아반떼 하이브리드 (CN7 HEV)')).toBe(false);
+    expect(named('Aer 2', 'Joolz Aer2 카시트 어댑터')).toBe(true);
+    expect(named('10,000mAh 22.5W', '보조배터리')).toBe(false);
+  });
+
+  it('separates a model from its brand in the counts', () => {
+    const seltos = matchBrand(index, '기아 셀토스', [], 'mobility');
+    expect(seltos.sameProduct.length).toBeGreaterThan(0);
+    expect(seltos.notices.length).toBeGreaterThan(seltos.sameProduct.length);
+  });
+
+  it('does not hold a shop answerable for goods it only sold, unless a shopper asks for the shop', () => {
+    expect(matchBrand(index, '쿠팡', [], 'household').notices).toEqual([]);
+    expect(matchBrand(index, '쿠팡').notices.length).toBeGreaterThan(0);
+    expect(matchBrand(index, '노브랜드', [], 'food').notices).toEqual([]);
+  });
+});
+
 describe('recall mentions inside AI answers', () => {
+  it('keeps the words of an answer and drops its markup', () => {
+    const answer = '### 추천\n\n- **앤커**: [공식몰](https://example.com/a) 참고\n| 제품 | 값 |\n|---|---|\n| A | 1만 |\n<script>x</script>';
+    expect(answerLines(answer)).toEqual(['**추천**', '· **앤커**: 공식몰 참고', '제품 · 값', 'A · 1만', '<script>x</script>']);
+    expect(String(answerBody(answer))).toContain('&#60;script&#62;');
+    expect(String(answerBody(answer))).not.toContain('<script>');
+  });
+
+  it('never hides a recall mention below the fold', () => {
+    const long = [...Array(9).fill('무난한 제품이에요.'), '이 모델은 리콜됐어요.'].join('\n');
+    expect(String(answerBody(long))).toMatch(/<details open>[\s\S]*<mark>리콜<\/mark>/);
+    expect(String(answerBody(long.replace('리콜', '교체')))).toContain('<details><summary>');
+  });
+
   it('counts recall words and skips look-alikes', () => {
     expect(recallWordsIn('일부 모델은 리콜되었고 판매 중지 상태입니다. 행정처분, 결함도 있습니다.')).toEqual(['리콜', '판매중지', '행정처분', '결함']);
     expect(recallWordsIn('식약처가 회수 명령을 냈습니다.')).toEqual(['회수']);
+    expect(recallWordsIn('자진 회수 중인 제품이고, 회수 대상 제조번호가 있습니다.')).toEqual(['회수']);
+    expect(recallWordsIn('연료비 절감으로 차액을 빠르게 회수할 수 있습니다. 수명이 다하면 회수까지 해 줍니다.')).toEqual([]);
     expect(recallWordsIn('열회수 환기장치는 비용 회수가 빠르고 폐열 회수율이 높습니다.')).toEqual([]);
   });
 

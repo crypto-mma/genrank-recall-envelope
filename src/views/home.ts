@@ -22,11 +22,11 @@ export const PRESETS = [
 
 /** Shopping categories shown first, in the order people tend to check before paying. */
 export const FRONT_KEYS = [
-  'products-electronics',
-  'products-home-appliances-major',
+  'products-electronics-power',
   'products-baby-strollers',
-  'products-vehicles-ev',
+  'products-vehicles-suvs',
   'products-health-vitamins',
+  'products-home-bedding',
   'products-beauty-suncare',
 ];
 
@@ -43,10 +43,11 @@ export function frontCategories(categories: Category[]): Category[] {
 export function home(options: {
   index: RecallIndex;
   categories: Result<CategoriesResponse>;
+  week: string | null;
   query: string;
   found: SearchResult | null;
 }): Raw {
-  const { index, categories, query, found } = options;
+  const { index, categories, week, query, found } = options;
   const { snapshot } = index;
   const presets = PRESETS.flatMap((preset) => {
     const record = index.byId.get(preset.id);
@@ -98,8 +99,8 @@ export function home(options: {
   ${
     categories.ok
       ? html`<div class="table-wrap"><table class="ledger">
-    <thead><tr><th scope="col">카테고리</th><th scope="col">AI 추천 상위 브랜드와 공표 건수</th><th scope="col">출처·측정 주</th></tr></thead>
-    <tbody>${frontCategories(categories.data.categories).map((category) => categoryRow(index, category, categories.data.meta.week_start))}</tbody>
+    <thead><tr><th scope="col">카테고리</th><th scope="col">AI 추천 상위 3개와 그 브랜드의 공표</th><th scope="col">출처·측정 주</th></tr></thead>
+    <tbody>${frontCategories(categories.data.categories).map((category) => categoryRow(index, category, week))}</tbody>
   </table></div>`
       : null
   }
@@ -151,7 +152,7 @@ function categoryRow(index: RecallIndex, category: Category, week: string | null
     <td><ul class="leaders">${category.leaders.map((leader, at) => {
       const match = matchBrand(index, leader.name, [], scope);
       const href = match.slug ? `/brand/${match.slug}` : `/brand/${encodeURIComponent(leader.slug ?? leader.id)}`;
-      return html`<li><span class="num rank">${at + 1}</span><a href="${href}">${leader.name}</a> <span class="num ${match.notices.length ? 'found' : 'clear'}">${match.notices.length}건</span>${match.elsewhere.length ? html` <span class="aside">다른 품목 ${match.elsewhere.length}건</span>` : null}${leader.slug ? html`<a class="mini" href="${genrankBrand(leader.slug)}" target="_blank" rel="noopener" aria-label="GenRank에서 ${leader.name} 보기">${icon.out}</a>` : null}</li>`;
+      return html`<li><span class="num rank">${at + 1}</span><a href="${href}">${leader.name}</a> <span class="num ${match.notices.length ? 'found' : 'clear'}">${match.notices.length}건</span>${match.sameProduct.length ? html` <span class="aside">이 제품명 ${match.sameProduct.length}건</span>` : null}${match.elsewhere.length ? html` <span class="aside">다른 품목 ${match.elsewhere.length}건</span>` : null}${leader.slug ? html`<a class="mini" href="${genrankBrand(leader.slug)}" target="_blank" rel="noopener" aria-label="GenRank에서 ${leader.name} 보기">${icon.out}</a>` : null}</li>`;
     })}</ul></td>
     <td data-label="출처">${genrankSource(genrankCategory(category.key), `GenRank ${name}`, week)}</td>
   </tr>`;

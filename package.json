@@ -9,11 +9,12 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "wrangler dev --port 8787 --var GENRANK_FIXTURE_MODE:1",
+    "dev": "wrangler dev --port 8787",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "collect": "node scripts/collect_recalls.mjs",
     "match": "node scripts/match_recalls.mjs",
+    "snapshot": "node scripts/build_genrank_snapshot.mjs",
     "og": "node scripts/generate_og_pngs.mjs",
     "capture": "node scripts/capture_responsive.mjs",
     "hygiene": "node scripts/hygiene.mjs"

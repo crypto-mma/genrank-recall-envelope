@@ -31,14 +31,14 @@ export const weekBadge = (weekStart: string | null | undefined) =>
   weekStart ? html`<span class="week">${weekLabel(weekStart)}</span>` : null;
 
 /** A GenRank figure never appears without its page and its week beside it. */
-export const genrankSource = (href: string, label: string, weekStart: string | null | undefined) =>
-  html`<span class="source"><a href="${href}" target="_blank" rel="noopener">${label}${icon.out}</a>${weekBadge(weekStart)}</span>`;
+export const genrankSource = (href: string, label: string, weekStart: string | null | undefined, about = '') =>
+  html`<span class="source"><a href="${href}" target="_blank" rel="noopener"${about ? html` aria-label="${label}, ${about}"` : null}>${label}${icon.out}</a>${weekBadge(weekStart)}</span>`;
 
 export const genrankBrandSource = (slug: string | null, name: string, weekStart: string | null | undefined) =>
-  slug ? genrankSource(genrankBrand(slug), `GenRank ${name}`, weekStart) : weekBadge(weekStart);
+  slug ? genrankSource(genrankBrand(slug), 'GenRank 순위', weekStart, name) : weekBadge(weekStart);
 
 const PROBLEM: Record<Problem, [string, string]> = {
-  no_key: ['GenRank 순위를 아직 연결하지 않았어요', '정부 공표 대조는 지금 바로 쓸 수 있어요. AI 추천 순위와 답변은 연결되는 대로 이 자리에 나와요.'],
+  no_key: ['이 항목의 GenRank 측정값은 아직 읽지 않았어요', '정부 공표 대조는 지금 바로 쓸 수 있어요. AI 추천 순위와 답변은 첫 화면의 카테고리에서 볼 수 있어요.'],
   unauthorized: ['GenRank가 이 서버의 요청을 거절했어요', '운영자가 연결 설정을 확인해야 해요. 정부 공표 대조는 그대로 쓸 수 있어요.'],
   not_found: ['GenRank에 이 항목이 없어요', '이름이 바뀌었거나 이번 주 순위에 들지 않았어요. 정부 공표만 보여 드려요.'],
   gone: ['GenRank 지수에서 빠진 브랜드예요', '순위는 더 이상 측정하지 않아요. 정부 공표 기록만 보여 드려요.'],

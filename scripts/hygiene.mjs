@@ -47,9 +47,9 @@ const files = git('ls-files', '--cached', '--others', '--exclude-standard').spli
 for (const file of files) {
   if (/\.(?:png|woff2?)$/.test(file)) continue;
   const text = readFileSync(path.join(ROOT, file), 'utf8');
-  const isRecallData = file.startsWith('data/');
-  // Government notices are quoted as published, so house style does not apply to their wording.
-  scan(file, text, { ...EVERYWHERE, ...(isRecallData ? {} : IN_COPY), ...(/^(?:src|public|scripts)\//.test(file) ? IN_PAGES : {}) });
+  // Government notices and AI answers are quoted as published, so house style does not apply to their wording.
+  const isQuoted = file.startsWith('data/') || file.startsWith('bench/');
+  scan(file, text, { ...EVERYWHERE, ...(isQuoted ? {} : IN_COPY), ...(/^(?:src|public|scripts)\//.test(file) ? IN_PAGES : {}) });
 }
 for (const entry of git('log', '--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01').split('\x01')) {
   const [sha, author, committer, message] = entry.trim().split('\0');
@@ -59,19 +59,30 @@ for (const entry of git('log', '--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01'
     if (person !== 'crypto-mma <crypto-mma@users.noreply.github.com>') problems.push(`commit ${sha.slice(0, 7)} identity: ${person}`);
   }
 }
-if (git('remote').trim()) problems.push('a git remote is configured');
+const config = readFileSync(path.join(ROOT, '.git', 'config'), 'utf8');
+if (/\bgh[a-z]_|github_pat_|x-access-token|:\/\/[^/\s]+@|extraheader/i.test(config)) problems.push('.git/config holds a credential');
+for (const line of git('remote', '-v').split('\n').filter(Boolean)) {
+  if (!line.includes('github.com/crypto-mma/genrank-recall-envelope')) problems.push(`unexpected remote: ${line}`);
+}
+if (/예시/.test(readFileSync(path.join(ROOT, 'README.md'), 'utf8'))) problems.push('README.md still calls something an example');
 
 const { render } = await import('./render.mjs');
 const { index } = await render('/');
 const brand = [...index.brands.values()].find((entry) => entry.notices.length > 1);
-const pages = ['/', '/?q=A1642', '/category/appliances', '/category/products-electronics', `/brand/${encodeURIComponent(brand.slug)}`,
-  '/brand/winix', '/question/sample-electronics-best', `/recall/${index.snapshot.records[0].id}`, '/none'];
+const front = JSON.parse(readFileSync(path.join(ROOT, 'data', 'genrank-snapshot.json'), 'utf8'));
+const measured = Object.keys(front.bodies).flatMap((key) => {
+  const [, kind, id, leaf] = key.split('?')[0].split('/');
+  if (kind === 'questions') return `/question/${id}`;
+  return kind === 'categories' && leaf === 'rankings' ? `/category/${id}` : [];
+});
+const pages = ['/', '/?q=A1642', '/category/appliances', `/brand/${encodeURIComponent(brand.slug)}`, '/brand/anker', '/brand/winix',
+  `/recall/${index.snapshot.records[0].id}`, '/none', ...measured];
 for (const target of pages) {
-  for (const mode of ['fixture', 'off']) {
-    const { text } = await render(target, mode);
-    // The recall wording inside a page comes from official notices; only our own copy is held to IN_COPY.
-    scan(`${mode} ${target}`, text, { ...EVERYWHERE, ...IN_COPY, ...IN_PAGES });
-  }
+  const { text } = await render(target);
+  if (/예시 (?:화면|답변)|class="sample"/.test(text)) problems.push(`${target}: shows sample data`);
+  // Answers are quoted, so only their characters are checked; everything around them is our own copy.
+  scan(target, text, { ...EVERYWHERE, ...IN_PAGES });
+  scan(target, text.replace(/<div class="quote">[\s\S]*?<\/div>/g, ''), IN_COPY);
 }
 
 if (problems.length) {
@@ -79,4 +90,4 @@ if (problems.length) {
   console.error(`hygiene: ${problems.length} violations`);
   process.exit(1);
 }
-console.log(`hygiene: 0 violations in ${files.length} files, ${git('rev-list', '--count', 'HEAD').trim()} commits and ${pages.length * 2} rendered pages`);
+console.log(`hygiene: 0 violations in ${files.length} files, ${git('rev-list', '--count', 'HEAD').trim()} commits and ${pages.length} rendered pages`);

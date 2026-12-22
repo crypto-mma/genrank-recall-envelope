@@ -3,7 +3,8 @@ import addFormats from 'ajv-formats';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GenRankClient } from '../src/genrank/client.ts';
-import { genrankFixture } from '../src/genrank/fixtures.ts';
+import { genrankFixture } from './fixtures/genrank.ts';
+import { measured, outdated, snapshot as shipped } from '../src/genrank/snapshot.ts';
 import { weekLabel } from '../src/genrank/links.ts';
 import { layeredStore } from '../src/genrank/store.ts';
 import { genrankNotice } from '../src/views/parts.ts';
@@ -160,6 +161,35 @@ describe('GenRank client', () => {
     store.map.set(`genrank:v1:${path}`, entry({ savedAt: Date.parse('2026-12-14T00:00:00Z') }));
     const { client } = live(() => reply({ error: 'x' }, { status: 503 }), { store });
     expect(await client.rankings('products-electronics')).toMatchObject({ ok: true, origin: 'cache', staleSince: '2026-12-14T00:00:00.000Z' });
+  });
+
+  describe('with the measurement shipped in the app', () => {
+    const ranking = '/categories/products-electronics-power/rankings?language=ko&limit=20';
+    const inWeek = Date.parse('2026-12-23T00:00:00Z');
+    const snapshot = { read: measured, readAt: shipped.read_at, outdated };
+    const offline = (now) => new GenRankClient({ store: memory(), snapshot, now: () => now, fetch: () => Promise.reject(new Error('network used')) });
+
+    it('answers without a key and without the network', async () => {
+      const client = offline(inWeek);
+      expect(client.mode).toBe('snapshot');
+      expect(await client.edition()).toEqual({ week: '2026-12-20', methodology: '7.2' });
+      expect(await client.rankings('products-electronics-power')).toMatchObject({ ok: true, origin: 'snapshot', staleSince: null, data: shipped.bodies[ranking] });
+      expect(await client.rankings('products-unread')).toMatchObject({ ok: false, problem: 'no_key' });
+    });
+
+    it('says how old it is once the next edition opens', async () => {
+      const lastMinute = Date.parse('2026-12-26T14:59:00Z');
+      expect(await offline(lastMinute).rankings('products-electronics-power')).toMatchObject({ staleSince: null });
+      expect(await offline(lastMinute + 60_000).rankings('products-electronics-power')).toMatchObject({ staleSince: shipped.read_at });
+    });
+
+    it('stands in when the live API fails, and gives way when it answers', async () => {
+      const store = memory();
+      const client = (fetch) => new GenRankClient({ apiKey: KEY, store, snapshot, now: () => inWeek, fetch });
+      expect(await client(async () => reply({ error: 'x' }, { status: 503 })).rankings('products-electronics-power')).toMatchObject({ ok: true, origin: 'snapshot' });
+      const answered = client(async (url) => reply(url.includes('/runs') ? genrankFixture('/runs?language=ko&weeks=4') : { fresh: true }));
+      expect(await answered.rankings('products-electronics-power')).toMatchObject({ ok: true, origin: 'live', data: { fresh: true } });
+    });
   });
 
   it('never touches the network without a key', async () => {

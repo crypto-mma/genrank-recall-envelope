@@ -4,109 +4,137 @@
 //
 //   node scripts/match_recalls.mjs --dry-run              offline: sample rankings, real recall snapshot
 //   GENRANK_API_KEY=... node scripts/match_recalls.mjs    live: writes bench/recall-match-report.json
-//   Options: --categories=8  --top=20
+//   Options: --categories=N (default: every consumer category)  --top=20
+//
+// Scope, fixed before any answer was read: rankings of every leaf product category that recalls can apply to,
+// then the answers of three questions in each category where at least one ranked brand has a notice.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditCategory, usableAnswers } from '../src/audit.ts';
 import { GenRankClient } from '../src/genrank/client.ts';
-import { genrankFixture } from '../src/genrank/fixtures.ts';
+import { genrankFixture } from '../tests/fixtures/genrank.ts';
 import { genrankBrand, genrankCategory, genrankQuestion, weekLabel } from '../src/genrank/links.ts';
-import { buildIndex, countByType, recallCategoryOf, recallWordsIn } from '../src/recalls/match.ts';
-import { FRONT_KEYS } from '../src/views/home.ts';
+import { anyRecallWord, buildIndex, countByType, matchBrand, recallCategoryOf, recallWordsIn } from '../src/recalls/match.ts';
+import { fileStore, politeFetch, usage } from './genrank_live.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CACHE = path.join(ROOT, '.cache', 'genrank');
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const option = (name, fallback) => Number(args.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1]) || fallback;
-
-/** Keeps answers on disk, so a second run in the same week costs no calls. */
-const fileStore = {
-  file: (key) => path.join(CACHE, `${Buffer.from(key).toString('base64url').slice(0, 200)}.json`),
-  async get(key) {
-    return readFile(this.file(key), 'utf8').catch(() => null);
-  },
-  async put(key, value) {
-    await mkdir(CACHE, { recursive: true });
-    await writeFile(this.file(key), value);
-  },
-};
-
-/** Waits out the minute window the API reports instead of running into 429. */
-let calls = 0;
-async function politeFetch(url, init) {
-  const response = await fetch(url, init);
-  calls++;
-  if (response.headers.get('x-ratelimit-remaining') === '0') {
-    const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
-    const wait = Math.min(Math.max(reset - Date.now(), 0) + 500, 61_000);
-    console.error(`minute limit reached, waiting ${Math.ceil(wait / 1000)}s`);
-    await new Promise((resolve) => setTimeout(resolve, wait));
-  }
-  return response;
-}
 
 const unwrap = (result, what) => {
   if (result.ok) return result.data;
   throw new Error(`${what}: ${result.problem}${result.retryAfter ? `, retry after ${result.retryAfter}s` : ''}`);
 };
 
-export async function run({ client, index, categoryLimit, top }) {
-  const { categories } = unwrap(await client.categories(), 'GET /categories');
-  const week = await client.currentWeek();
-  const byKey = new Map(categories.map((category) => [category.key, category]));
-  const front = FRONT_KEYS.flatMap((key) => byKey.get(key) ?? []);
-  const rest = categories
-    .filter((category) => !front.includes(category) && category.questions > 0 && recallCategoryOf(category))
-    .sort((a, b) => b.brands - a.brands);
-  const chosen = [...front, ...rest].slice(0, categoryLimit);
+const noticeOf = (record) => ({
+  id: record.id,
+  date: record.published_date,
+  product: record.product_name,
+  type: record.recall_type,
+  official_url: record.official_url,
+});
 
+/** The words around the first recall word, so a reader can judge each hit. */
+const excerpt = (text) => {
+  const flat = text.normalize('NFKC').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ');
+  const at = Math.max(0, flat.search(/리콜|판매\s*중지|행정\s*처분|결함|회수/u));
+  return flat.slice(Math.max(0, at - 70), at + 90).trim();
+};
+
+export async function run({ client, index, categoryLimit = Infinity, top }) {
+  const { categories } = unwrap(await client.categories(), 'GET /categories');
+  const edition = await client.edition();
+  const parents = new Set(categories.map((category) => category.parent_key));
+  const chosen = categories
+    .filter((category) => category.questions > 0 && !parents.has(category.key) && recallCategoryOf(category))
+    .slice(0, categoryLimit);
+
+  const scanned = [];
+  for (const category of chosen) {
+    const rankings = unwrap(await client.rankings(category.key, top), `rankings of ${category.key}`);
+    const scope = recallCategoryOf(category);
+    const matched = rankings.rankings.some((rank) => matchBrand(index, rank.name, [], scope).notices.length);
+    scanned.push({ category, rankings, matched });
+  }
   const audits = [];
-  for (const { key } of chosen) {
-    const rankings = await client.rankings(key, top);
-    if (!rankings.ok) {
-      console.error(`skipped ${key}: ${rankings.problem}`);
-      continue;
-    }
-    audits.push(await auditCategory(client, index, rankings.data));
+  for (const { rankings } of scanned.filter(({ matched }) => matched)) {
+    const audit = await auditCategory(client, index, rankings);
+    if (audit.answersResult) unwrap(audit.answersResult, `answers of ${audit.key}`);
+    audits.push(audit);
   }
 
   const matches = new Map();
   for (const audit of audits) {
     for (const row of audit.withNotices) {
       const id = row.match.slug;
-      const known = matches.get(id) ?? {
-        brand: row.rank.name,
-        key: id,
+      const known = matches.get(id) ?? { brand: index.brands.get(id).label, key: id, notices: new Map(), ranks: [], naming: new Set(), warning: new Set() };
+      for (const record of row.match.notices) known.notices.set(record.id, record);
+      known.ranks.push({
+        category: audit.key,
+        category_name: audit.name,
+        rank: row.rank.rank,
+        name: row.rank.name,
         genrank_url: row.rank.slug ? genrankBrand(row.rank.slug) : null,
-        notices: row.match.notices.length,
-        by_type: countByType(row.match.notices),
-        latest: {
-          date: row.match.notices[0].published_date,
-          product: row.match.notices[0].product_name,
-          official_url: row.match.notices[0].official_url,
-        },
-        ranks: [],
-        answers_naming_brand: 0,
-        answers_warning_about_brand: 0,
-      };
-      known.ranks.push({ category: audit.key, rank: row.rank.rank });
-      known.answers_naming_brand += row.named;
-      known.answers_warning_about_brand += row.warned;
+        notices_naming_this_product: row.match.sameProduct.map(noticeOf),
+      });
+      for (const answer of row.naming) known.naming.add(answer);
+      for (const answer of row.warning) known.warning.add(answer);
       matches.set(id, known);
     }
   }
+  const matchRows = [...matches.values()].map(({ notices, ranks, naming, warning, ...brand }) => {
+    const records = [...notices.values()].sort((a, b) => b.published_date.localeCompare(a.published_date));
+    return {
+      ...brand,
+      best_rank: Math.min(...ranks.map(({ rank }) => rank)),
+      notices: records.length,
+      by_type: countByType(records),
+      latest: noticeOf(records[0]),
+      ranks: ranks.sort((a, b) => a.rank - b.rank),
+      answers_naming_brand: naming.size,
+      answers_warning_about_brand: warning.size,
+    };
+  });
 
-  const questions = new Map(audits.flatMap((audit) => audit.questions).map((question) => [question.question.slug, question]));
-  const answers = [...questions.values()].flatMap(usableAnswers);
-  const withWords = answers.filter((answer) => recallWordsIn(answer.response_text).length > 0);
-  const rankedBrands = new Set(audits.flatMap((audit) => audit.rows.map((row) => row.rank.id)));
+  const questions = [...new Map(audits.flatMap((audit) => audit.questions).map((question) => [question.question.slug, question])).values()];
+  const answers = questions.flatMap((question) => usableAnswers(question).map((answer) => ({ question, answer, words: recallWordsIn(answer.response_text) })));
+  const speaking = answers.filter(({ words }) => words.length > 0);
+  const keyword = answers.filter(({ answer }) => anyRecallWord(answer.response_text));
+  const surfaceName = new Map(questions.flatMap(({ models }) => models.map((model) => [model.model_id, model.name])));
+  const naming = new Set([...matches.values()].flatMap((brand) => [...brand.naming]));
+  const warning = new Set([...matches.values()].flatMap((brand) => [...brand.warning]));
+  const productRanks = matchRows.flatMap(({ ranks }) => ranks).filter((rank) => rank.notices_naming_this_product.length);
   return {
+    source: 'GenRank.com',
     mode: client.mode,
-    week: week && weekLabel(week),
-    recall_snapshot: { count: index.snapshot.records.length, collected_at_kst: index.snapshot.collected_at_kst },
+    week_start: edition?.week ?? null,
+    week: edition && weekLabel(edition.week),
+    methodology_version: edition?.methodology ?? null,
+    answers_measured_from: answers.map(({ answer }) => answer.measured_at).sort()[0] ?? null,
+    answers_measured_to: answers.map(({ answer }) => answer.measured_at).sort().at(-1) ?? null,
+    recall_snapshot: { count: index.snapshot.records.length, from: index.snapshot.from, to: index.snapshot.to, collected_at_kst: index.snapshot.collected_at_kst },
+    categories_scanned: scanned.length,
+    categories_with_matches: audits.length,
+    ranked_rows: scanned.reduce((sum, { rankings }) => sum + rankings.rankings.length, 0),
+    ranked_names: new Set(scanned.flatMap(({ rankings }) => rankings.rankings.map(({ id }) => id))).size,
+    matched_brands: matchRows.length,
+    matched_notices: new Set([...matches.values()].flatMap(({ notices }) => [...notices.keys()])).size,
+    products_named_on_a_notice: new Set(productRanks.map(({ name }) => name)).size,
+    questions_read: questions.length,
+    answers_read: answers.length,
+    answers_containing_any_keyword: keyword.length,
+    answers_with_recall_words: speaking.length,
+    answers_without_recall_words: answers.length - speaking.length,
+    answers_naming_a_matched_brand: naming.size,
+    answers_warning_about_a_matched_brand: warning.size,
+    surfaces: [...surfaceName].map(([id, name]) => {
+      const own = answers.filter(({ answer }) => answer.model_id === id);
+      return { model_id: id, name, answers: own.length, with_recall_words: own.filter(({ words }) => words.length).length };
+    }),
+    matches: matchRows.sort((a, b) => a.best_rank - b.best_rank || b.notices - a.notices),
     categories: audits.map((audit) => ({
       key: audit.key,
       name: audit.name,
@@ -115,21 +143,19 @@ export async function run({ client, index, categoryLimit, top }) {
       with_notices: audit.withNotices.length,
       answers: audit.answers,
       answers_with_recall_words: audit.answersWithRecallWords,
-      third_party_notices_excluded: audit.rows.reduce((sum, row) => sum + row.match.mentions.length, 0),
+      third_party_notices_excluded: new Set(audit.rows.flatMap((row) => row.match.mentions)).size,
     })),
-    ranked_brands: rankedBrands.size,
-    matched_brands: matches.size,
-    matches: [...matches.values()].sort((a, b) => b.notices - a.notices),
-    answers_read: answers.length,
-    answers_with_recall_words: withWords.length,
-    questions: [...questions.values()].map((question) => ({
-      text: question.question.text,
+    categories_without_matches: scanned.filter(({ matched }) => !matched).map(({ category }) => category.key),
+    keyword_hits: keyword.map(({ question, answer, words }) => ({
+      question: question.question.text,
       genrank_url: genrankQuestion(question.question.slug),
-      answers: usableAnswers(question).length,
-      words: [...new Set(usableAnswers(question).flatMap((answer) => recallWordsIn(answer.response_text)))],
+      surface: surfaceName.get(answer.model_id) ?? answer.model_id,
+      about_a_recall: words.length > 0,
+      excerpt: excerpt(answer.response_text),
+      warns_about_a_matched_brand: warning.has(answer),
     })),
     // Written down on 2026-12-22, before any live number was seen.
-    falsified: matches.size < 5 || (answers.length > 0 && withWords.length / answers.length >= 0.5),
+    falsified: matchRows.length < 5 || (answers.length > 0 && speaking.length / answers.length >= 0.5),
   };
 }
 
@@ -148,17 +174,19 @@ async function main() {
   const report = await run({
     client,
     index: buildIndex(snapshot),
-    categoryLimit: option('categories', 8),
+    categoryLimit: option('categories', Infinity),
     top: option('top', 20),
   });
 
-  console.log(dryRun ? 'DRY RUN: rankings and answers are samples, recall notices are real' : `LIVE: ${calls} API calls`);
-  console.log(`week ${report.week}, ${report.recall_snapshot.count} notices`);
-  console.log(`matched brands ${report.matched_brands} of ${report.ranked_brands} ranked`);
+  console.log(dryRun ? 'DRY RUN: rankings and answers are samples, recall notices are real' : `LIVE: ${usage.calls} API calls, ${usage.quotaUsed} counted toward the daily quota, ${usage.dayRemaining} left today`);
+  console.log(`week ${report.week}, methodology ${report.methodology_version}, ${report.recall_snapshot.count} notices`);
+  console.log(`matched brands ${report.matched_brands}, from ${report.ranked_names} ranked names in ${report.categories_scanned} categories`);
   for (const match of report.matches) {
     console.log(`  ${match.brand}: ${match.notices} notices, latest ${match.latest.date} ${match.latest.product}`);
   }
+  console.log(`ranked products named on a notice: ${report.products_named_on_a_notice}`);
   console.log(`answers mentioning a recall: ${report.answers_with_recall_words} of ${report.answers_read}`);
+  console.log(`answers warning about a matched brand: ${report.answers_warning_about_a_matched_brand} of ${report.answers_naming_a_matched_brand} naming one`);
   console.log(`idea falsified: ${report.falsified}`);
   if (dryRun) return;
   await mkdir(path.join(ROOT, 'bench'), { recursive: true });

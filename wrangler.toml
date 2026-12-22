@@ -7,13 +7,11 @@ directory = "public"
 binding = "ASSETS"
 
 # GENRANK_API_KEY is a secret, never a var:  npx wrangler secret put GENRANK_API_KEY
-#
-# Optional shared cache and weekly recall refresh. Create it once, then uncomment:
-#   npx wrangler kv namespace create RECALL_KV
-#   npx wrangler kv bulk put data/recalls-kv-bulk.json --binding RECALL_KV --remote
-# [[kv_namespaces]]
-# binding = "RECALL_KV"
-# id = "..."
+
+# Weekly GenRank answers shared across data centres, and newer recall collections when there are any.
+# With no id here, the first `wrangler deploy` creates the namespace.
+[[kv_namespaces]]
+binding = "GENRANK_CACHE"
 
 [observability]
 enabled = true

@@ -1,4 +1,4 @@
-import { genrankHome } from '../genrank/links.ts';
+import { genrankHome, weekLabel } from '../genrank/links.ts';
 import { html, Raw } from './html.ts';
 import { DISCLAIMER, dotted, icon } from './parts.ts';
 
@@ -13,6 +13,7 @@ export interface Frame {
   origin: string;
   sample: boolean;
   collectedAt: string;
+  edition: { week: string; methodology: string | null } | null;
 }
 
 const PRETENDARD =
@@ -68,6 +69,7 @@ ${body}
   <p class="fairness">${DISCLAIMER}</p>
   <p>GenRank 순위는 AI 답변에 이름이 나온 빈도이고, 품질이나 판매 순위가 아니에요.</p>
   <p>출처: <a href="${genrankHome}" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.consumer.go.kr/" target="_blank" rel="noopener">소비자24</a> · <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">국가기술표준원 제품안전정보센터</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식품안전나라</a></p>
+  ${frame.edition ? html`<p>GenRank 측정 주 ${weekLabel(frame.edition.week)}${frame.edition.methodology ? `, 측정 방법 ${frame.edition.methodology}판` : ''}.</p>` : null}
   <p>정부 공표 수집일 <time datetime="${frame.collectedAt}">${dotted(frame.collectedAt.slice(0, 10))}</time>. 그 뒤에 나온 공표는 각 원문 사이트에서 확인하세요.</p>
 </footer>
 <dialog class="scanner" data-scanner aria-labelledby="scanner-title">

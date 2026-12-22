@@ -2,46 +2,28 @@
 // Starts the local Worker, checks every kind of page at phone and desktop width, and saves the README screenshots.
 // Fails on sideways scroll, on any console or page error, and on the main flows not working.
 
-import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { startWorker } from './local_worker.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8791;
-const BASE = `http://127.0.0.1:${PORT}`;
 const VIEWS = [
   { name: 'mobile-375', width: 375, height: 812 },
   { name: 'desktop-1280', width: 1280, height: 800 },
 ];
-const PATHS = ['/', '/?q=A1642', '/recall/kats-10021263?model=A1642', '/brand/anker?model=A1642', '/category/products-electronics',
-  '/category/appliances', '/question/sample-electronics-best', '/brand/winix'];
+const PATHS = ['/', '/?q=A1642', '/recall/kats-10021263?model=A1642', '/brand/anker?model=A1642', '/category/products-electronics-power',
+  '/category/products-baby-strollers', '/category/appliances', '/question/power-banks-ko', '/brand/winix'];
 
 const DETAILS = {
   '/recall/kats-10021263?model=A1642': 'recall-detail-desktop',
-  '/question/sample-electronics-best': 'question-compare-desktop',
+  '/question/power-banks-ko': 'question-compare-desktop',
 };
 const shoot = (page, name, options = {}) => page.screenshot({ path: path.join(ROOT, 'docs', 'screenshots', `${name}.png`), ...options });
 
-const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--inspector-port', '9331', '--var', 'GENRANK_FIXTURE_MODE:1'], {
-  cwd: ROOT, detached: true, stdio: 'ignore', env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },
-});
-const stop = () => {
-  try {
-    process.kill(-server.pid);
-  } catch {
-    // Already gone.
-  }
-};
-
+const { base: BASE, stop } = await startWorker(8791, 9331);
 const failures = [];
 try {
-  const deadline = Date.now() + 30_000;
-  while (!(await fetch(`${BASE}/api/health`).then((response) => response.ok, () => false))) {
-    if (server.exitCode !== null) throw new Error(`wrangler dev exited with code ${server.exitCode}`);
-    if (Date.now() > deadline) throw new Error('the local Worker did not start within 30 seconds');
-    await new Promise((resolve) => setTimeout(resolve, 300));
-  }
   const browser = await chromium.launch();
   await Promise.all(VIEWS.map(async (view) => {
     const context = await browser.newContext({ viewport: view, locale: 'ko-KR', permissions: ['clipboard-read', 'clipboard-write'] });

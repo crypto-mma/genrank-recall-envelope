@@ -30,7 +30,9 @@ export const BRAND_GROUPS: BrandGroup[] = [
   group('obok', '오복식품', ['오복식품', '오복간장', '오복']),
   group('koreaeundan', '고려은단', ['고려은단', '고려은단헬스케어', 'koreaeundan']),
   group('lalasweet', '라라스윗', ['라라스윗', 'lalasweet']),
-  group('emart', '이마트', ['이마트', 'emart', '노브랜드']),
+  group('emart', '이마트', ['이마트', 'emart']),
+  // Ranked on its own, and no notice names it: a notice on 이마트 alone does not say it was this label's product.
+  group('no-brand', '노브랜드', ['노브랜드', 'nobrand']),
   group('costco', '코스트코', ['코스트코', 'costco', '코스트코코리아']),
   group('starbucks', '스타벅스', ['스타벅스', 'starbucks', '스타벅스코리아', '에스씨케이컴퍼니']),
   group('apple', '애플', ['애플', 'apple', '애플코리아']),
@@ -101,6 +103,20 @@ export const BRAND_GROUPS: BrandGroup[] = [
   group('renault', '르노코리아', ['르노코리아', '르노', 'renault', '르노삼성', '르노코리아자동차']),
   group('kg-mobility', 'KG모빌리티', ['KG모빌리티', '케이지모빌리티', '쌍용자동차', '쌍용', 'kgmobility', 'kgm']),
   group('land-rover', '랜드로버', ['랜드로버', 'landrover']),
+  group('polestar', '폴스타', ['폴스타', 'polestar', '폴스타오토모티브', '폴스타오토모티브코리아']),
+  group('samchuly', '삼천리자전거', ['삼천리자전거', '삼천리']),
+  group('alton', '알톤', ['알톤', '알톤스포츠', 'alton']),
+  group('qualisports', '퀄리스포츠', ['퀄리스포츠', 'qualisports', '퀄리스포츠코리아']),
+  group('specialized', '스페셜라이즈드', ['스페셜라이즈드', 'specialized', '스페셜라이즈드코리아']),
+  group('rincle', '린클', ['린클', '비앤테크']),
+  group('abko', '앱코', ['앱코', 'abko']),
+  group('oa', '오아', ['오아']),
+  group('aromatica', '아로마티카', ['아로마티카', 'aromatica']),
+  group('sidiz', '시디즈', ['시디즈', 'sidiz']),
+  group('agabang', '아가방', ['아가방', '아가방앤컴퍼니']),
+  group('faber-castell', '파버카스텔', ['파버카스텔', 'Faber-Castell']),
+  group('chong-kun-dang', '종근당', ['종근당']),
+  group('dongkook', '동국제약', ['동국제약']),
   group('byd', 'BYD', ['BYD', '비와이디', '비와이디코리아', 'bydkorea']),
 ];
 
@@ -132,11 +148,43 @@ for (const { key, label, names, scoped } of BRAND_GROUPS) {
   }
 }
 
+/** How GenRank usually writes a brand in its address. */
+export const entitySlug = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
+
+/** True for 앤커 or Anker (앤커), false for 앤커 나노 시리즈: a search by name also returns a brand's products. */
+export function isBrandItself(name: string, key: string): boolean {
+  const names = [name.replace(/\([^)]*\)/g, ' '), ...[...name.matchAll(/\(([^)]*)\)/g)].map((match) => match[1] ?? '')];
+  // Short names such as 기아 are read per category elsewhere, so the label itself is accepted too.
+  const label = squash(brandLabel(key) ?? key);
+  return names.map(squash).filter(Boolean).every((part) => part === label || canonical(part) === key);
+}
+
+/** Shops are named on notices as sellers of other companies' goods, which says nothing about the shop as a ranked brand. */
+export const SHOPS = new Set(['쿠팡', 'emart', 'costco']);
+
 export const brandLabel = (key: string): string | undefined => LABELS.get(key);
 
-function canonical(squashed: string, category?: RecallCategory): string {
+export function canonical(squashed: string, category?: RecallCategory): string {
   const known = (name: string) => (category && SCOPED.get(`${category}:${name}`)) ?? GLOBAL.get(name);
   return known(squashed) ?? known(squashed.replace(/(?:코리아|korea)$/u, '')) ?? squashed;
+}
+
+/** GenRank writes some models in English; notices use the Korean name. */
+const KOREAN_MODEL: [RegExp, string][] = [
+  [/palisade/giu, '팰리세이드'],
+  [/santa\s?fe/giu, '싼타페'],
+  [/hybrid/giu, '하이브리드'],
+];
+
+/** What is left of a ranked name once its brand is taken off: 기아 EV3 gives EV3, 이케아 gives nothing. */
+export function productOf(name: string, category?: RecallCategory, known: string[] = []): string {
+  const words = name.normalize('NFKC').replace(/\([^)]*\)/g, ' ').trim().split(/\s+/);
+  for (let count = Math.min(3, words.length); count >= 1; count--) {
+    const key = canonical(squash(words.slice(0, count).join(' ')), category);
+    if (!LABELS.has(key) && !known.includes(key)) continue;
+    return KOREAN_MODEL.reduce((text, [english, korean]) => text.replace(english, korean), words.slice(count).join(' '));
+  }
+  return '';
 }
 
 /** Splits "제스파(ZESPA)" or "[수입/판매] A, B" into the separate names it carries. */

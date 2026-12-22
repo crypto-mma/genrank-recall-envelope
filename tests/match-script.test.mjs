@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { run } from '../scripts/match_recalls.mjs';
 import { GenRankClient } from '../src/genrank/client.ts';
-import { genrankFixture } from '../src/genrank/fixtures.ts';
+import { genrankFixture } from './fixtures/genrank.ts';
 import { buildIndex } from '../src/recalls/match.ts';
 
 const script = fileURLToPath(new URL('../scripts/match_recalls.mjs', import.meta.url));

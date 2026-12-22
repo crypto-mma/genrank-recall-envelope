@@ -6,13 +6,15 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { genrankFixture } from '../src/genrank/fixtures.ts';
+import { auditCategory, usableAnswers } from '../src/audit.ts';
+import { GenRankClient } from '../src/genrank/client.ts';
+import { measured, snapshot } from '../src/genrank/snapshot.ts';
 import { BRAND_GROUPS } from '../src/recalls/brands.ts';
-import { buildIndex } from '../src/recalls/match.ts';
+import { buildIndex, recallWordsIn } from '../src/recalls/match.ts';
 import { CATEGORY_LABEL } from '../src/recalls/types.ts';
 import { FRONT_KEYS, PRESETS } from '../src/views/home.ts';
 import { escape } from '../src/views/html.ts';
-import { agencyOf, dotted } from '../src/views/parts.ts';
+import { agencyOf, dotted, shorten } from '../src/views/parts.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'og');
@@ -26,16 +28,31 @@ const found = (big, small = '공표 확인') => ({ tone: 'found', small, big });
 const clear = { tone: 'clear', small: '공표 이력', big: '0건' };
 const plain = { tone: 'plain', small: '정부 공표', big: total };
 
+const report = JSON.parse(await readFile(path.join(ROOT, 'bench', 'recall-match-report.json'), 'utf8'));
+if (report.week_start !== snapshot.week_start) throw new Error('bench report and GenRank snapshot are from different weeks');
+const client = new GenRankClient({
+  store: { get: async () => null, put: async () => {} },
+  snapshot: { read: measured, readAt: snapshot.read_at, outdated: () => false },
+});
+const week = `GenRank ${dotted(snapshot.week_start)} 주`;
+const audits = [];
+for (const key of FRONT_KEYS) audits.push(await auditCategory(client, index, (await client.rankings(key)).data));
+
 const card = (file, title, evidence, stamp) => ({ file, title, evidence, stamp });
 const cards = [
-  card('page/home', ['결제 전, AI가 추천한 브랜드의', '정부 리콜·회수 기록 대조'], `2024년부터 ${dotted(to)}까지 공표 ${total}`, plain),
+  card('page/home', ['결제 전, AI가 추천한 브랜드의', '정부 리콜·회수 기록 대조'], `AI 추천 브랜드 ${report.matched_brands}곳에서 공표 확인`, plain),
   ...Object.entries(CATEGORY_LABEL).map(([key, label]) =>
     card(`category/${key}`, [label, '정부 리콜·회수 공표'], `2024년부터 ${dotted(to)}까지`, found(count(records.filter((record) => record.category === key).length), '정부 공표')),
   ),
-  // Names only: rankings change every week, so no rank is drawn into a file.
-  ...genrankFixture('/categories?language=ko')
-    .categories.filter(({ key }) => FRONT_KEYS.includes(key))
-    .map(({ key, name_ko }) => card(`category/${key}`, [name_ko, 'AI 추천 브랜드 공표 대조'], `정부 공표 ${total}과 대조`, plain)),
+  // Rankings change every week, so these cards say which week they count.
+  ...audits.map((audit) =>
+    card(`category/${audit.key}`, [audit.name, 'AI 추천과 정부 공표'], `${week} · 상위 ${audit.rows.length}개 중 ${audit.withNotices.length}개`, audit.notices ? found(count(audit.notices), '브랜드 공표') : clear),
+  ),
+  ...audits.flatMap((audit) => audit.questions).map((result) => {
+    const answers = usableAnswers(result);
+    const spoke = answers.filter((answer) => recallWordsIn(answer.response_text).length).length;
+    return card(`question/${result.question.slug}`, [`AI 답변 ${answers.length}건 중`, `리콜 언급 ${spoke}건`], `${week} · ${shorten(result.question.text, 14)}`, plain);
+  }),
   ...PRESETS.map(({ id, name, shown }) => {
     const record = index.byId.get(id);
     return card(`recall/${id}`, [name, '정부 리콜·회수 공표'], `${dotted(record.published_date)} ${agencyOf(record)} · ${shown}`, found(STAMP_TYPE[record.recall_type]));

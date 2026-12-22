@@ -1,4 +1,4 @@
-// Offline stand-ins in the documented GenRank response shapes, checked against its OpenAPI file in the tests.
+// Test data only, never bundled: stand-ins in the documented GenRank response shapes, checked against its OpenAPI file.
 // Category keys, names and URL slugs are real; ranks, scores and answers are samples and say so on screen.
 
 const WEEK = '2026-12-20';

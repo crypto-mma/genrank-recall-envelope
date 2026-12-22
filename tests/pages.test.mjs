@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '../scripts/render.mjs';
 import { ogFallback } from '../src/og.ts';
@@ -6,27 +7,32 @@ import { DISCLAIMER } from '../src/views/parts.ts';
 
 /** Width and height from a PNG header, or null when the bytes are not a PNG. */
 const pngSize = (bytes) => (bytes.subarray(1, 4).toString() === 'PNG' ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] : null);
+const MEASURED = '/category/products-electronics-power';
+const SAMPLES = '/category/products-electronics';
 const HEADLINE = '결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하세요.';
-const PAGES = [
+const COMMON = [
   '/',
   '/category/appliances',
-  '/category/products-electronics',
+  '/category/products-baby-strollers',
   '/brand/anker',
   '/brand/winix',
-  '/question/sample-electronics-best',
   '/recall/kats-10021263',
   '/recall/kats-10022122',
 ];
+const PAGES = {
+  fixture: [...COMMON, '/question/sample-electronics-best'],
+  measured: [...COMMON, MEASURED, '/question/power-banks-ko'],
+};
 const tag = (html, pattern) => html.match(pattern)?.[1] ?? '';
 
 // Any page that reaches for the network fails here instead of quietly succeeding.
 beforeEach(() => void vi.stubGlobal('fetch', () => Promise.reject(new Error('network used'))));
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(['fixture', 'off'])('server-rendered pages, GenRank %s', (mode) => {
+describe.each(['fixture', 'measured'])('server-rendered pages, GenRank %s', (mode) => {
   const seen = new Map();
   beforeAll(async () => {
-    for (const path of PAGES) seen.set(path, await render(path, mode));
+    for (const path of PAGES[mode]) seen.set(path, await render(path, mode));
   });
 
   it('gives every page its own title, description, canonical and image', () => {
@@ -47,20 +53,16 @@ describe.each(['fixture', 'off'])('server-rendered pages, GenRank %s', (mode) =>
       expect(tag(text, /<meta name="twitter:title" content="([^"]+)"/), path).toBe(title);
       expect(tag(text, /<meta name="twitter:description" content="([^"]+)"/), path).toBe(description);
       expect(tag(text, /<meta name="twitter:image" content="([^"]+)"/), path).toBe(tag(text, /<meta property="og:image" content="([^"]+)"/));
-      if (mode === 'fixture') {
-        titles.add(title);
-        descriptions.add(description);
-      }
+      titles.add(title);
+      descriptions.add(description);
     }
-    if (mode === 'fixture') {
-      expect(titles.size).toBe(PAGES.length);
-      expect(descriptions.size).toBe(PAGES.length);
-    }
+    expect(titles.size).toBe(PAGES[mode].length);
+    expect(descriptions.size).toBe(PAGES[mode].length);
   });
 
   it('shows the disclaimer inside the page body and blocks no crawler', () => {
     for (const [path, { text, headers }] of seen) {
-      expect(tag(text, /<main id="main">([\s\S]+)<\/main>/), path).toMatch(path.includes('products') || path.startsWith('/question') ? (mode === 'off' ? /./ : DISCLAIMER) : DISCLAIMER);
+      expect(tag(text, /<main id="main">([\s\S]+)<\/main>/), path).toContain(DISCLAIMER);
       expect(text, path).not.toMatch(/noindex/i);
       expect(headers.get('x-robots-tag'), path).toBeNull();
     }
@@ -97,16 +99,22 @@ describe('what a shopper can do', () => {
     expect(text).toContain('data-keep');
   });
 
-  it.each(['/brand/anker', '/recall/kats-10021263', '/category/products-electronics'])('%s lists same-category brands without notices', async (path) => {
-    const { text } = await render(path);
+  it.each([
+    ['measured', '/brand/anker', '삼성'],
+    ['measured', '/recall/kats-10021263', '삼성'],
+    ['measured', MEASURED, '삼성'],
+    ['fixture', '/brand/anker', '필립스'],
+    ['fixture', SAMPLES, '필립스'],
+  ])('%s %s lists same-category brands without notices', async (mode, path, clear) => {
+    const { text } = await render(path, mode);
     const list = tag(text, /<ul class="alternatives">([\s\S]+?)<\/ul>/);
     expect(list).toContain('공표 0건');
-    expect(list).toContain('필립스');
+    expect(list).toContain(clear);
     expect(list).not.toContain('벨킨');
   });
 
   it('every GenRank link sits beside its week', async () => {
-    for (const path of ['/', '/category/products-electronics', '/question/sample-electronics-best', '/brand/anker']) {
+    for (const path of ['/', MEASURED, '/question/power-banks-ko', '/brand/anker']) {
       const { text } = await render(path);
       const sources = [...text.matchAll(/<span class="source">([\s\S]*?<\/span>)<\/span>/g)];
       expect(sources.length, path).toBeGreaterThan(0);
@@ -117,11 +125,22 @@ describe('what a shopper can do', () => {
     }
   });
 
-  it('says samples are samples, and only then', async () => {
-    expect((await render('/')).text).toContain('예시 화면');
-    const off = (await render('/', 'off')).text;
-    expect(off).not.toContain('예시 화면');
-    expect(off).toContain('GenRank 순위를 아직 연결하지 않았어요');
+  it('says samples are samples, and never calls the measurement one', async () => {
+    expect((await render('/', 'fixture')).text).toContain('예시 화면');
+    for (const path of PAGES.measured) {
+      const { text } = await render(path);
+      expect(text, path).not.toContain('예시');
+      expect(text, path).not.toContain('sample-');
+    }
+    expect((await render('/')).text).toContain('측정 방법 7.2판');
+  });
+
+  it('the measured category page counts what the published report counts', async () => {
+    const report = JSON.parse(readFileSync(new URL('../bench/recall-match-report.json', import.meta.url), 'utf8'));
+    const published = report.categories.find(({ key }) => key === 'products-electronics-power');
+    const { text } = await render(MEASURED);
+    expect(report.week_start).toBe('2026-12-20');
+    expect(text.match(/<span class="num found">/g)).toHaveLength(published.with_notices);
   });
 
   it('answers unknown addresses with 404 and a way back', async () => {
@@ -154,7 +173,7 @@ describe('crawlers and machines', () => {
     const { text, index } = await render('/sitemap.xml');
     const listed = [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
     const oneOfEach = ['voluntary', 'mandatory', 'administrative'].map((type) => `/recall/${index.snapshot.records.find((record) => record.recall_type === type).id}`);
-    const paths = [...PAGES, ...PRESETS.map(({ id }) => `/recall/${id}`), ...oneOfEach, '/nope', ...listed.filter((_, at) => at < 40 || at % 200 === 0)];
+    const paths = [...PAGES.measured, ...PRESETS.map(({ id }) => `/recall/${id}`), ...oneOfEach, '/nope', ...listed.filter((_, at) => at < 40 || at % 200 === 0)];
     for (const path of new Set(paths)) {
       const image = new URL(tag((await render(path)).text, /<meta property="og:image" content="([^"]+)"/)).pathname;
       const { status, headers, bytes } = await render(image);
@@ -175,8 +194,8 @@ describe('crawlers and machines', () => {
   it('answers the JSON routes', async () => {
     const get = async (path, mode) => JSON.parse((await render(path, mode)).text);
     expect(await get('/api/health')).toMatchObject({ ok: true });
-    expect(await get('/api/runs')).toMatchObject({ mode: 'fixture', week_start: '2026-12-20' });
-    expect(await get('/api/runs', 'off')).toMatchObject({ mode: 'off', problem: 'no_key' });
+    expect(await get('/api/runs')).toMatchObject({ mode: 'snapshot', week_start: '2026-12-20', methodology_version: '7.2' });
+    expect(await get('/api/runs', 'fixture')).toMatchObject({ mode: 'fixture', week_start: '2026-12-20' });
     expect(await get('/api/diagnose')).toMatchObject({ genrank: { reachable: true }, kv: false });
     const hit = await get(`/api/check-model?brand=${encodeURIComponent('앤커')}&model=A1642`);
     expect(hit).toMatchObject({ verdict: 'exact', brand_slug: 'anker' });

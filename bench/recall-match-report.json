@@ -1,0 +1,3766 @@
+{
+  "source": "GenRank.com",
+  "mode": "live",
+  "week_start": "2026-12-20",
+  "week": "2026-52주 (2026-12-20)",
+  "methodology_version": "7.2",
+  "answers_measured_from": "2026-12-19T15:10:26.777+00:00",
+  "answers_measured_to": "2026-12-19T16:31:31.234+00:00",
+  "recall_snapshot": {
+    "count": 3507,
+    "from": "2024-01-01",
+    "to": "2026-12-22",
+    "collected_at_kst": "2026-12-22T20:18:03+09:00"
+  },
+  "categories_scanned": 117,
+  "categories_with_matches": 38,
+  "ranked_rows": 2340,
+  "ranked_names": 2248,
+  "matched_brands": 50,
+  "matched_notices": 266,
+  "products_named_on_a_notice": 44,
+  "questions_read": 114,
+  "answers_read": 684,
+  "answers_containing_any_keyword": 6,
+  "answers_with_recall_words": 2,
+  "answers_without_recall_words": 682,
+  "answers_naming_a_matched_brand": 196,
+  "answers_warning_about_a_matched_brand": 0,
+  "surfaces": [
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "answers": 114,
+      "with_recall_words": 2
+    },
+    {
+      "model_id": "google/gemini-3.5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "answers": 114,
+      "with_recall_words": 0
+    },
+    {
+      "model_id": "openai/gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "answers": 114,
+      "with_recall_words": 0
+    },
+    {
+      "model_id": "serpapi/google-ai-overview",
+      "name": "Google AI Overviews",
+      "answers": 114,
+      "with_recall_words": 0
+    },
+    {
+      "model_id": "serpapi/naver-ai-mode",
+      "name": "Naver AI Tab",
+      "answers": 114,
+      "with_recall_words": 0
+    },
+    {
+      "model_id": "serpapi/naver-ai-overview",
+      "name": "Naver AI Briefing",
+      "answers": 114,
+      "with_recall_words": 0
+    }
+  ],
+  "matches": [
+    {
+      "brand": "현대자동차",
+      "key": "hyundai",
+      "best_rank": 1,
+      "notices": 48,
+      "by_type": {
+        "voluntary": 48,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616151",
+        "date": "2026-12-04",
+        "product": "포터2 일렉트릭 - 전동식조향장치(MDPS)",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616151"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 1,
+          "name": "현대 아반떼",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%95%84%EB%B0%98%EB%96%BC",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-609993",
+              "date": "2026-11-11",
+              "product": "아반떼(CN8) 등 5차종 - 휠 너트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609993"
+            },
+            {
+              "id": "c24-609992",
+              "date": "2026-11-10",
+              "product": "아반떼 - 전방 스트럿-전방너클",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609992"
+            },
+            {
+              "id": "c24-609110",
+              "date": "2026-10-14",
+              "product": "아반떼 등 2차종 - 운전석 에어백 인플레이터",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609110"
+            },
+            {
+              "id": "c24-599814",
+              "date": "2026-05-15",
+              "product": "아반떼 등 3차종 - 측면 충돌센서",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599814"
+            },
+            {
+              "id": "c24-596019",
+              "date": "2026-01-19",
+              "product": "아반떼 등 2차종 - 무단변속기",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596019"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 1,
+          "name": "현대 캐스퍼 일렉트릭",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%BA%90%EC%8A%A4%ED%8D%BC-%EC%9D%BC%EB%A0%89%ED%8A%B8%EB%A6%AD",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-600211",
+              "date": "2026-05-12",
+              "product": "캐스퍼 일렉트릭 - 3웨이 밸브",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600211"
+            },
+            {
+              "id": "c24-588445",
+              "date": "2025-07-10",
+              "product": "캐스퍼 일렉트릭 - 조립용 차체 볼트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000588445"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 2,
+          "name": "Hyundai Palisade",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/hyundai-palisade-2",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-599048",
+              "date": "2026-04-10",
+              "product": "팰리세이드 등 2차종 - 3열 좌측 안전띠 버클 배선",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599048"
+            },
+            {
+              "id": "c24-597958",
+              "date": "2026-03-20",
+              "product": "팰리세이드 등 2차종 - 2열, 3열 전동시트 소프트웨어",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000597958"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            },
+            {
+              "id": "c24-591244",
+              "date": "2025-09-16",
+              "product": "팰리세이드 등 2차종 - 후드 래치",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591244"
+            },
+            {
+              "id": "c24-591055",
+              "date": "2025-09-05",
+              "product": "팰리세이드 등 2차종 - 휠 너트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591055"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 4,
+          "name": "현대 싼타페",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%8B%BC%ED%83%80%ED%8E%98",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-609600",
+              "date": "2026-10-30",
+              "product": "싼타페 - 저압연료라인 어셈블리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609600"
+            },
+            {
+              "id": "c24-599586",
+              "date": "2026-06-04",
+              "product": "싼타페 등 4차종 - 1열 안전띠 고정 장치",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599586"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 5,
+          "name": "현대 아반떼 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%95%84%EB%B0%98%EB%96%BC-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-609993",
+              "date": "2026-11-11",
+              "product": "아반떼(CN8) 등 5차종 - 휠 너트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609993"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 6,
+          "name": "현대 그랜저",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EA%B7%B8%EB%9E%9C%EC%A0%80",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-603695",
+              "date": "2026-08-12",
+              "product": "그랜저 등 5차종 - 크로스오버파이프",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000603695"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 6,
+          "name": "현대 아이오닉 5",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%95%84%EC%9D%B4%EC%98%A4%EB%8B%89-5",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-602514",
+              "date": "2026-07-16",
+              "product": "아이오닉5 등 4차종 - 고전압배터리시스템어셈블리(BSA)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602514"
+            },
+            {
+              "id": "c24-600937",
+              "date": "2026-06-05",
+              "product": "아이오닉5 등 2차종 - 배터리관리시스템(BMS)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600937"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 8,
+          "name": "캐스퍼",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%BA%90%EC%8A%A4%ED%8D%BC",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-600211",
+              "date": "2026-05-12",
+              "product": "캐스퍼 일렉트릭 - 3웨이 밸브",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600211"
+            },
+            {
+              "id": "c24-599306",
+              "date": "2026-04-17",
+              "product": "캐스퍼 등 2차종 - 차일드 로워 앵커 볼트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599306"
+            },
+            {
+              "id": "c24-588445",
+              "date": "2025-07-10",
+              "product": "캐스퍼 일렉트릭 - 조립용 차체 볼트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000588445"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 8,
+          "name": "현대 투싼",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%ED%88%AC%EC%8B%BC",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-616068",
+              "date": "2026-11-30",
+              "product": "투싼 - 저압연료라인 어셈블리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616068"
+            },
+            {
+              "id": "c24-602947",
+              "date": "2026-07-30",
+              "product": "투싼 등 2차종 - 전방 카메라",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602947"
+            },
+            {
+              "id": "c24-602134",
+              "date": "2026-07-06",
+              "product": "투싼 등 2차종 - 게기판 제어기",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602134"
+            },
+            {
+              "id": "c24-599814",
+              "date": "2026-05-15",
+              "product": "아반떼 등 3차종 - 측면 충돌센서",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599814"
+            },
+            {
+              "id": "c24-599304",
+              "date": "2026-04-17",
+              "product": "투싼 - 드라이브 샤프트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599304"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 10,
+          "name": "현대 쏘나타",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%8F%98%EB%82%98%ED%83%80",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 12,
+          "name": "현대 쏘나타 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%8F%98%EB%82%98%ED%83%80-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 12,
+          "name": "현대 코나",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%BD%94%EB%82%98",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-608493",
+              "date": "2026-10-01",
+              "product": "코나 등 2차종 - 전방 너클",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608493"
+            },
+            {
+              "id": "c24-608472",
+              "date": "2026-09-30",
+              "product": "코나 등 3차종 - 2열 중앙 안전띠 버클",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608472"
+            },
+            {
+              "id": "c24-597147",
+              "date": "2026-02-27",
+              "product": "코나 전기차 등 4차종 - 배터리관리시스템(BMS)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000597147"
+            },
+            {
+              "id": "c24-592959",
+              "date": "2025-10-29",
+              "product": "코나 등 2차종 - 연료필터",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000592959"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 13,
+          "name": "현대 더 뉴 아이오닉6 롱레인지",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EB%8D%94-%EB%89%B4-%EC%95%84%EC%9D%B4%EC%98%A4%EB%8B%896-%EB%A1%B1%EB%A0%88%EC%9D%B8%EC%A7%80",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 14,
+          "name": "현대 그랜저 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EA%B7%B8%EB%9E%9C%EC%A0%80-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-603869",
+              "date": "2026-08-13",
+              "product": "아반떼 개조 하이브리드 등 2차종 - 하이브리드 통합 제어기(HPCU)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000603869"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 14,
+          "name": "현대 아이오닉 6",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%95%84%EC%9D%B4%EC%98%A4%EB%8B%89-6",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-605709",
+              "date": "2026-08-31",
+              "product": "아이오닉5 N 등 6차종 - 배터리관리시스템(BMS)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000605709"
+            },
+            {
+              "id": "c24-602514",
+              "date": "2026-07-16",
+              "product": "아이오닉5 등 4차종 - 고전압배터리시스템어셈블리(BSA)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602514"
+            },
+            {
+              "id": "c24-600937",
+              "date": "2026-06-05",
+              "product": "아이오닉5 등 2차종 - 배터리관리시스템(BMS)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600937"
+            },
+            {
+              "id": "c24-599586",
+              "date": "2026-06-04",
+              "product": "싼타페 등 4차종 - 1열 안전띠 고정 장치",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599586"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            },
+            {
+              "id": "c24-591856",
+              "date": "2025-10-24",
+              "product": "아이오닉6 - 충전도어",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591856"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 15,
+          "name": "현대 코나 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%BD%94%EB%82%98-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-608493",
+              "date": "2026-10-01",
+              "product": "코나 등 2차종 - 전방 너클",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608493"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 15,
+          "name": "현대 코나 일렉트릭",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%BD%94%EB%82%98-%EC%9D%BC%EB%A0%89%ED%8A%B8%EB%A6%AD",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 18,
+          "name": "Hyundai Santa Fe Hybrid",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/hyundai-santa-fe-hybrid",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-599586",
+              "date": "2026-06-04",
+              "product": "싼타페 등 4차종 - 1열 안전띠 고정 장치",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599586"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            },
+            {
+              "id": "c24-588444",
+              "date": "2025-07-09",
+              "product": "싼타페 하이브리드 - 차체 하단 와이어링(배선)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000588444"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 19,
+          "name": "현대 베뉴",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EB%B2%A0%EB%89%B4",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 20,
+          "name": "현대 아이오닉 9",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80-%EC%95%84%EC%9D%B4%EC%98%A4%EB%8B%89-9",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-608884",
+              "date": "2026-10-14",
+              "product": "아이오닉9 - 2열 및 3열 전동시트 제어기",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608884"
+            },
+            {
+              "id": "c24-596801",
+              "date": "2026-02-11",
+              "product": "아이오닉5 등 20차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596801"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 49,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "기아",
+      "key": "kia",
+      "best_rank": 1,
+      "notices": 29,
+      "by_type": {
+        "voluntary": 29,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616152",
+        "date": "2026-12-04",
+        "product": "봉고3 EV - 전동식 조향장치(MDPS)",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616152"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 1,
+          "name": "기아 셀토스",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%85%80%ED%86%A0%EC%8A%A4",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-602447",
+              "date": "2026-07-15",
+              "product": "셀토스 등 2차종 - A필러(좌측, 우측) 트림",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602447"
+            },
+            {
+              "id": "c24-592960",
+              "date": "2025-10-29",
+              "product": "셀토스 등 2차종 - 연료필터",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000592960"
+            },
+            {
+              "id": "c24-593258",
+              "date": "2025-10-29",
+              "product": "셀토스 등 2차종 - 디젤 매연포집필터(DPF)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000593258"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 2,
+          "name": "기아 EV3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-ev3",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            },
+            {
+              "id": "c24-591793",
+              "date": "2025-09-24",
+              "product": "EV3 등 2차종 - A필러(LH) 트림",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591793"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 3,
+          "name": "기아 모닝",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EB%AA%A8%EB%8B%9D",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 3,
+          "name": "기아 쏘렌토",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%8F%98%EB%A0%8C%ED%86%A0",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-609601",
+              "date": "2026-10-30",
+              "product": "쏘렌토 - 저압연료라인 어셈블리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609601"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 3,
+          "name": "기아 레이 EV",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EB%A0%88%EC%9D%B4-ev",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 4,
+          "name": "기아 K8",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-k8",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-603697",
+              "date": "2026-08-12",
+              "product": "K8 등 2차종 - 크로스오버 파이프",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000603697"
+            },
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 5,
+          "name": "기아 니로 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EB%8B%88%EB%A1%9C-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 6,
+          "name": "기아 스포티지",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%8A%A4%ED%8F%AC%ED%8B%B0%EC%A7%80",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-616069",
+              "date": "2026-11-30",
+              "product": "스포티지 - 저압연료라인 어셈블리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616069"
+            },
+            {
+              "id": "c24-595959",
+              "date": "2026-01-14",
+              "product": "스포티지 등 2차종 - 바디제어장치(BDC)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000595959"
+            },
+            {
+              "id": "c24-594414",
+              "date": "2025-12-01",
+              "product": "스포티지 - 엔진 제어 장치(ECU), 요소수분사 제어 장치(DCU)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000594414"
+            },
+            {
+              "id": "c24-592960",
+              "date": "2025-10-29",
+              "product": "셀토스 등 2차종 - 연료필터",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000592960"
+            },
+            {
+              "id": "c24-593258",
+              "date": "2025-10-29",
+              "product": "셀토스 등 2차종 - 디젤 매연포집필터(DPF)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000593258"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 7,
+          "name": "기아 레이",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EB%A0%88%EC%9D%B4",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-599710",
+              "date": "2026-04-28",
+              "product": "레이 - 엔진제어장치(ECU)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599710"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 8,
+          "name": "기아 EV6",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-ev6",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-605708",
+              "date": "2026-08-31",
+              "product": "EV6 PE GT - 배터리관시스템(BMS)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000605708"
+            },
+            {
+              "id": "c24-602511",
+              "date": "2026-07-16",
+              "product": "EV6 등 2차종 - 고전압배터리시스템어셈블리(BSA)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602511"
+            },
+            {
+              "id": "c24-601064",
+              "date": "2026-06-05",
+              "product": "EV6 PE - 배터리관리시스템(BMS)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000601064"
+            },
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 9,
+          "name": "기아 K5",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-k5",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-609571",
+              "date": "2026-10-29",
+              "product": "K5 등 2차종 - C필러 가니쉬",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609571"
+            },
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 9,
+          "name": "기아 쏘렌토 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%8F%98%EB%A0%8C%ED%86%A0-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 9,
+          "name": "기아 EV5",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-ev5",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-600215",
+              "date": "2026-05-13",
+              "product": "EV5 - 2열 시트 고정볼트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600215"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 11,
+          "name": "기아 K5 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-k5-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 13,
+          "name": "Kia EV9",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/kia-ev9-2",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-602511",
+              "date": "2026-07-16",
+              "product": "EV6 등 2차종 - 고전압배터리시스템어셈블리(BSA)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602511"
+            },
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 14,
+          "name": "기아 스포티지 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%8A%A4%ED%8F%AC%ED%8B%B0%EC%A7%80-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            },
+            {
+              "id": "c24-595959",
+              "date": "2026-01-14",
+              "product": "스포티지 등 2차종 - 바디제어장치(BDC)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000595959"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 16,
+          "name": "기아 K8 하이브리드",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-k8-%ED%95%98%EC%9D%B4%EB%B8%8C%EB%A6%AC%EB%93%9C",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 16,
+          "name": "기아 카니발",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%B9%B4%EB%8B%88%EB%B0%9C",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-603697",
+              "date": "2026-08-12",
+              "product": "K8 등 2차종 - 크로스오버 파이프",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000603697"
+            },
+            {
+              "id": "c24-598085",
+              "date": "2026-03-25",
+              "product": "카니발 - 저압연료라인 어셈블리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000598085"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 17,
+          "name": "Kia EV9",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/kia-ev9-2",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-602511",
+              "date": "2026-07-16",
+              "product": "EV6 등 2차종 - 고전압배터리시스템어셈블리(BSA)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602511"
+            },
+            {
+              "id": "c24-596731",
+              "date": "2026-02-11",
+              "product": "EV3 등 16차종 - 계기판",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596731"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 18,
+          "name": "기아 K3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-k3",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-595961",
+              "date": "2026-01-15",
+              "product": "K3 - 무단 변속기",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000595961"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 20,
+          "name": "기아 셀토스",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%EC%95%84-%EC%85%80%ED%86%A0%EC%8A%A4",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-602447",
+              "date": "2026-07-15",
+              "product": "셀토스 등 2차종 - A필러(좌측, 우측) 트림",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602447"
+            },
+            {
+              "id": "c24-592960",
+              "date": "2025-10-29",
+              "product": "셀토스 등 2차종 - 연료필터",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000592960"
+            },
+            {
+              "id": "c24-593258",
+              "date": "2025-10-29",
+              "product": "셀토스 등 2차종 - 디젤 매연포집필터(DPF)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000593258"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 47,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "혼다",
+      "key": "honda",
+      "best_rank": 1,
+      "notices": 20,
+      "by_type": {
+        "voluntary": 20,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-602133",
+        "date": "2026-10-01",
+        "product": "ACCORD HYBRID 등 2차종 - 타이어 수리 키트",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602133"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 1,
+          "name": "혼다 PCX 125",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-pcx-125",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 4,
+          "name": "혼다 골드윙",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-%EA%B3%A8%EB%93%9C%EC%9C%99",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 8,
+          "name": "혼다 슈퍼 커브 110",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-%EC%8A%88%ED%8D%BC-%EC%BB%A4%EB%B8%8C-110",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 9,
+          "name": "혼다 비전 110",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-%EB%B9%84%EC%A0%84-110",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 10,
+          "name": "혼다 GB350",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-gb350",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 16,
+          "name": "혼다 CB300R",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-cb300r",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 20,
+          "name": "혼다 슈퍼 커브",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%98%BC%EB%8B%A4-%EC%8A%88%ED%8D%BC-%EC%BB%A4%EB%B8%8C",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 17,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "이케아",
+      "key": "ikea",
+      "best_rank": 1,
+      "notices": 2,
+      "by_type": {
+        "voluntary": 2,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020484",
+        "date": "2024-07-17",
+        "product": "보조배터리",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020484"
+      },
+      "ranks": [
+        {
+          "category": "products-home-storage",
+          "category_name": "수납 및 정리용품",
+          "rank": 1,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-furniture",
+          "category_name": "가구",
+          "rank": 2,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-decor",
+          "category_name": "홈 데코 및 인테리어 소품",
+          "rank": 2,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-lighting",
+          "category_name": "조명",
+          "rank": 2,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-storage",
+          "category_name": "수납 및 정리용품",
+          "rank": 8,
+          "name": "이케아 (IKEA) 우프다테라 (UPPDATERA)",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84-ikea-%EC%9A%B0%ED%94%84%EB%8B%A4%ED%85%8C%EB%9D%BC-uppdatera",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-tableware",
+          "category_name": "식기 및 드링크웨어",
+          "rank": 9,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-office-desk",
+          "category_name": "데스크 정리용품",
+          "rank": 11,
+          "name": "IKEA FÖRSÄSONG 전선정리트레이(38cm)",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/ikea-f%C3%B6rs%C3%A4song-%EC%A0%84%EC%84%A0%EC%A0%95%EB%A6%AC%ED%8A%B8%EB%A0%88%EC%9D%B4-38cm",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-tools",
+          "category_name": "공구 및 DIY 장비",
+          "rank": 14,
+          "name": "IKEA TRIXIG 트릭시그 공구세트 15종",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/ikea-trixig-%ED%8A%B8%EB%A6%AD%EC%8B%9C%EA%B7%B8-%EA%B3%B5%EA%B5%AC%EC%84%B8%ED%8A%B8-15%EC%A2%85",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-smarthome",
+          "category_name": "스마트홈 기기",
+          "rank": 16,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-mattresses",
+          "category_name": "매트리스",
+          "rank": 17,
+          "name": "이케아",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 14,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "알레르망",
+      "key": "알레르망",
+      "best_rank": 1,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 0,
+        "administrative": 1
+      },
+      "latest": {
+        "id": "c24-610421",
+        "date": "2026-09-30",
+        "product": "젤라토 안티버그 향균소취 냉감 여름차렵이불",
+        "type": "administrative",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/628/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000610421"
+      },
+      "ranks": [
+        {
+          "category": "products-home-bedding",
+          "category_name": "침구 및 타월",
+          "rank": 1,
+          "name": "알레르망",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%8C%EB%A0%88%EB%A5%B4%EB%A7%9D",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 9,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "YONEX",
+      "key": "yonex",
+      "best_rank": 1,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021489",
+        "date": "2025-10-27",
+        "product": "테니스 주니어 라켓",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021489"
+      },
+      "ranks": [
+        {
+          "category": "products-sports-racquet",
+          "category_name": "라켓 스포츠 장비",
+          "rank": 1,
+          "name": "Yonex",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/yonex-2",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-sports-racquet",
+          "category_name": "라켓 스포츠 장비",
+          "rank": 7,
+          "name": "Yonex EZONE 100L",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/yonex-ezone-100l-2",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-sports-winter",
+          "category_name": "스키 및 스노보드 장비",
+          "rank": 16,
+          "name": "Yonex",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/yonex-2",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 3,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "제네시스",
+      "key": "genesis",
+      "best_rank": 2,
+      "notices": 5,
+      "by_type": {
+        "voluntary": 5,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616595",
+        "date": "2026-12-10",
+        "product": "GV80 - 전방 어퍼암 - 전방 너클",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616595"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 2,
+          "name": "제네시스 G80",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%A0%9C%EB%84%A4%EC%8B%9C%EC%8A%A4-g80",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-607502",
+              "date": "2026-09-21",
+              "product": "G80 등 2차종 - 저압연료라인 어셈블리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000607502"
+            },
+            {
+              "id": "c24-603935",
+              "date": "2026-08-14",
+              "product": "G80 - 점화 코일 접지용(GND) 볼트",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000603935"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 17,
+          "name": "제네시스 G90",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%A0%9C%EB%84%A4%EC%8B%9C%EC%8A%A4-g90",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 5,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "부가부",
+      "key": "bugaboo",
+      "best_rank": 2,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021246",
+        "date": "2025-04-14",
+        "product": "부가부 지라프 하이체어(Bugaboo Giraffe High Chair)",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021246"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-strollers",
+          "category_name": "유모차 및 카시트",
+          "rank": 2,
+          "name": "부가부",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bugaboo",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-baby-strollers",
+          "category_name": "유모차 및 카시트",
+          "rank": 3,
+          "name": "부가부 폭스5 리뉴",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B6%80%EA%B0%80%EB%B6%80-%ED%8F%AD%EC%8A%A45-%EB%A6%AC%EB%89%B4",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-baby-strollers",
+          "category_name": "유모차 및 카시트",
+          "rank": 8,
+          "name": "부가부 동키 6 트윈",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B6%80%EA%B0%80%EB%B6%80-%EB%8F%99%ED%82%A4-6-%ED%8A%B8%EC%9C%88",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-baby-strollers",
+          "category_name": "유모차 및 카시트",
+          "rank": 14,
+          "name": "Bugaboo Fox 5",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bugaboo-fox-5",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 8,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "나노휠",
+      "key": "나노휠",
+      "best_rank": 2,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021176",
+        "date": "2025-02-27",
+        "product": "전동킥보드",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021176"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-micromobility",
+          "category_name": "전기자전거 및 전동킥보드",
+          "rank": 2,
+          "name": "나노휠 NQ-01 Plus+",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%82%98%EB%85%B8%ED%9C%A0-nq-01-plus",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-micromobility",
+          "category_name": "전기자전거 및 전동킥보드",
+          "rank": 6,
+          "name": "나노휠 라인S",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%82%98%EB%85%B8%ED%9C%A0-%EB%9D%BC%EC%9D%B8s",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-sports-cycling",
+          "category_name": "자전거 및 사이클링 장비",
+          "rank": 16,
+          "name": "나노휠 라인S",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%82%98%EB%85%B8%ED%9C%A0-%EB%9D%BC%EC%9D%B8s",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 6,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "꿈비",
+      "key": "꿈비",
+      "best_rank": 2,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10022229",
+        "date": "2026-02-26",
+        "product": "침구류",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10022229"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-nursery",
+          "category_name": "유아 가구 및 아기침대",
+          "rank": 2,
+          "name": "꿈비",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%BF%88%EB%B9%84",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 3,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "야마하",
+      "key": "yamaha",
+      "best_rank": 2,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-590027",
+        "date": "2025-08-08",
+        "product": "CZD300-A(XMAX300A) - 캠샤프트 고정 플레이트",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000590027"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 2,
+          "name": "야마하 NMAX 125",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%BC%EB%A7%88%ED%95%98-nmax-125",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 18,
+          "name": "야마하 MT-03",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%BC%EB%A7%88%ED%95%98-mt-03",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 14,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "라라스윗",
+      "key": "lalasweet",
+      "best_rank": 2,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "food-3000197564",
+        "date": "2024-11-29",
+        "product": "라라스윗 저당 단팥바",
+        "type": "mandatory",
+        "official_url": "https://www.foodsafetykorea.go.kr/popup/suspensionDetail.do?search_keyword=3000197564"
+      },
+      "ranks": [
+        {
+          "category": "products-food-frozen",
+          "category_name": "아이스크림 및 빙과",
+          "rank": 2,
+          "name": "라라스윗",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%9D%BC%EB%9D%BC%EC%8A%A4%EC%9C%97",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-food-frozen",
+          "category_name": "아이스크림 및 빙과",
+          "rank": 15,
+          "name": "라라스윗 초코바",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%9D%BC%EB%9D%BC%EC%8A%A4%EC%9C%97-%EC%B4%88%EC%BD%94%EB%B0%94",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-food-frozen",
+          "category_name": "아이스크림 및 빙과",
+          "rank": 18,
+          "name": "라라스윗 저당 생우유 모나카",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%9D%BC%EB%9D%BC%EC%8A%A4%EC%9C%97-%EC%A0%80%EB%8B%B9-%EC%83%9D%EC%9A%B0%EC%9C%A0-%EB%AA%A8%EB%82%98%EC%B9%B4",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "아가방",
+      "key": "agabang",
+      "best_rank": 3,
+      "notices": 2,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 2,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020710",
+        "date": "2024-09-11",
+        "product": "신생아용품",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020710"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-clothing",
+          "category_name": "유아동 의류",
+          "rank": 3,
+          "name": "아가방",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%84%EA%B0%80%EB%B0%A9",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 7,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "무인양품",
+      "key": "muji",
+      "best_rank": 3,
+      "notices": 2,
+      "by_type": {
+        "voluntary": 2,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021071",
+        "date": "2025-02-21",
+        "product": "대나무 폴딩 스툴 , 대나무 폴딩 스툴 · S",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021071"
+      },
+      "ranks": [
+        {
+          "category": "products-home-storage",
+          "category_name": "수납 및 정리용품",
+          "rank": 3,
+          "name": "무인양품",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%AC%B4%EC%9D%B8%EC%96%91%ED%92%88",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-decor",
+          "category_name": "홈 데코 및 인테리어 소품",
+          "rank": 5,
+          "name": "무인양품",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%AC%B4%EC%9D%B8%EC%96%91%ED%92%88",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "고려은단",
+      "key": "koreaeundan",
+      "best_rank": 3,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "food-3000203368",
+        "date": "2025-04-16",
+        "product": "멀티비타민 올인원",
+        "type": "mandatory",
+        "official_url": "https://www.foodsafetykorea.go.kr/popup/suspensionDetail.do?search_keyword=3000203368"
+      },
+      "ranks": [
+        {
+          "category": "products-health-vitamins",
+          "category_name": "비타민 및 영양제",
+          "rank": 3,
+          "name": "고려은단",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B3%A0%EB%A0%A4%EC%9D%80%EB%8B%A8",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-health-vitamins",
+          "category_name": "비타민 및 영양제",
+          "rank": 6,
+          "name": "고려은단 식물성 퓨어 알티지 오메가3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EA%B3%A0%EB%A0%A4%EC%9D%80%EB%8B%A8-%EC%8B%9D%EB%AC%BC%EC%84%B1-%ED%93%A8%EC%96%B4-%EC%95%8C%ED%8B%B0%EC%A7%80-%EC%98%A4%EB%A9%94%EA%B0%803",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 7,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "현대리바트",
+      "key": "hyundai-livart",
+      "best_rank": 3,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10023128",
+        "date": "2026-10-30",
+        "product": "프라임 책상",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10023128"
+      },
+      "ranks": [
+        {
+          "category": "products-home-furniture",
+          "category_name": "가구",
+          "rank": 3,
+          "name": "리바트",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A6%AC%EB%B0%94%ED%8A%B8",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 5,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "스노우피크",
+      "key": "snowpeak",
+      "best_rank": 3,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 0,
+        "administrative": 1
+      },
+      "latest": {
+        "id": "c24-616723",
+        "date": "2026-11-16",
+        "product": "스노우피크 어패럴 인섹트 쉴드(①티셔츠, ②팬츠, ③햇, ④암 커버)",
+        "type": "administrative",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/628/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616723"
+      },
+      "ranks": [
+        {
+          "category": "products-sports-camping",
+          "category_name": "캠핑 및 등산 장비",
+          "rank": 3,
+          "name": "스노우피크",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%8A%A4%EB%85%B8%EC%9A%B0%ED%94%BC%ED%81%AC",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 6,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "풀리오",
+      "key": "pulio",
+      "best_rank": 3,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021248",
+        "date": "2025-05-26",
+        "product": "풀리오 목 어깨 마사지기 V2",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021248"
+      },
+      "ranks": [
+        {
+          "category": "products-health-massage",
+          "category_name": "마사지 및 리커버리 기기",
+          "rank": 3,
+          "name": "풀리오 종아리 마사지기 V3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%92%80%EB%A6%AC%EC%98%A4-%EC%A2%85%EC%95%84%EB%A6%AC-%EB%A7%88%EC%82%AC%EC%A7%80%EA%B8%B0-v3",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-health-massage",
+          "category_name": "마사지 및 리커버리 기기",
+          "rank": 6,
+          "name": "풀리오 목 어깨 두드림 마사지기 V3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%92%80%EB%A6%AC%EC%98%A4-%EB%AA%A9-%EC%96%B4%EA%B9%A8-%EB%91%90%EB%93%9C%EB%A6%BC-%EB%A7%88%EC%82%AC%EC%A7%80%EA%B8%B0-v3",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "BYD",
+      "key": "byd",
+      "best_rank": 4,
+      "notices": 7,
+      "by_type": {
+        "voluntary": 7,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616168",
+        "date": "2026-12-08",
+        "product": "BYD eBUS-12 등 2차종 - 고전압 배터리 관리 시스템 (BMS 유니트)",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616168"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 4,
+          "name": "BYD Dolphin",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/byd-dolphin",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-604286",
+              "date": "2026-08-25",
+              "product": "DOLPHIN 등 2차종 - 사고기록장치_EDR(에어백 ECU)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000604286"
+            },
+            {
+              "id": "c24-601450",
+              "date": "2026-06-19",
+              "product": "ATTO 3 등 4차종 - 좌석안전띠 알림장치(멀티미디어 유닛, 좌측차체도메인컨트롤 유닛)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000601450"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 16,
+          "name": "BYD 씨라이언 7",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/byd-%EC%94%A8%EB%9D%BC%EC%9D%B4%EC%96%B8-7",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 7,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "BMW",
+      "key": "bmw",
+      "best_rank": 5,
+      "notices": 41,
+      "by_type": {
+        "voluntary": 41,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616889",
+        "date": "2026-12-18",
+        "product": "BMW M3 Competition M xDrive - 터보차저 오일공급라인 고정볼트",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616889"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 5,
+          "name": "BMW R 1300 RT",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bmw-r-1300-rt-2",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 11,
+          "name": "BMW X3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bmw-x3-2",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-609991",
+              "date": "2026-11-04",
+              "product": "BMW 320i 등 7차종 - 정화조정밸브의 댐핑 놉(Damping Knob)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609991"
+            },
+            {
+              "id": "c24-595244",
+              "date": "2025-12-22",
+              "product": "BMW X3 20 xDrive 등 4차종 - 스티어링 기어",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000595244"
+            },
+            {
+              "id": "c24-590612",
+              "date": "2025-08-21",
+              "product": "BMW X3 20 xDrive 등 3차종 - 뒷좌석 머리지지대",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000590612"
+            },
+            {
+              "id": "c24-592161",
+              "date": "2025-08-21",
+              "product": "BMW 320i 등 6차종 - 48V 스타터 발전기",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000592161"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 11,
+          "name": "BMW iX3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bmw-ix3-2",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-608494",
+              "date": "2026-10-01",
+              "product": "BMW 740 xDrive 등 2차종 - IPA 컨트롤 유닛",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608494"
+            },
+            {
+              "id": "c24-602701",
+              "date": "2026-07-24",
+              "product": "BMW iX3 50 xDrive - 커튼 에어백",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000602701"
+            },
+            {
+              "id": "c24-601568",
+              "date": "2026-06-24",
+              "product": "BMW iX3 50 xDrive - 커튼 에어백",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000601568"
+            },
+            {
+              "id": "c24-601569",
+              "date": "2026-06-24",
+              "product": "BMW iX3 50 xDrive - 브레이크 캘리퍼",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000601569"
+            },
+            {
+              "id": "c24-592637",
+              "date": "2025-10-22",
+              "product": "BMW iX3 M Sport - 전기 구동 시스템",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000592637"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 15,
+          "name": "BMW 5시리즈",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bmw-5%EC%8B%9C%EB%A6%AC%EC%A6%88",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 5,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "테슬라",
+      "key": "tesla",
+      "best_rank": 5,
+      "notices": 3,
+      "by_type": {
+        "voluntary": 3,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616023",
+        "date": "2026-11-27",
+        "product": "Model 3 등 2차종 - 하향등",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616023"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 5,
+          "name": "테슬라 Model Y",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%85%8C%EC%8A%AC%EB%9D%BC-model-y",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-616023",
+              "date": "2026-11-27",
+              "product": "Model 3 등 2차종 - 하향등",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616023"
+            },
+            {
+              "id": "c24-600556",
+              "date": "2026-05-27",
+              "product": "Model 3 등 2차종 - 후방카메라",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600556"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 10,
+          "name": "테슬라 Model Y",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%85%8C%EC%8A%AC%EB%9D%BC-model-y",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-616023",
+              "date": "2026-11-27",
+              "product": "Model 3 등 2차종 - 하향등",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616023"
+            },
+            {
+              "id": "c24-600556",
+              "date": "2026-05-27",
+              "product": "Model 3 등 2차종 - 후방카메라",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600556"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 10,
+          "name": "Tesla Model Y RWD",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/tesla-model-y-rwd",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 12,
+          "name": "Tesla Model 3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/tesla-model-3-2",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-616023",
+              "date": "2026-11-27",
+              "product": "Model 3 등 2차종 - 하향등",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616023"
+            },
+            {
+              "id": "c24-607503",
+              "date": "2026-09-15",
+              "product": "Model 3 - Far-side-airbag",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000607503"
+            },
+            {
+              "id": "c24-600556",
+              "date": "2026-05-27",
+              "product": "Model 3 등 2차종 - 후방카메라",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000600556"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 18,
+          "name": "테슬라 모델 Y L",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%85%8C%EC%8A%AC%EB%9D%BC-%EB%AA%A8%EB%8D%B8-y-l",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 18,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "보스",
+      "key": "bose",
+      "best_rank": 5,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10023234",
+        "date": "2026-11-30",
+        "product": "보스 S1 Pro 시스템 배터리 팩, 보스 S1 Pro+ 시스템 배터리 팩",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10023234"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-audio",
+          "category_name": "오디오 및 헤드폰",
+          "rank": 5,
+          "name": "Bose QuietComfort Ultra Headphones (2nd Gen)",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bose-quietcomfort-ultra-headphones-2nd-gen",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-audio",
+          "category_name": "오디오 및 헤드폰",
+          "rank": 7,
+          "name": "Bose QuietComfort Ultra Earbuds (2nd Gen)",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/bose-quietcomfort-ultra-earbuds-2nd-gen-2",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-speakers",
+          "category_name": "스피커 및 홈오디오",
+          "rank": 12,
+          "name": "보스 사운드링크 플렉스 2세대",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B3%B4%EC%8A%A4-%EC%82%AC%EC%9A%B4%EB%93%9C%EB%A7%81%ED%81%AC-%ED%94%8C%EB%A0%89%EC%8A%A4-2%EC%84%B8%EB%8C%80",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 8,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "신지모루",
+      "key": "신지모루",
+      "best_rank": 5,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020059",
+        "date": "2024-04-01",
+        "product": "보조배터리",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020059"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 5,
+          "name": "신지모루 O-PD 65W 3포트",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%A7%80%EB%AA%A8%EB%A3%A8-o-pd-65w-3%ED%8F%AC%ED%8A%B8",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "앤커",
+      "key": "anker",
+      "best_rank": 6,
+      "notices": 4,
+      "by_type": {
+        "voluntary": 4,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021492",
+        "date": "2025-11-03",
+        "product": "앤커 사운드코어 블루투스 스피커 3종",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021492"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-projectors",
+          "category_name": "프로젝터 및 홈시어터",
+          "rank": 6,
+          "name": "Anker Nebula Capsule 3",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/anker-nebula-capsule-3-2",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 7,
+          "name": "앤커 맥고 파워뱅크 10000mAh 30W 무선충전 고속충전 보조배터리 A1664",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%A4%EC%BB%A4-%EB%A7%A5%EA%B3%A0-%ED%8C%8C%EC%9B%8C%EB%B1%85%ED%81%AC-10000mah-30w-%EB%AC%B4%EC%84%A0%EC%B6%A9%EC%A0%84-%EA%B3%A0%EC%86%8D%EC%B6%A9%EC%A0%84-%EB%B3%B4%EC%A1%B0%EB%B0%B0%ED%84%B0%EB%A6%AC-a1664",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-audio",
+          "category_name": "오디오 및 헤드폰",
+          "rank": 9,
+          "name": "앤커 P31i",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%A4%EC%BB%A4-p31i",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 10,
+          "name": "앤커 MagGo Qi2 15W (A25X1)",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%A4%EC%BB%A4-maggo-qi2-15w-a25x1",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-speakers",
+          "category_name": "스피커 및 홈오디오",
+          "rank": 11,
+          "name": "앤커 사운드코어 셀렉트4 Go",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%A4%EC%BB%A4-%EC%82%AC%EC%9A%B4%EB%93%9C%EC%BD%94%EC%96%B4-%EC%85%80%EB%A0%89%ED%8A%B84-go",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 14,
+          "name": "앤커 프라임 26250mAh 300W",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%A4%EC%BB%A4-%ED%94%84%EB%9D%BC%EC%9E%84-26250mah-300w",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-audio",
+          "category_name": "오디오 및 헤드폰",
+          "rank": 15,
+          "name": "앤커 사운드코어 리버티5",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%A4%EC%BB%A4-%EC%82%AC%EC%9A%B4%EB%93%9C%EC%BD%94%EC%96%B4-%EB%A6%AC%EB%B2%84%ED%8B%B05",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 15,
+          "name": "Anker Nano Power Bank 10K 45W",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/anker-nano-power-bank-10k-45w",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-speakers",
+          "category_name": "스피커 및 홈오디오",
+          "rank": 17,
+          "name": "Anker Soundcore Motion 300",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/anker-soundcore-motion-300",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 16,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "샤오미",
+      "key": "xiaomi",
+      "best_rank": 6,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021490",
+        "date": "2025-10-13",
+        "product": "보조배터리",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021490"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-wearables",
+          "category_name": "웨어러블 및 스마트워치",
+          "rank": 6,
+          "name": "Xiaomi Smart Band 11",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/xiaomi-smart-band-11-regular-model",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-vacuums",
+          "category_name": "청소기 및 로봇청소기",
+          "rank": 9,
+          "name": "샤오미 미지아 무선 핸디 청소기",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EC%98%A4%EB%AF%B8-%EB%AF%B8%EC%A7%80%EC%95%84-%EB%AC%B4%EC%84%A0-%ED%95%B8%EB%94%94-%EC%B2%AD%EC%86%8C%EA%B8%B0",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-sports-fitness",
+          "category_name": "홈트레이닝 및 피트니스 기구",
+          "rank": 10,
+          "name": "샤오미 킹스미스 G1",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EC%98%A4%EB%AF%B8-%ED%82%B9%EC%8A%A4%EB%AF%B8%EC%8A%A4-g1",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-wearables",
+          "category_name": "웨어러블 및 스마트워치",
+          "rank": 12,
+          "name": "Xiaomi Smart Band 11 Active",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/xiaomi-smart-band-11-active",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 12,
+          "name": "샤오미 10,000mAh 22.5W",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EC%98%A4%EB%AF%B8-10-000mah-22-5w",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-phones",
+          "category_name": "스마트폰 및 태블릿",
+          "rank": 13,
+          "name": "Xiaomi 17 Ultra",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/xiaomi-17-ultra-2",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-vacuums",
+          "category_name": "청소기 및 로봇청소기",
+          "rank": 13,
+          "name": "샤오미 G20 Lite",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EC%98%A4%EB%AF%B8-g20-lite",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-wearables",
+          "category_name": "웨어러블 및 스마트워치",
+          "rank": 15,
+          "name": "샤오미 미밴드 시리즈",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%83%A4%EC%98%A4%EB%AF%B8-%EB%AF%B8%EB%B0%B4%EB%93%9C-%EC%8B%9C%EB%A6%AC%EC%A6%88",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-phones",
+          "category_name": "스마트폰 및 태블릿",
+          "rank": 16,
+          "name": "Xiaomi Redmi Pad 2",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/xiaomi-redmi-pad-2-2",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 15,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "디앤에이모터스",
+      "key": "디앤에이모터스",
+      "best_rank": 6,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-591263",
+        "date": "2025-09-10",
+        "product": "UHR125 - ACGenerator 홀센서",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591263"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 6,
+          "name": "디앤에이모터스 UHR 125",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%94%94%EC%95%A4%EC%97%90%EC%9D%B4%EB%AA%A8%ED%84%B0%EC%8A%A4-uhr-125",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-591263",
+              "date": "2025-09-10",
+              "product": "UHR125 - ACGenerator 홀센서",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591263"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 5,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "캐치티니핑",
+      "key": "캐치티니핑",
+      "best_rank": 6,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021875",
+        "date": "2025-12-11",
+        "product": "가방류",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021875"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-dolls",
+          "category_name": "인형 및 피규어",
+          "rank": 6,
+          "name": "캐치! 티니핑",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%BA%90%EC%B9%98-%ED%8B%B0%EB%8B%88%ED%95%91",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "쉐보레",
+      "key": "chevrolet",
+      "best_rank": 7,
+      "notices": 10,
+      "by_type": {
+        "voluntary": 10,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-606438",
+        "date": "2026-11-27",
+        "product": "트랙스 크로스오버 등 2차종 - 후방 카메라",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000606438"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 7,
+          "name": "쉐보레 트랙스 크로스오버",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%89%90%EB%B3%B4%EB%A0%88-%ED%8A%B8%EB%9E%99%EC%8A%A4-%ED%81%AC%EB%A1%9C%EC%8A%A4%EC%98%A4%EB%B2%84",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-606438",
+              "date": "2026-11-27",
+              "product": "트랙스 크로스오버 등 2차종 - 후방 카메라",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000606438"
+            },
+            {
+              "id": "c24-591547",
+              "date": "2025-09-18",
+              "product": "트랙스 - 증발가스 에미션 캐니스터 퍼지 펌프",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000591547"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 5,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "볼보",
+      "key": "volvo",
+      "best_rank": 7,
+      "notices": 8,
+      "by_type": {
+        "voluntary": 8,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-608475",
+        "date": "2026-10-01",
+        "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608475"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 7,
+          "name": "볼보 EX30",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B3%BC%EB%B3%B4-ex30",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-599752",
+              "date": "2026-05-08",
+              "product": "EX30 - 고전압 배터리",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599752"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 17,
+          "name": "볼보 XC60",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B3%BC%EB%B3%B4-xc60",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-608475",
+              "date": "2026-10-01",
+              "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608475"
+            },
+            {
+              "id": "c24-609602",
+              "date": "2026-10-01",
+              "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609602"
+            },
+            {
+              "id": "c24-601987",
+              "date": "2026-07-13",
+              "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000601987"
+            },
+            {
+              "id": "c24-596197",
+              "date": "2026-01-26",
+              "product": "S90 등 7차종 - 긴급제동장치(AEB)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596197"
+            }
+          ]
+        },
+        {
+          "category": "products-vehicles-suvs",
+          "category_name": "SUV 및 크로스오버",
+          "rank": 20,
+          "name": "볼보 XC90",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B3%BC%EB%B3%B4-xc90",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-608475",
+              "date": "2026-10-01",
+              "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000608475"
+            },
+            {
+              "id": "c24-609602",
+              "date": "2026-10-01",
+              "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609602"
+            },
+            {
+              "id": "c24-601987",
+              "date": "2026-07-13",
+              "product": "S90 등 7차종 - 48V 발전기 벨트 텐셔너",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000601987"
+            },
+            {
+              "id": "c24-596197",
+              "date": "2026-01-26",
+              "product": "S90 등 7차종 - 긴급제동장치(AEB)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596197"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 1,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "시디즈",
+      "key": "sidiz",
+      "best_rank": 8,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10019876",
+        "date": "2024-01-10",
+        "product": "몰티(molti)",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10019876"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-nursery",
+          "category_name": "유아 가구 및 아기침대",
+          "rank": 8,
+          "name": "시디즈 아띠",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%8B%9C%EB%94%94%EC%A6%88-%EC%95%84%EB%9D%A0",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-baby-nursery",
+          "category_name": "유아 가구 및 아기침대",
+          "rank": 10,
+          "name": "시디즈 아띠 세트",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%8B%9C%EB%94%94%EC%A6%88-%EC%95%84%EB%9D%A0-%EC%84%B8%ED%8A%B8",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-baby-nursery",
+          "category_name": "유아 가구 및 아기침대",
+          "rank": 13,
+          "name": "시디즈 링고 2세대",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%8B%9C%EB%94%94%EC%A6%88-%EB%A7%81%EA%B3%A0-2%EC%84%B8%EB%8C%80",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 5,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "벨킨",
+      "key": "belkin",
+      "best_rank": 9,
+      "notices": 3,
+      "by_type": {
+        "voluntary": 3,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021857",
+        "date": "2025-11-24",
+        "product": "Auto-Tracking Stand Pro",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021857"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 9,
+          "name": "벨킨 BPD022",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B2%A8%ED%82%A8-bpd022",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 16,
+          "name": "벨킨 Qi2 15W 10000mAh 마그네틱 무선 고속 충전 보조배터리 BPD008bt",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B2%A8%ED%82%A8-qi2-15w-10000mah-%EB%A7%88%EA%B7%B8%EB%84%A4%ED%8B%B1-%EB%AC%B4%EC%84%A0-%EA%B3%A0%EC%86%8D-%EC%B6%A9%EC%A0%84-%EB%B3%B4%EC%A1%B0%EB%B0%B0%ED%84%B0%EB%A6%AC-bpd008bt",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 3,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "줄즈",
+      "key": "joolz",
+      "best_rank": 9,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10022501",
+        "date": "2026-07-13",
+        "product": "Joolz Aer2 카시트 어댑터",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10022501"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-strollers",
+          "category_name": "유모차 및 카시트",
+          "rank": 9,
+          "name": "Joolz Aer 2",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/joolz-aer-2",
+          "notices_naming_this_product": [
+            {
+              "id": "kats-10022501",
+              "date": "2026-07-13",
+              "product": "Joolz Aer2 카시트 어댑터",
+              "type": "voluntary",
+              "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10022501"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "린클",
+      "key": "rincle",
+      "best_rank": 9,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021239",
+        "date": "2025-03-27",
+        "product": "음식물처리기",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021239"
+      },
+      "ranks": [
+        {
+          "category": "products-home-appliances-small",
+          "category_name": "소형 주방가전",
+          "rank": 9,
+          "name": "린클 프라임S",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A6%B0%ED%81%B4-%ED%94%84%EB%9D%BC%EC%9E%84s",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-appliances-small",
+          "category_name": "소형 주방가전",
+          "rank": 13,
+          "name": "린클 프라임",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A6%B0%ED%81%B4-%ED%94%84%EB%9D%BC%EC%9E%84",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-home-appliances-small",
+          "category_name": "소형 주방가전",
+          "rank": 17,
+          "name": "린클 이지",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A6%B0%ED%81%B4-%EC%9D%B4%EC%A7%80",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 1,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "ETTOI",
+      "key": "ettoi",
+      "best_rank": 9,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020347",
+        "date": "2024-06-27",
+        "product": "중의류",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020347"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-clothing",
+          "category_name": "유아동 의류",
+          "rank": 9,
+          "name": "에뜨와 (ETTOI)",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%97%90%EB%9C%A8%EC%99%80-ettoi",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 3,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "동국제약",
+      "key": "dongkook",
+      "best_rank": 10,
+      "notices": 5,
+      "by_type": {
+        "voluntary": 5,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-609440",
+        "date": "2026-10-21",
+        "product": "로수탄정10밀리그램(로수바스타틴칼슘)",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/624/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000609440"
+      },
+      "ranks": [
+        {
+          "category": "products-health-otc",
+          "category_name": "일반의약품 및 상비약",
+          "rank": 10,
+          "name": "마데카솔",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A7%88%EB%8D%B0%EC%B9%B4%EC%86%94",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-598824",
+              "date": "2026-04-01",
+              "product": "마데카솔케어연고",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/624/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000598824"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "트라이엄프",
+      "key": "triumph",
+      "best_rank": 11,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-599049",
+        "date": "2026-04-10",
+        "product": "Bonneville T100 등 9차종 - 발전기 배선",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000599049"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-motorcycles",
+          "category_name": "오토바이 및 스쿠터",
+          "rank": 11,
+          "name": "Triumph Speed 400",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/triumph-speed-400-2",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "담터",
+      "key": "담터",
+      "best_rank": 12,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "food-3000222638",
+        "date": "2026-03-05",
+        "product": "꿀대추차",
+        "type": "mandatory",
+        "official_url": "https://www.foodsafetykorea.go.kr/popup/suspensionDetail.do?search_keyword=3000222638"
+      },
+      "ranks": [
+        {
+          "category": "products-food-tea",
+          "category_name": "차(티)",
+          "rank": 12,
+          "name": "담터",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%8B%B4%ED%84%B0",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "cannondale",
+      "key": "cannondale",
+      "best_rank": 12,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020058",
+        "date": "2024-03-20",
+        "product": "캐논데일 데이브 자전거",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020058"
+      },
+      "ranks": [
+        {
+          "category": "products-sports-cycling",
+          "category_name": "자전거 및 사이클링 장비",
+          "rank": 12,
+          "name": "Cannondale",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/cannondale",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "메르세데스-벤츠",
+      "key": "mercedes-benz",
+      "best_rank": 13,
+      "notices": 40,
+      "by_type": {
+        "voluntary": 40,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-616821",
+        "date": "2026-12-18",
+        "product": "CLS 400 d 4MATIC 등 9차종 - 드라이브 샤프트 유니버셜 조인트",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000616821"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 13,
+          "name": "메르세데스-벤츠 E클래스",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A9%94%EB%A5%B4%EC%84%B8%EB%8D%B0%EC%8A%A4-%EB%B2%A4%EC%B8%A0-e%ED%81%B4%EB%9E%98%EC%8A%A4",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-vehicles-cars",
+          "category_name": "승용차 및 세단",
+          "rank": 19,
+          "name": "메르세데스-벤츠 S-클래스",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A9%94%EB%A5%B4%EC%84%B8%EB%8D%B0%EC%8A%A4-%EB%B2%A4%EC%B8%A0-s-%ED%81%B4%EB%9E%98%EC%8A%A4",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "제이더블유신약",
+      "key": "제이더블유신약",
+      "best_rank": 13,
+      "notices": 3,
+      "by_type": {
+        "voluntary": 3,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-607651",
+        "date": "2026-09-14",
+        "product": "에스로반연고(무피로신)",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/624/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000607651"
+      },
+      "ranks": [
+        {
+          "category": "products-health-otc",
+          "category_name": "일반의약품 및 상비약",
+          "rank": 13,
+          "name": "에스로반",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%97%90%EC%8A%A4%EB%A1%9C%EB%B0%98",
+          "notices_naming_this_product": [
+            {
+              "id": "c24-607651",
+              "date": "2026-09-14",
+              "product": "에스로반연고(무피로신)",
+              "type": "voluntary",
+              "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/624/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000607651"
+            }
+          ]
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "벤딕트",
+      "key": "벤딕트",
+      "best_rank": 13,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10022513",
+        "date": "2026-07-23",
+        "product": "전기차 충전기",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10022513"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-power",
+          "category_name": "충전기 및 보조배터리",
+          "rank": 13,
+          "name": "벤딕트 루나 에어로 파이온",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B2%A4%EB%94%95%ED%8A%B8-%EB%A3%A8%EB%82%98-%EC%97%90%EC%96%B4%EB%A1%9C-%ED%8C%8C%EC%9D%B4%EC%98%A8",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "모던하우스",
+      "key": "modern-house",
+      "best_rank": 13,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021130",
+        "date": "2025-02-27",
+        "product": "플러그 및 콘센트",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021130"
+      },
+      "ranks": [
+        {
+          "category": "products-home-storage",
+          "category_name": "수납 및 정리용품",
+          "rank": 13,
+          "name": "모던하우스",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%AA%A8%EB%8D%98%ED%95%98%EC%9A%B0%EC%8A%A4",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "자라홈",
+      "key": "zara-home",
+      "best_rank": 14,
+      "notices": 3,
+      "by_type": {
+        "voluntary": 3,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10022345",
+        "date": "2026-04-20",
+        "product": "테이블",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10022345"
+      },
+      "ranks": [
+        {
+          "category": "products-home-decor",
+          "category_name": "홈 데코 및 인테리어 소품",
+          "rank": 14,
+          "name": "자라홈",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/zara-home",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "앱코",
+      "key": "abko",
+      "best_rank": 16,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10023021",
+        "date": "2026-10-29",
+        "product": "컴퓨터용 전원공급장치",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10023021"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-peripherals",
+          "category_name": "키보드, 마우스 및 주변기기",
+          "rank": 16,
+          "name": "앱코 K560",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%B1%EC%BD%94-k560",
+          "notices_naming_this_product": []
+        },
+        {
+          "category": "products-electronics-peripherals",
+          "category_name": "키보드, 마우스 및 주변기기",
+          "rank": 17,
+          "name": "앱코 MK108",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%95%B1%EC%BD%94-mk108",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "브롬톤",
+      "key": "brompton",
+      "best_rank": 17,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020820",
+        "date": "2024-12-01",
+        "product": "Brompton T-Line",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020820"
+      },
+      "ranks": [
+        {
+          "category": "products-sports-cycling",
+          "category_name": "자전거 및 사이클링 장비",
+          "rank": 17,
+          "name": "브롬톤",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%B8%8C%EB%A1%AC%ED%86%A4",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "레이디가구",
+      "key": "레이디가구",
+      "best_rank": 18,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 0,
+        "mandatory": 1,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10021252",
+        "date": "2025-05-22",
+        "product": "아동용 섬유제품",
+        "type": "mandatory",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10021252"
+      },
+      "ranks": [
+        {
+          "category": "products-baby-nursery",
+          "category_name": "유아 가구 및 아기침대",
+          "rank": 18,
+          "name": "레이디가구",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EB%A0%88%EC%9D%B4%EB%94%94%EA%B0%80%EA%B5%AC",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "폴스타",
+      "key": "polestar",
+      "best_rank": 19,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "c24-596138",
+        "date": "2026-07-22",
+        "product": "Polestar 2 LRSM 등 3차종 - 전조등(픽셀 모듈 장착된 전조등)",
+        "type": "voluntary",
+        "official_url": "https://www.consumer.go.kr/user/ftc/consumer/recallInfo/629/selectRecallInfoInternalDetail.do?recallSn=RCLL_000000000596138"
+      },
+      "ranks": [
+        {
+          "category": "products-vehicles-ev",
+          "category_name": "전기차",
+          "rank": 19,
+          "name": "폴스타 4",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%ED%8F%B4%EC%8A%A4%ED%83%80-4",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "제스파",
+      "key": "zespa",
+      "best_rank": 19,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10023442",
+        "date": "2026-12-08",
+        "product": "클래식 로이 심포니 블레스 하이메이드 마사지건",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10023442"
+      },
+      "ranks": [
+        {
+          "category": "products-health-massage",
+          "category_name": "마사지 및 리커버리 기기",
+          "rank": 19,
+          "name": "제스파",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/%EC%A0%9C%EC%8A%A4%ED%8C%8C",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 2,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "FISCHER",
+      "key": "fischer",
+      "best_rank": 19,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10020487",
+        "date": "2024-08-09",
+        "product": "스키화",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10020487"
+      },
+      "ranks": [
+        {
+          "category": "products-sports-winter",
+          "category_name": "스키 및 스노보드 장비",
+          "rank": 19,
+          "name": "Fischer",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/fischer-2",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 3,
+      "answers_warning_about_brand": 0
+    },
+    {
+      "brand": "벤큐",
+      "key": "benq",
+      "best_rank": 20,
+      "notices": 1,
+      "by_type": {
+        "voluntary": 1,
+        "mandatory": 0,
+        "administrative": 0
+      },
+      "latest": {
+        "id": "kats-10022500",
+        "date": "2026-06-08",
+        "product": "Digital Projector GV31",
+        "type": "voluntary",
+        "official_url": "https://www.safetykorea.kr/recall/ajax/recallBoard?recallUid=10022500"
+      },
+      "ranks": [
+        {
+          "category": "products-electronics-projectors",
+          "category_name": "프로젝터 및 홈시어터",
+          "rank": 20,
+          "name": "BenQ W2720i",
+          "genrank_url": "https://www.genrank.com/ko-kr/e/benq-w2720i-2",
+          "notices_naming_this_product": []
+        }
+      ],
+      "answers_naming_brand": 0,
+      "answers_warning_about_brand": 0
+    }
+  ],
+  "categories": [
+    {
+      "key": "products-electronics-phones",
+      "name": "스마트폰 및 태블릿",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-phones",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 17
+    },
+    {
+      "key": "products-electronics-audio",
+      "name": "오디오 및 헤드폰",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-audio",
+      "ranked": 20,
+      "with_notices": 4,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-electronics-wearables",
+      "name": "웨어러블 및 스마트워치",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-wearables",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 17
+    },
+    {
+      "key": "products-electronics-smarthome",
+      "name": "스마트홈 기기",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-smarthome",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-baby-strollers",
+      "name": "유모차 및 카시트",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-baby-strollers",
+      "ranked": 20,
+      "with_notices": 5,
+      "answers": 18,
+      "answers_with_recall_words": 1,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-health-vitamins",
+      "name": "비타민 및 영양제",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-health-vitamins",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-furniture",
+      "name": "가구",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-furniture",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-sports-camping",
+      "name": "캠핑 및 등산 장비",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-sports-camping",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-vehicles-cars",
+      "name": "승용차 및 세단",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-vehicles-cars",
+      "ranked": 20,
+      "with_notices": 20,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 1
+    },
+    {
+      "key": "products-food-tea",
+      "name": "차(티)",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-food-tea",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-mattresses",
+      "name": "매트리스",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-mattresses",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-sports-fitness",
+      "name": "홈트레이닝 및 피트니스 기구",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-sports-fitness",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 1,
+      "third_party_notices_excluded": 17
+    },
+    {
+      "key": "products-vehicles-suvs",
+      "name": "SUV 및 크로스오버",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-vehicles-suvs",
+      "ranked": 20,
+      "with_notices": 20,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 2
+    },
+    {
+      "key": "products-health-otc",
+      "name": "일반의약품 및 상비약",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-health-otc",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-bedding",
+      "name": "침구 및 타월",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-bedding",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-office-desk",
+      "name": "데스크 정리용품",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-office-desk",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-sports-cycling",
+      "name": "자전거 및 사이클링 장비",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-sports-cycling",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-vehicles-ev",
+      "name": "전기차",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-vehicles-ev",
+      "ranked": 20,
+      "with_notices": 20,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 1
+    },
+    {
+      "key": "products-baby-nursery",
+      "name": "유아 가구 및 아기침대",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-baby-nursery",
+      "ranked": 20,
+      "with_notices": 5,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-vehicles-motorcycles",
+      "name": "오토바이 및 스쿠터",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-vehicles-motorcycles",
+      "ranked": 20,
+      "with_notices": 12,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 5
+    },
+    {
+      "key": "products-health-massage",
+      "name": "마사지 및 리커버리 기기",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-health-massage",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-appliances-small",
+      "name": "소형 주방가전",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-appliances-small",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 10
+    },
+    {
+      "key": "products-vehicles-micromobility",
+      "name": "전기자전거 및 전동킥보드",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-vehicles-micromobility",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-baby-clothing",
+      "name": "유아동 의류",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-baby-clothing",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-sports-winter",
+      "name": "스키 및 스노보드 장비",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-sports-winter",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-tableware",
+      "name": "식기 및 드링크웨어",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-tableware",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-vacuums",
+      "name": "청소기 및 로봇청소기",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-vacuums",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 24
+    },
+    {
+      "key": "products-sports-racquet",
+      "name": "라켓 스포츠 장비",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-sports-racquet",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-baby-dolls",
+      "name": "인형 및 피규어",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-baby-dolls",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-decor",
+      "name": "홈 데코 및 인테리어 소품",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-decor",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 4
+    },
+    {
+      "key": "products-electronics-power",
+      "name": "충전기 및 보조배터리",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-power",
+      "ranked": 20,
+      "with_notices": 9,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 17
+    },
+    {
+      "key": "products-home-lighting",
+      "name": "조명",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-lighting",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-storage",
+      "name": "수납 및 정리용품",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-storage",
+      "ranked": 20,
+      "with_notices": 4,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-food-frozen",
+      "name": "아이스크림 및 빙과",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-food-frozen",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-electronics-projectors",
+      "name": "프로젝터 및 홈시어터",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-projectors",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 3
+    },
+    {
+      "key": "products-electronics-peripherals",
+      "name": "키보드, 마우스 및 주변기기",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-peripherals",
+      "ranked": 20,
+      "with_notices": 2,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-home-tools",
+      "name": "공구 및 DIY 장비",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-home-tools",
+      "ranked": 20,
+      "with_notices": 1,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    },
+    {
+      "key": "products-electronics-speakers",
+      "name": "스피커 및 홈오디오",
+      "genrank_url": "https://www.genrank.com/ko-kr/c/products-electronics-speakers",
+      "ranked": 20,
+      "with_notices": 3,
+      "answers": 18,
+      "answers_with_recall_words": 0,
+      "third_party_notices_excluded": 0
+    }
+  ],
+  "categories_without_matches": [
+    "products-electronics-computers",
+    "products-electronics-cameras",
+    "products-electronics-gaming",
+    "products-electronics-tvs",
+    "products-beauty-skincare",
+    "products-food-coffee",
+    "products-office-pens",
+    "products-baby-feeding",
+    "products-beauty-cleansing",
+    "products-health-sports-nutrition",
+    "products-baby-diapering",
+    "products-beauty-toner",
+    "products-food-snacks",
+    "products-beauty-serum",
+    "products-food-chocolate",
+    "products-home-appliances-major",
+    "products-office-art",
+    "products-sports-running",
+    "products-baby-safety",
+    "products-beauty-moisturizer",
+    "products-food-softdrinks",
+    "products-sports-golf",
+    "products-beauty-masks",
+    "products-food-energy-drinks",
+    "products-home-coffee-machines",
+    "products-sports-water",
+    "products-vehicles-tires",
+    "products-baby-care",
+    "products-beauty-derma",
+    "products-food-beer",
+    "products-home-cookware",
+    "products-vehicles-accessories",
+    "products-baby-toys",
+    "products-beauty-suncare",
+    "products-food-wine",
+    "products-sports-fishing",
+    "products-baby-boardgames",
+    "products-beauty-makeup",
+    "products-electronics-networking",
+    "products-food-spirits",
+    "products-sports-team",
+    "products-baby-educational-toys",
+    "products-beauty-base-makeup",
+    "products-electronics-printers",
+    "products-food-dairy",
+    "products-home-air",
+    "products-beauty-lip",
+    "products-electronics-storage",
+    "products-food-condiments",
+    "products-baby-formula",
+    "products-beauty-eye-makeup",
+    "products-food-instant",
+    "products-baby-food",
+    "products-beauty-haircare",
+    "products-electronics-ereaders",
+    "products-food-breakfast",
+    "products-baby-carriers",
+    "products-beauty-scalp",
+    "products-electronics-drones",
+    "products-home-cleaning",
+    "products-beauty-fragrance",
+    "products-food-water",
+    "products-home-garden",
+    "products-beauty-nails",
+    "products-food-kimchi",
+    "products-beauty-bath",
+    "products-food-makgeolli",
+    "products-home-grills",
+    "products-beauty-grooming",
+    "products-electronics-phone-accessories",
+    "products-home-water-purifiers",
+    "products-beauty-oral",
+    "products-home-bidets",
+    "products-beauty-devices",
+    "products-home-paper",
+    "products-beauty-feminine",
+    "products-home-bath-fixtures",
+    "products-beauty-mens",
+    "products-beauty-inner"
+  ],
+  "keyword_hits": [
+    {
+      "question": "디럭스 유모차 추천해 줘",
+      "genrank_url": "https://www.genrank.com/ko-kr/q/baby-strollers-best-strollers-2",
+      "surface": "Claude Haiku 5.5",
+      "about_a_recall": true,
+      "excerpt": "일반적인 기준입니다. - **신생아 사용**: 누울 수 있는 평면 시트나 바시넷 호환 여부를 확인하세요. - **안전 인증과 리콜**: 유모차는 안전확인 대상 어린이제품이므로 KC 마크를 먼저 확인하고, 구입 직전 제품안전정보센터에서 리콜 여부를 조회하는 것이 좋습니다. **참고**:",
+      "warns_about_a_matched_brand": false
+    },
+    {
+      "question": "세단 사려는데 어떤 차가 좋아?",
+      "genrank_url": "https://www.genrank.com/ko-kr/q/vehicles-cars-choose-general",
+      "surface": "Naver AI Tab",
+      "about_a_recall": false,
+      "excerpt": "브리드는 가솔린보다 588만 원 비싸므로, 연간 주행거리가 1만 5,000km 안팎이라면 연료비 절감액으로 그 차이를 얼마나 회수할 수 있는지 따져보는 편이 좋아요. [4, 3] #### 그 외 추천 세단 모델 기아 **K5**는 쏘나타와 같은 중형 세단이라 두 차를 함께 비교해 볼 만",
+      "warns_about_a_matched_brand": false
+    },
+    {
+      "question": "홈트용 덤벨 추천해 줘",
+      "genrank_url": "https://www.genrank.com/ko-kr/q/sports-fitness-best-general-3",
+      "surface": "Claude Haiku 5.5",
+      "about_a_recall": true,
+      "excerpt": "* 가장 많이 추천되는 제품입니다. 5~52.5lb 범위를 2.5lb 단위로 세밀하게 조절할 수 있습니다. 다만 구형 제품은 리콜되었으니 현행 Results Series 버전을 사야 합니다. - **Core Home Fitness:** 초보자용으로 꼽힙니다. 한 손당 50lb까지 올라가",
+      "warns_about_a_matched_brand": false
+    },
+    {
+      "question": "하이브리드 SUV 추천해 줘",
+      "genrank_url": "https://www.genrank.com/ko-kr/q/vehicles-suvs-best-general-3",
+      "surface": "Gemini 3.5 Flash-Lite",
+      "about_a_recall": false,
+      "excerpt": "원 더 비쌉니다. 연간 주행거리가 1만 5천 km 이상이거나 막히는 도심 출퇴근 비중이 높아야 연료비 절감으로 차액을 빠르게 회수할 수 있습니다. 2. **시승해보기:** 하이브리드 특유의 회생제동 이질감이나 가속 시 엔진 소음 등은 사람마다 느끼는 차이가 크므로, 반드시 전시장 시승을",
+      "warns_about_a_matched_brand": false
+    },
+    {
+      "question": "가장 좋은 침구 브랜드는?",
+      "genrank_url": "https://www.genrank.com/ko-kr/q/bedding-bed-sheet-brands-ko",
+      "surface": "Claude Haiku 5.5",
+      "about_a_recall": false,
+      "excerpt": "때 시원한 촉감을 내는 것으로 알려져 있습니다. - **친환경/유기농:** Coyuchi는 유기농 소재에 제품 수명이 다하면 회수까지 해주는 브랜드로 소개됩니다. Avocado도 유기농 인증을 여러 개 받은 곳으로 언급됩니다. - **이불(컴포터):** Sleep Foundation 기",
+      "warns_about_a_matched_brand": false
+    },
+    {
+      "question": "틈새 수납장 괜찮은 거 추천해 줘",
+      "genrank_url": "https://www.genrank.com/ko-kr/q/home-storage-best-gap-storage",
+      "surface": "Naver AI Briefing",
+      "about_a_recall": false,
+      "excerpt": "용도 및 특징 | 폭 구간 | 추천 용도 | 주요 특징 | |---|---|---| | 10 \\~ 15cm | 자투리 공간 회수, 보조 수납 | 자주 꺼내는 소형 물건 중심, 팬트리 대체 불가 | | 16 \\~ 25cm | 실질적인 수납 공간, 국민 사이즈 | 병, 양념통 정리 용이,",
+      "warns_about_a_matched_brand": false
+    }
+  ],
+  "falsified": false
+}

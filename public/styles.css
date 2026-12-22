@@ -123,7 +123,8 @@ input::placeholder { color: #78716c; font-weight: 400; }
 .ledger thead th { padding-block: 10px; font-size: 15px; font-weight: 500; color: var(--soft); white-space: nowrap; }
 .ledger tbody th { font-weight: 600; }
 .leaders { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.leaders li { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.leaders li { display: inline-flex; align-items: baseline; gap: 6px; }
+.leaders li .num, .leaders li .aside { white-space: nowrap; }
 .rank { color: var(--soft); }
 .mini { display: inline-flex; align-self: center; padding: 6px; color: var(--soft); }
 .source { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 15px; color: var(--soft); }
@@ -195,9 +196,15 @@ input::placeholder { color: #78716c; font-weight: 400; }
 .side-by-side h2 { padding-bottom: 12px; margin-bottom: 0; border-bottom: 1px solid var(--ink); }
 .answer-text, .gov li { padding: 18px 0; border-bottom: 1px solid var(--hairline); }
 .answer-text p { margin-top: 6px; }
+.quote { margin-top: 8px; padding-left: 16px; border-left: 2px solid var(--hairline); overflow-wrap: anywhere; }
+.quote summary { min-height: 44px; padding-top: 10px; color: var(--soft); font-size: 16px; cursor: pointer; }
 .gov-brand { font-size: 18px; }
 .gov-brand a { font-weight: 600; }
-.gov .source, .gov .record-link { display: flex; margin-top: 6px; }
+.gov .source { display: flex; margin-top: 6px; }
+.gov .gov-notices { margin: 6px 0; }
+.gov .gov-notices li { padding: 5px 0; border: 0; }
+.gov-notices .record-link { margin-left: 6px; white-space: nowrap; }
+.gov-rest { margin-top: 24px; }
 mark { padding: 1px 3px; border-radius: 2px; background: rgb(185 56 36 / 0.11); color: #a62b19; font-weight: 700; }
 
 /* My home box */
@@ -271,7 +278,9 @@ mark { padding: 1px 3px; border-radius: 2px; background: rgb(185 56 36 / 0.11); 
   .ledger td[data-label]::before { content: attr(data-label); color: var(--soft); font-size: 15px; font-weight: 400; }
   .ledger td[data-label="출처"]::before, .ledger td[data-label="범위"]::before { content: none; }
   .leaders { flex-direction: column; gap: 0; }
-  .leaders li { min-height: 44px; align-items: center; }
+  .leaders li { min-height: 44px; align-items: center; white-space: normal; }
+  .leaders li .num { flex: none; }
+  .leaders li .aside { flex: none; }
   .leaders .mini { margin-left: auto; padding: 12px; }
 
   .record { grid-template-columns: 1fr; }

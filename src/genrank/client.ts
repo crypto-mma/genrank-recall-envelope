@@ -25,7 +25,7 @@ export type Problem =
   | 'slow'
   | 'unavailable';
 
-export type Origin = 'live' | 'cache' | 'fixture';
+export type Origin = 'live' | 'cache' | 'snapshot' | 'fixture';
 
 export interface Loaded<T> {
   ok: true;
@@ -63,6 +63,8 @@ interface Entry {
 export interface ClientOptions {
   apiKey?: string | undefined;
   store: Store;
+  /** The measurement shipped with the app: used without a key, and when the API does not answer. */
+  snapshot?: { read: (path: string) => unknown; readAt: string; outdated: (now: number) => boolean } | undefined;
   /** Offline answers in the documented response shapes, for tests and local preview. */
   fixtures?: ((path: string) => unknown) | undefined;
   fetch?: typeof fetch;
@@ -75,6 +77,7 @@ export class GenRankClient {
   readonly #key: string | undefined;
   readonly #store: Store;
   readonly #fixtures: ClientOptions['fixtures'];
+  readonly #snapshot: ClientOptions['snapshot'];
   readonly #fetch: typeof fetch;
   readonly #now: () => number;
   #week: Promise<string | null> | undefined;
@@ -83,13 +86,15 @@ export class GenRankClient {
     this.#key = options.apiKey?.trim() || undefined;
     this.#store = options.store;
     this.#fixtures = options.fixtures;
+    this.#snapshot = options.snapshot;
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
     this.#now = options.now ?? Date.now;
   }
 
-  get mode(): 'live' | 'fixture' | 'off' {
+  get mode(): 'live' | 'fixture' | 'snapshot' | 'off' {
     if (this.#key) return 'live';
-    return this.#fixtures ? 'fixture' : 'off';
+    if (this.#fixtures) return 'fixture';
+    return this.#snapshot ? 'snapshot' : 'off';
   }
 
   runs(): Promise<Result<RunsResponse>> {
@@ -129,6 +134,12 @@ export class GenRankClient {
     return this.#week;
   }
 
+  /** Week and methodology of the figures on screen. */
+  async edition(): Promise<{ week: string; methodology: string | null } | null> {
+    const [runs, week] = [await this.runs(), await this.currentWeek()];
+    return week && runs.ok ? { week, methodology: runs.data.meta.methodology_version } : null;
+  }
+
   async #weekly<T>(path: string): Promise<Result<T>> {
     if (this.mode !== 'live') return this.#read(path, null);
     return this.#read(path, await this.currentWeek());
@@ -136,6 +147,7 @@ export class GenRankClient {
 
   async #read<T>(path: string, week: string | null): Promise<Result<T>> {
     if (this.mode === 'off') return failed('no_key');
+    if (this.mode === 'snapshot') return this.#shipped<T>(path) ?? failed('no_key');
     if (this.mode === 'fixture') {
       const body = this.#fixtures?.(path);
       return body === undefined
@@ -161,7 +173,14 @@ export class GenRankClient {
       return answer;
     }
     if (kept && !kept.absent) return this.#loaded<T>(kept, 'cache', kept.stale ?? new Date(kept.savedAt).toISOString());
-    return answer;
+    return this.#shipped<T>(path) ?? answer;
+  }
+
+  #shipped<T>(path: string): Loaded<T> | null {
+    const body = this.#snapshot?.read(path);
+    if (!this.#snapshot || body === undefined) return null;
+    const staleSince = this.#snapshot.outdated(this.#now()) ? this.#snapshot.readAt : null;
+    return { ok: true, data: body as T, origin: 'snapshot', staleSince, movedTo: null };
   }
 
   #fresh(path: string, kept: Entry, week: string | null): boolean {

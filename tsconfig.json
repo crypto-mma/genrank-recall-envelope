@@ -14,5 +14,5 @@
     "resolveJsonModule": false,
     "skipLibCheck": true
   },
-  "include": ["src"]
+  "include": ["src", "tests/fixtures/genrank.ts"]
 }

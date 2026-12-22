@@ -1,4 +1,4 @@
-import { brandLabel, entityKeys, squash } from './brands.ts';
+import { brandLabel, canonical, entityKeys, productOf, SHOPS, squash } from './brands.ts';
 import type { RecallCategory, RecallRecord, RecallSnapshot, RecallType } from './types.ts';
 
 export interface BrandEntry {
@@ -14,6 +14,8 @@ export interface RecallIndex {
   snapshot: RecallSnapshot;
   byId: Map<string, RecallRecord>;
   brands: Map<string, BrandEntry>;
+  /** Squashed product names, for ranked names that are a product rather than a brand. */
+  productNames: [name: string, record: RecallRecord][];
 }
 
 export function buildIndex(snapshot: RecallSnapshot): RecallIndex {
@@ -27,13 +29,15 @@ export function buildIndex(snapshot: RecallSnapshot): RecallIndex {
     return created;
   };
   for (const record of snapshot.records) {
-    for (const key of record.brand_keys) {
-      const own = [record.brand_raw, record.company_raw].find((name) => squash(name).includes(key));
+    // Read through the alias table again, so an alias added later applies to a snapshot collected earlier.
+    for (const key of new Set(record.brand_keys.map((stored) => canonical(stored, record.category)))) {
+      const own = [record.brand_raw, record.company_raw].find((name) => squash(name).includes(squash(key)));
       entry(key, displayName(own ?? (record.brand_raw || record.company_raw))).notices.push(record);
     }
     for (const key of record.mention_keys) entry(key, key).mentions.push(record);
   }
-  return { snapshot, byId, brands };
+  const productNames = snapshot.records.map((record): [string, RecallRecord] => [squash(record.product_name), record]);
+  return { snapshot, byId, brands, productNames };
 }
 
 export const displayName = (raw: string) =>
@@ -41,10 +45,16 @@ export const displayName = (raw: string) =>
 
 export interface BrandMatch {
   label: string;
+  /** Name of the brand itself, empty when the snapshot does not know it. */
+  brand: string;
   /** Page of the brand on this site, present only when the snapshot knows the brand. */
   slug: string | null;
   /** Notices the brand answers for, limited to one kind of product when a category was given. */
   notices: RecallRecord[];
+  /** Model part of the ranked name, empty when GenRank ranks the brand itself. */
+  product: string;
+  /** Those of the notices that name this very model. */
+  sameProduct: RecallRecord[];
   /** The brand's notices on other kinds of product, such as a cosmetics brand's tart. */
   elsewhere: RecallRecord[];
   mentions: RecallRecord[];
@@ -68,17 +78,49 @@ export function matchBrand(
     const found = index.brands.get(lead);
     if (lead.length >= 3 && found?.notices.some((record) => !category || record.category === category)) keys.add(lead);
   }
+  // GenRank also ranks a bare product name (에스로반, 캐스퍼). On cars and medicines that name is the maker's own;
+  // on other goods a stranger may have borrowed it, so there it is only told beside the count.
+  const bare = squash(name.replace(/\([^)]*\)/g, ' '));
+  const titled =
+    category && bare.length >= 3 && ![...keys].some((key) => index.brands.has(key) || brandLabel(key))
+      ? index.productNames.filter(([product, record]) => record.category === category && product.startsWith(bare)).map(([, record]) => record)
+      : [];
+  const owned = category === 'mobility' || category === 'other';
+  if (owned) for (const record of titled) for (const key of record.brand_keys) keys.add(canonical(key, category));
   const entries = [...keys].flatMap((key) => index.brands.get(key) ?? []);
   const unique = (records: RecallRecord[]) => [...new Map(records.map((record) => [record.id, record])).values()];
-  const own = unique(entries.flatMap((found) => found.notices));
+  const own = unique(
+    entries.flatMap((found) =>
+      // Without a category this answers a shopper's own lookup, where the seller's notices matter too.
+      category && SHOPS.has(found.slug) ? found.notices.filter((record) => squash(record.brand_raw).includes(squash(found.label))) : found.notices,
+    ),
+  );
   const inScope = (record: RecallRecord) => !category || sameKind(record.category, category);
+  const notices = own.filter(inScope);
+  const product = owned && titled.length ? name : productOf(name, category, entries.map((found) => found.slug));
   return {
     label: name,
+    brand: entries[0]?.label ?? '',
     slug: entries[0]?.slug ?? null,
-    notices: own.filter(inScope),
+    notices,
+    product,
+    sameProduct: notices.filter((record) => (owned && titled.includes(record)) || namesProduct(record, product)),
     elsewhere: own.filter((record) => !inScope(record)),
-    mentions: unique(entries.flatMap((found) => found.mentions)),
+    mentions: unique([...entries.flatMap((found) => found.mentions), ...(owned ? [] : titled)]),
   };
+}
+
+const VARIANT = String.raw`(?:하이브리드|HEV|PHEV|일렉트릭|EV|N)(?![\p{L}\p{N}])`;
+
+/** Whole words only, so X3 is not found in iX3 and 아반떼 is not found in 아반떼 하이브리드. */
+export function namesProduct(record: RecallRecord, product: string): boolean {
+  const words = product.split(/[\s-]+/).filter(Boolean).map((word) => word.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'));
+  if (words.join('').length < 2) return false;
+  const pattern = new RegExp(
+    String.raw`(?<![\p{L}\p{N}])${words.join(String.raw`[\s-]*`)}(?![\p{L}\p{N}])(?!\s*(?:\([^)]*\)\s*)?(?:개조\s*)?${VARIANT})`,
+    'iu',
+  );
+  return [record.product_name, ...record.model_numbers].some((text) => pattern.test(text.normalize('NFKC')));
 }
 
 export type ModelVerdict = 'exact' | 'prefix' | 'none' | 'too_short';
@@ -146,9 +188,11 @@ export const countByType = (records: RecallRecord[]): Record<RecallType, number>
   administrative: records.filter((record) => record.recall_type === 'administrative').length,
 });
 
-/** 회수 also means recovering heat, money or a used bottle, so those uses are left out. */
+/** 회수 also means recovering a price gap, heat or used goods, so it counts only in the phrases a recall is announced with. */
 const RECALL_WORDS =
-  /리콜|판매\s*중지|행정\s*처분|제품\s*결함|결함|(?<!열\s?|에너지\s?|투자금\s?|비용\s?|자금\s?|공병\s?|용기\s?)회수(?!율|기간\s*(?:이|은)\s*빠|형|기\b)/gu;
+  /리콜|판매\s*중지|행정\s*처분|결함|(?<=(?:자진|강제|긴급|전량|자발적)\s*)회수|회수(?=\s*(?:명령|조치|대상|공표|권고|폐기|처분|이력|됐|되었|된\s))/gu;
+/** Every use of those words, before the phrases above are asked for. Reported beside the stricter count. */
+export const anyRecallWord = (answer: string) => /리콜|판매\s*중지|행정\s*처분|결함|회수/u.test(answer.normalize('NFKC'));
 
 export function recallWordsIn(answer: string): string[] {
   return [...new Set([...answer.normalize('NFKC').matchAll(RECALL_WORDS)].map((match) => match[0].replace(/\s+/g, '')))];
