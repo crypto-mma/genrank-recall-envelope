@@ -19,7 +19,7 @@ AI가 추천한 물건을 정부 리콜·회수 공표와 대조하는 웹 서�
 |---|---|---|---|
 | | **1. 독창성** | | |
 | 1 | 이미 많이 나온 형식이 아닌 것을 만든다 (순위표, AI 비교 화면, GEO·노출 진단 대시보드 제외) (3점) | 순위표가 아니라 받은 AI 답변의 문장 옆에 정부 공표 도장을 찍음 [`src/views/check.ts:35`](src/views/check.ts#L35) | [도장 찍힌 답변](https://recall-envelope.vercel.app/check?preset=stroller) · [화면](docs/screenshots/ai-paste-desktop.png) |
-| 2 | 다른 참가작과 같은 사람에게 같은 결과를 주지 않는다 (2점) | 결과는 그 사람이 붙여넣은 글과 라벨 번호로 정해짐 [`src/answer-check.ts:111`](src/answer-check.ts#L111) [`src/recalls/match.ts:185`](src/recalls/match.ts#L185) | [SUV 답변 결과](https://recall-envelope.vercel.app/api/check-answer?preset=suv) |
+| 2 | 다른 참가작과 같은 사람에게 같은 결과를 주지 않는다 (2점) | 결과는 그 사람이 붙여넣은 글과 라벨 번호로 정해짐 [`src/answer-check.ts:123`](src/answer-check.ts#L123) [`src/recalls/match.ts:185`](src/recalls/match.ts#L185) | [SUV 답변 결과](https://recall-envelope.vercel.app/api/check-answer?preset=suv) |
 | 3 | 처음 본 사람이 "이런 것도 되는구나" 하고 남에게 알리고 싶을 만큼 새롭다 (5점) | 가족에게 보낼 문구, 중고거래 확인 문구, 1200x630 공유 카드 [`src/views/parts.ts:174`](src/views/parts.ts#L174) [`src/views/parts.ts:163`](src/views/parts.ts#L163) | [요요3 공표](https://recall-envelope.vercel.app/recall/kats-10020829) · [공유 카드](https://recall-envelope.vercel.app/og/page/check.png) |
 | | **2. 데이터의 새 쓰임** | | |
 | 4 | GenRank.com 데이터에 다른 데이터나 기능(지도, 일정, 가격, 공공 데이터, 기기 기능, 게임, 업무 흐름)을 엮어 새 일을 한다 (3점) | 정부 공표 3,507건, 카메라 라벨 읽기, 캘린더를 엮음 [`src/recalls/match.ts:95`](src/recalls/match.ts#L95) [`public/app.js:375`](public/app.js#L375) [`src/box.ts:61`](src/box.ts#L61) | [AI 답변과 공표](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) · [화면](docs/screenshots/question-compare-desktop.png) |

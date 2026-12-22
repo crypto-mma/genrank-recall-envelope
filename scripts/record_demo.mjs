@@ -4,7 +4,7 @@
 //   node scripts/record_demo.mjs                 drives a local Worker with this week's measured GenRank answers
 //   node scripts/record_demo.mjs --base=https://...   drives a deployed one
 //
-// Every number in a caption is read from bench/recall-match-report.json or from the page on screen.
+// Every number in a caption is read from data/snapshots/2026-52.json or from the page on screen.
 // Each scene is drawn frame by frame, so scrolling is smooth and text is never blurred by video capture.
 
 import { execFile } from 'node:child_process';
@@ -13,6 +13,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
+import { encodeBox } from '../public/codes.js';
+import { outOf } from '../src/stats.ts';
 import { startWorker } from './local_worker.mjs';
 
 const run = promisify(execFile);
@@ -29,9 +31,7 @@ const BAR = given ? 44 : 0;
 const CAPTION_CLEARANCE = 96;
 const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 
-const report = JSON.parse(await readFile(path.join(ROOT, 'bench', 'recall-match-report.json'), 'utf8'));
 const number = (value) => value.toLocaleString('ko-KR');
-const total = number(report.recall_snapshot.count);
 const worker = given ? null : await startWorker(8793, 9333);
 const BASE = given ?? worker.base;
 const LIVE_LABEL = given ? new URL(given).host : 'github.com/crypto-mma/genrank-recall-envelope';
@@ -155,91 +155,87 @@ class Scene {
   }
 }
 
-const POWER = '/category/products-electronics-power';
-const QUESTION = '/question/power-banks-ko';
-const RECALL = '/recall/kats-10021263';
-const power = report.categories.find(({ key }) => key === 'products-electronics-power');
+const RECALL = '/recall/kats-10020829';
+const { recommendation_questions: group, mandatory_notices: forced } = JSON.parse(await readFile(path.join(ROOT, 'data', 'snapshots', '2026-52.json'), 'utf8'));
+const naming = group.naming_a_brand_with_notices;
+/** A real answer, taken from the running app and pasted back as a visitor would. */
+const pasted = await fetch(`${BASE}/api/check-answer?preset=stroller`).then((response) => response.json());
+const box = encodeBox([{ brand: '앤커', model: 'A1642', recall: 'kats-10021263' }, { brand: '부가부', model: '폭스5', recall: '' }]);
 
 const scenes = {
-  async home(scene) {
+  async paste(scene) {
     await scene.open('/');
-    await scene.say('AI가 추천한 제품, 결제 전에 리콜부터 확인하세요');
-    await scene.hold(2.6);
-    await scene.point('.seal', 0.7);
-    await scene.say(`2024~2026년 정부 리콜·회수 공표 ${total}건과 대조합니다`);
-    await scene.until(6.2);
-    await scene.scrollTo('#categories', 1.4, 24);
-    await scene.say(`${report.categories_scanned}개 카테고리의 AI 추천 상위 20개에서 공표가 있는 브랜드 ${report.matched_brands}곳`);
-    await scene.until(10.4);
-    await scene.point(`a[href="${POWER}"]`, 0.7);
-    await scene.until(12);
-  },
-  async category(scene) {
-    await scene.open(POWER);
-    await scene.say(`충전기·보조배터리 AI 추천 ${power.ranked}개 중 ${power.with_notices}개는 공표가 있는 브랜드`);
-    await scene.until(4);
-    await scene.outline('.versus div:first-child');
-    await scene.say(`AI 답변 ${power.answers}건 중 리콜을 말한 답변은 ${power.answers_with_recall_words}건`);
-    await scene.until(7.6);
-    await scene.scrollTo('#ranked-title', 1.2, 24);
-    await scene.say('GenRank 순위 옆에 정부 공표 건수를 나란히 놓았어요');
-    await scene.until(11);
-    await scene.scrollTo('.audit tbody tr:nth-child(7)', 1, 120);
-    await scene.point('.audit tbody tr:nth-child(7) .source a', 0.6);
-    await scene.outline('.audit tbody tr:nth-child(7) .source');
-    await scene.say(`순위마다 GenRank 원본 링크와 측정 주 ${report.week.split(' ')[0]}`);
-    await scene.until(14.4);
-    await scene.say(`조사한 AI 답변 ${number(report.answers_read)}건 중 리콜 언급은 단 ${report.answers_with_recall_words}건`);
-    await scene.until(18);
-  },
-  async question(scene) {
-    await scene.open(QUESTION);
-    await scene.say('"가장 좋은 보조배터리는?" AI 6종의 실제 답변 원문');
-    await scene.until(2.8);
-    await scene.scrollTo('.side-by-side', 1.2, 20);
-    await scene.say('왼쪽은 AI가 한 말, 오른쪽은 정부가 공표한 기록');
-    await scene.until(6.4);
-    await scene.point('.gov-notices li:nth-child(2) .record-link', 0.6);
-    await scene.until(8.2);
-    await scene.open(RECALL);
-    await scene.say('앤커 보조배터리 A1642, 정부 공표 원문 정보');
+    await scene.say('AI가 추천해 준 글, 결제 전에 그대로 붙여넣으세요');
+    await scene.hold(1.3);
+    await scene.point('#answer', 0.5);
+    await scene.page.fill('#answer', pasted.text);
+    await scene.hold(0.8);
+    await scene.point('[data-check-form] .button-ink', 0.4);
+    await scene.page.click('[data-check-form] .button-ink');
+    await scene.page.locator('[data-check-result] .checked').waitFor();
+    await scene.say('문장 옆에 정부 리콜 공표 도장이 바로 찍혀요');
+    await scene.until(3.6);
+    await scene.scrollTo('[data-check-result]', 0.8, 16);
+    const red = '.checked > .stamped li:has(.ink-same)';
+    await scene.outline(red);
+    await scene.until(7.4);
+    await scene.say('스토케 요요3는 제품 일치, 부가부는 같은 브랜드의 다른 제품');
     await scene.until(10.6);
-    await scene.scrollTo('#check-title', 1, 110);
-    await scene.say('내 제품 라벨의 모델명만 넣으면');
+    await scene.scrollTo('.checked .verdicts', 1, 90);
+    await scene.say('이름마다 GenRank.com 순위와 원문 링크, 측정 주 2026-52주');
+    await scene.until(12.4);
+    await scene.point('.verdicts a[href*="genrank.com/"]', 0.5);
+    await scene.until(16);
+  },
+  async evidence(scene) {
+    await scene.open('/week/2026-52');
+    await scene.say(`GenRank API v2로 읽은 추천 답변 ${number(group.answers)}건을 정부 공표와 대조`);
+    await scene.until(4);
+    await scene.scrollTo('#change-title', 0.9, 20);
+    await scene.outline('.ledger tbody tr:nth-child(4)');
+    await scene.say(`공표를 짚어 준 답변은 ${outOf(naming.warned, naming.answers)}`);
+    await scene.until(8.4);
+    await scene.outline('.ledger tbody tr:nth-child(5)');
+    await scene.say(`강제 회수 ${number(forced.all)}건 중 AI 상위 브랜드 것은 ${forced.of_ranked_brands}건뿐`);
+    await scene.until(12);
+    await scene.page.evaluate(() => (document.getElementById('baseline').open = true));
+    await scene.scrollTo('#baseline', 1, 40);
+    await scene.say('리콜을 말한 반대 사례도 GenRank.com 원문과 함께 공개');
+    await scene.until(16);
+  },
+  async number(scene) {
+    await scene.open(RECALL);
+    await scene.say('중고로 들인 유모차라면 라벨 번호로 한 번 더');
+    await scene.until(2.6);
+    await scene.scrollTo('#check-title', 0.9, 110);
     await scene.point('#model', 0.5);
-    await scene.type('#model', 'A1642');
+    await scene.type('#model', 'YOYO3');
     await scene.point('.checker button[type=submit]', 0.4);
     await scene.page.click('.checker button[type=submit]');
     await scene.page.locator('[data-verdict] .found').waitFor();
     await scene.outline('[data-verdict]');
-    await scene.say('대상 번호인지 바로 알 수 있어요');
-    await scene.until(18);
-  },
-  async act(scene) {
-    await scene.open(`${RECALL}?model=A1642`);
-    await scene.scrollTo('.tear', 0.8, 20);
-    await scene.say('교환·환불 문의 문구가 이미 채워져 있어요');
-    await scene.until(2.6);
-    await scene.scrollTo('[data-copy=inquiry]', 0.6, 330);
+    await scene.say('공표된 번호인지 바로 알려 드려요');
+    await scene.until(8);
+    await scene.scrollTo('[data-copy=inquiry]', 0.9, 400);
     await scene.point('[data-copy=inquiry]', 0.5);
     await scene.page.click('[data-copy=inquiry]');
     await scene.page.locator('[data-copy][data-done]').waitFor();
-    await scene.say('한 번 눌러 복사하고 고객센터에 보내세요');
-    await scene.until(5.8);
-    await scene.scrollTo('#others-title', 1, 40);
-    await scene.say('공표 이력 0건인 같은 카테고리 추천 브랜드도 비교');
-    await scene.until(9.4);
-    await scene.scrollTo('.keep-row', 1, 280);
-    await scene.point('[data-keep]', 0.4);
-    await scene.page.click('[data-keep]');
-    await scene.page.locator('[data-keep][data-done]').waitFor();
-    await scene.say("'내 집 보관함'에 넣으면 새 공표를 다시 대조해요");
-    await scene.until(14);
+    await scene.say('교환·환불 문의 문구도 한 번에 복사');
+    await scene.until(12);
+  },
+  async box(scene) {
+    await scene.open(`/box?b=${box}`);
+    await scene.say('우리 집 점검표는 로그인 없이 주소 하나로 가족과 공유');
+    await scene.until(4.4);
+    await scene.point('a[href^="/box.ics"]', 0.6);
+    await scene.outline('a[href^="/box.ics"]');
+    await scene.say('매주 월요일, 캘린더가 새 공표 대조를 알려 줘요');
+    await scene.until(10);
   },
   async phone(scene, browser) {
     const context = await browser.newContext({ viewport: { width: 375, height: 640 }, deviceScaleFactor: 2, locale: 'ko-KR', isMobile: true, hasTouch: true });
     const shots = [];
-    for (const target of ['/', POWER, `${RECALL}?model=A1642`]) {
+    for (const target of ['/check?preset=stroller', '/question/lightweight-strollers-travel-ko', `${RECALL}?model=YOYO3`]) {
       const page = await context.newPage();
       await page.goto(BASE + target, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
@@ -257,11 +253,11 @@ const scenes = {
       .card p{margin:16px 0 0;font-size:27px;font-weight:600;line-height:1.5}
       .url{color:#B93824}
     </style><div class="phones">${shots.map((shot) => `<div class="phone"><img src="data:image/jpeg;base64,${shot}"></div>`).join('')}</div>
-    <div class="end"><div class="card"><h1>리콜 봉투</h1><p>결제 전, AI 추천 브랜드의 정부 리콜 기록 대조</p><p class="url">${LIVE_LABEL}</p>
-    <p>출처: GenRank.com · 소비자24<br>국가기술표준원 · 식품안전나라</p></div></div></html>`, { waitUntil: 'load' });
+    <div class="end"><div class="card"><h1>리콜 봉투</h1><p>AI가 추천한 물건, 정부 리콜 공표와 대조</p><p class="url">${LIVE_LABEL}</p>
+    <p><b>GenRank.com</b> 데이터 · <b>GenRank API v2</b>로 제작<br>정부 공표: 소비자24 · 국가기술표준원 · 식품안전나라</p></div></div></html>`, { waitUntil: 'load' });
     scene.cursor = { x: -60, y: -60 };
     await scene.dress();
-    await scene.say('휴대폰 375px 화면에서도 같은 순서로 확인하세요');
+    await scene.say('휴대폰에서는 답변 바로 아래에 공표가 붙어요');
     await scene.until(1.8);
     await scene.animate(3, (t) => scene.page.evaluate((y) => document.querySelectorAll('.phone img').forEach((image) => (image.style.transform = `translateY(${-y}px)`)), 420 * t));
     await scene.until(6);
@@ -270,10 +266,10 @@ const scenes = {
       document.querySelector('.end').style.display = 'flex';
     });
     await scene.say('');
-    await scene.until(12);
+    await scene.until(14);
   },
 };
-const LENGTH = { home: 12, category: 18, question: 18, act: 14, phone: 12 };
+const LENGTH = { paste: 16, evidence: 16, number: 12, box: 10, phone: 14 };
 
 const browser = await chromium.launch();
 try {
@@ -302,8 +298,9 @@ try {
   const film = path.join(OUT, 'recall-envelope-demo-muted.mp4');
   await run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', joined, '-c', 'copy', '-an', '-movflags', '+faststart', film]);
   const stills = path.join(OUT, 'demo-frames');
+  await rm(stills, { recursive: true, force: true });
   await mkdir(stills, { recursive: true });
-  const keyframes = { 'at-10s': 10, 'at-38s': 38, 'at-66s': 66, endcard: 71 };
+  const keyframes = { 'at-06s': 6, 'at-35s': 35, endcard: 66 };
   await Promise.all(Object.entries(keyframes).map(([name, second]) => run('ffmpeg', ['-y', '-v', 'error', '-ss', String(second), '-i', film, '-frames:v', '1', path.join(stills, `${name}.png`)])));
   await rm(WORK, { recursive: true, force: true });
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate', '-of', 'compact', film]);

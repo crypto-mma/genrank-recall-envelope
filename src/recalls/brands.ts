@@ -150,7 +150,7 @@ for (const { key, label, names, scoped } of BRAND_GROUPS) {
 
 /** Every written form of a known brand, longest first, for finding names inside a sentence. */
 export const BRAND_NAMES: [name: string, key: string, scope: RecallCategory | null][] = BRAND_GROUPS.flatMap(({ key, label, names, scoped }) => [
-  ...new Set([label, ...names]),
+  ...new Set([label, ...names, ...Object.values(scoped ?? {}).flat()]),
 ].map((name): [string, string, RecallCategory | null] => {
   const scope = Object.entries(scoped ?? {}).find(([, short]) => short.includes(name) && canonical(squash(name)) !== key)?.[0];
   return [name.toLowerCase(), key, (scope as RecallCategory | undefined) ?? null];

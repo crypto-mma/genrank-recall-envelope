@@ -57,7 +57,7 @@ interface Listing {
 const PARTICLES = '은|는|이|가|을|를|의|와|과|도|로|으로|에서|이나|나|만|보다|처럼|랑|이랑|부터|까지|사|이며|이고|입니다|이에요|예요';
 const ENDS = new RegExp(String.raw`^(?:${PARTICLES})?(?![\p{L}\p{N}])`, 'u');
 const TRAILING = new RegExp(String.raw`(?<=[\p{L}\p{N}]{2})(?:${PARTICLES})$`, 'u');
-const SIZE = /^(?:\d[\d,.]*(?:mah|wh|w|v|ml|l|g|kg|cm|mm|gb|tb|인치|만원|원|년|월|위|개|가지|세대|종|명|대|개월|세|kg대)?|\d+~\d+.*)$/i;
+const SIZE = /^(?:\d[\d,.]*(?:mah|wh|w|v|ml|l|g|kg|cm|mm|gb|tb|인치|만원|원|년|년식|년형|월|위|개|가지|세대|종|명|대|개월|세|kg대)?|\d+~\d+.*)$/i;
 
 const KIND_WORDS: [RecallCategory, RegExp][] = [
   ['baby', /유모차|카시트|아기|유아|신생아|장난감|완구|기저귀|하이체어/g],
@@ -73,6 +73,18 @@ const KIND_WORDS: [RecallCategory, RegExp][] = [
 export function kindOfText(text: string): RecallCategory | null {
   const [best] = KIND_WORDS.map(([kind, words]) => ({ kind, count: text.match(words)?.length ?? 0 })).sort((a, b) => b.count - a.count);
   return best?.count ? best.kind : null;
+}
+
+/** For a text without any word for the goods: 현대 투싼 is on a vehicle notice, so 현대 means the car maker there. */
+function kindOfProduct(index: RecallIndex, text: string): RecallCategory | null {
+  for (const [name, , scope] of BRAND_NAMES) {
+    if (!scope) continue;
+    for (const { index: at } of text.toLowerCase().matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}])${name}(?=\s)`, 'gu'))) {
+      const next = /^\s+([^\s,.:;()*]+)/.exec(text.slice(at + name.length))?.[1] ?? '';
+      if ([next, next.replace(TRAILING, '')].some((word) => word && matchBrand(index, `${name} ${word}`, [], scope).sameProduct.length)) return scope;
+    }
+  }
+  return null;
 }
 
 const plainName = (name: string) => name.replace(/\s*\([^)]*\)/g, '').trim();
@@ -120,7 +132,7 @@ export async function checkAnswer(
   },
 ): Promise<CheckedAnswer> {
   const text = lines.join('\n');
-  const kind = options.kind ?? kindOfText(text);
+  const kind = options.kind ?? kindOfText(text) ?? kindOfProduct(index, text);
   const scope = kind ?? undefined;
   const lists = await listings(client, kind, options.keys);
 
@@ -178,7 +190,8 @@ export async function checkAnswer(
       let end = from + name.length;
       let full = line.slice(from, end);
       if (entry?.brand) {
-        const longer = asTitle(line, from, end) ?? withModel(index, line, end, full, scope);
+        const stop = nextName(line, end, name);
+        const longer = stop === null ? (asTitle(line, from, end) ?? withModel(index, line, end, full, scope)) : withModel(index, line.slice(0, stop), end, full, scope);
         if (longer) [end, full] = longer;
       }
       add(full, known.get(full.toLowerCase())?.slug ?? null, row, from, end);
@@ -257,6 +270,23 @@ async function findPlaces(index: RecallIndex, client: GenRankClient, lists: List
 /** The same look-up for names kept in a home box, where there is no sentence to read. */
 export async function placeNames(index: RecallIndex, client: GenRankClient, mentions: Mention[], keys: string[]): Promise<boolean> {
   return findPlaces(index, client, await listings(client, null, keys), mentions, undefined, false);
+}
+
+const BRAND_KEYS = new Map(BRAND_NAMES.map(([name, key]) => [name, key]));
+const JOINS = /^(?:및|그리고|또는|혹은|하고|and|or|&)$/i;
+const JOINED = /[\p{L}\p{N}]{2}(?:와|과|이랑|랑|하고|을|를|은|는)$/u;
+
+/** Where the words that can belong to a name end, when the sentence goes on to something else: 부가부 폭스5와 | 스토케 요요3. Null when nothing cuts it short. */
+function nextName(line: string, end: number, brand: string): number | null {
+  for (const match of line.slice(end).matchAll(/([ \t]+)([^\s]+)/g)) {
+    const [whole, , word = ''] = match;
+    const start = end + (match.index ?? 0);
+    const other = BRAND_KEYS.get(word.toLowerCase()) ?? BRAND_KEYS.get(word.toLowerCase().replace(TRAILING, ''));
+    if (JOINS.test(word) || (other && other !== BRAND_KEYS.get(brand))) return start;
+    if (JOINED.test(word)) return start + whole.length;
+    if (/[,.:;·|()*]/.test(word)) return null;
+  }
+  return null;
 }
 
 /** A name that opens a line, a bold run or a table cell is the whole title up to the next mark: 부가부 버터플라이 2: ... */
