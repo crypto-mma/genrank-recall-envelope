@@ -1,0 +1,3078 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "GenRank.com API v2, response schemas only",
+  "version": "2.13.1"
+ },
+ "components": {
+  "schemas": {
+   "RunsResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "runs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "week_start": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "scope": {
+         "type": "string",
+         "enum": [
+          "national",
+          "regional"
+         ]
+        },
+        "language": {
+         "nullable": true,
+         "type": "string",
+         "enum": [
+          "ko",
+          "en",
+          "ja"
+         ]
+        },
+        "trigger_type": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "running",
+          "completed",
+          "failed"
+         ]
+        },
+        "questions_total": {
+         "nullable": true,
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "questions_completed": {
+         "nullable": true,
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "started_at": {
+         "type": "string"
+        },
+        "completed_at": {
+         "nullable": true,
+         "type": "string"
+        },
+        "routes": {
+         "type": "object",
+         "properties": {
+          "batch": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "direct": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "openrouter": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "batch",
+          "direct",
+          "openrouter"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "id",
+        "week_start",
+        "scope",
+        "language",
+        "trigger_type",
+        "status",
+        "questions_total",
+        "questions_completed",
+        "started_at",
+        "completed_at",
+        "routes"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "meta",
+     "runs"
+    ],
+    "additionalProperties": false
+   },
+   "CategoriesResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "total": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "categories": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "key": {
+         "type": "string"
+        },
+        "name_ko": {
+         "nullable": true,
+         "type": "string"
+        },
+        "name_en": {
+         "type": "string"
+        },
+        "name_ja": {
+         "nullable": true,
+         "type": "string"
+        },
+        "level": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "geo_mode": {
+         "nullable": true,
+         "type": "string",
+         "enum": [
+          "city",
+          "metro",
+          "country"
+         ]
+        },
+        "parent_key": {
+         "nullable": true,
+         "type": "string"
+        },
+        "questions": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "regional_questions": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "brands": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "leaders": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "slug": {
+            "nullable": true,
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "score": {
+            "nullable": true,
+            "type": "number"
+           }
+          },
+          "required": [
+           "id",
+           "slug",
+           "name",
+           "score"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "match": {
+         "nullable": true,
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "exact",
+            "name",
+            "question"
+           ]
+          },
+          "score": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1
+          }
+         },
+         "required": [
+          "kind",
+          "score"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "key",
+        "name_ko",
+        "name_en",
+        "name_ja",
+        "level",
+        "geo_mode",
+        "parent_key",
+        "questions",
+        "regional_questions",
+        "brands",
+        "leaders",
+        "match"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "meta",
+     "total",
+     "categories"
+    ],
+    "additionalProperties": false
+   },
+   "CategoryRankingsResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "category": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "name_ko": {
+        "nullable": true,
+        "type": "string"
+       },
+       "name_en": {
+        "type": "string"
+       },
+       "name_ja": {
+        "nullable": true,
+        "type": "string"
+       },
+       "level": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "geo_mode": {
+        "nullable": true,
+        "type": "string",
+        "enum": [
+         "city",
+         "metro",
+         "country"
+        ]
+       }
+      },
+      "required": [
+       "key",
+       "name_ko",
+       "name_en",
+       "name_ja",
+       "level",
+       "geo_mode"
+      ],
+      "additionalProperties": false
+     },
+     "week_start": {
+      "nullable": true,
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "previous_week": {
+      "nullable": true,
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "methodology_version": {
+      "nullable": true,
+      "type": "string"
+     },
+     "total": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "offset": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "rankings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "slug": {
+         "nullable": true,
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "rank": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "score": {
+         "nullable": true,
+         "type": "number"
+        },
+        "previous_rank": {
+         "nullable": true,
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "id",
+        "slug",
+        "name",
+        "rank",
+        "score",
+        "previous_rank"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "meta",
+     "category",
+     "week_start",
+     "previous_week",
+     "methodology_version",
+     "total",
+     "offset",
+     "rankings"
+    ],
+    "additionalProperties": false
+   },
+   "CategoryQuestionsResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "category": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "name_ko": {
+        "nullable": true,
+        "type": "string"
+       },
+       "name_en": {
+        "type": "string"
+       },
+       "name_ja": {
+        "nullable": true,
+        "type": "string"
+       },
+       "level": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "geo_mode": {
+        "nullable": true,
+        "type": "string",
+        "enum": [
+         "city",
+         "metro",
+         "country"
+        ]
+       },
+       "priority": {
+        "nullable": true,
+        "type": "string"
+       },
+       "t": {
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "key",
+       "name_ko",
+       "name_en",
+       "name_ja",
+       "level",
+       "geo_mode",
+       "priority",
+       "t"
+      ],
+      "additionalProperties": false
+     },
+     "questions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "slug": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        },
+        "intent": {
+         "nullable": true,
+         "type": "string",
+         "enum": [
+          "best",
+          "compare",
+          "choose",
+          "transactional"
+         ]
+        },
+        "topic": {
+         "nullable": true,
+         "type": "string"
+        },
+        "region_id": {
+         "nullable": true,
+         "type": "string"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "active",
+          "retired"
+         ]
+        },
+        "retired_at": {
+         "nullable": true,
+         "type": "string"
+        },
+        "replaced_by": {
+         "nullable": true,
+         "type": "string"
+        },
+        "rank": {
+         "type": "object",
+         "properties": {
+          "score": {
+           "nullable": true,
+           "type": "number"
+          },
+          "search_component": {
+           "nullable": true,
+           "type": "number"
+          },
+          "estimate_component": {
+           "nullable": true,
+           "type": "number"
+          },
+          "basis": {
+           "type": "string",
+           "enum": [
+            "none",
+            "search_only",
+            "estimate_only",
+            "combined"
+           ]
+          },
+          "computed_at": {
+           "nullable": true,
+           "type": "string"
+          }
+         },
+         "required": [
+          "score",
+          "search_component",
+          "estimate_component",
+          "basis",
+          "computed_at"
+         ],
+         "additionalProperties": false
+        },
+        "signals": {
+         "nullable": true,
+         "type": "object",
+         "properties": {
+          "naver_pc": {
+           "nullable": true,
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "naver_mobile": {
+           "nullable": true,
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "google": {
+           "nullable": true,
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "fetched_at": {
+           "nullable": true,
+           "type": "string"
+          }
+         },
+         "required": [
+          "naver_pc",
+          "naver_mobile",
+          "google",
+          "fetched_at"
+         ],
+         "additionalProperties": false
+        },
+        "estimates": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "model_id": {
+            "type": "string"
+           },
+           "rank": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "model_id",
+           "rank"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "first_measured_week": {
+         "nullable": true,
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "weeks_measured": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "gate": {
+         "nullable": true,
+         "type": "object",
+         "properties": {
+          "published": {
+           "type": "boolean"
+          },
+          "entities": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "models_agreeing": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "weeks": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "published",
+          "entities",
+          "models_agreeing",
+          "weeks"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "id",
+        "slug",
+        "text",
+        "intent",
+        "topic",
+        "region_id",
+        "status",
+        "retired_at",
+        "replaced_by",
+        "rank",
+        "signals",
+        "estimates",
+        "first_measured_week",
+        "weeks_measured",
+        "gate"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "total": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     }
+    },
+    "required": [
+     "meta",
+     "category",
+     "questions",
+     "total"
+    ],
+    "additionalProperties": false
+   },
+   "EntityOverviewResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "entity": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+       },
+       "slug": {
+        "nullable": true,
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "type": {
+        "nullable": true,
+        "type": "string"
+       },
+       "aliases": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "website": {
+        "nullable": true,
+        "type": "string"
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "parent_entity_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "categories": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "key": {
+           "type": "string"
+          },
+          "name_ko": {
+           "nullable": true,
+           "type": "string"
+          },
+          "name_en": {
+           "type": "string"
+          },
+          "name_ja": {
+           "nullable": true,
+           "type": "string"
+          },
+          "level": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "geo_mode": {
+           "nullable": true,
+           "type": "string",
+           "enum": [
+            "city",
+            "metro",
+            "country"
+           ]
+          }
+         },
+         "required": [
+          "key",
+          "name_ko",
+          "name_en",
+          "name_ja",
+          "level",
+          "geo_mode"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "description": {
+        "nullable": true,
+        "type": "string"
+       },
+       "region": {
+        "nullable": true,
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "slug": {
+          "type": "string"
+         },
+         "level": {
+          "type": "string",
+          "enum": [
+           "sido",
+           "sigungu",
+           "district"
+          ]
+         },
+         "parent_id": {
+          "nullable": true,
+          "type": "string"
+         },
+         "name_ko": {
+          "type": "string"
+         },
+         "name_en": {
+          "type": "string"
+         },
+         "name_ja": {
+          "nullable": true,
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "slug",
+         "level",
+         "parent_id",
+         "name_ko",
+         "name_en",
+         "name_ja"
+        ],
+        "additionalProperties": false
+       },
+       "parent": {
+        "nullable": true,
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "slug": {
+          "nullable": true,
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "slug",
+         "name"
+        ],
+        "additionalProperties": false
+       },
+       "score_summary": {
+        "type": "object",
+        "properties": {
+         "inclusion_rate_4w": {
+          "nullable": true,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "trials_4w": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "mentions_4w": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "questions": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "inclusion_rate_4w",
+         "trials_4w",
+         "mentions_4w",
+         "questions"
+        ],
+        "additionalProperties": false
+       },
+       "site": {
+        "nullable": true,
+        "type": "object",
+        "properties": {
+         "host": {
+          "type": "string"
+         },
+         "cited_answers": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "reading": {
+          "nullable": true,
+          "type": "object",
+          "properties": {
+           "read_at": {
+            "type": "string"
+           },
+           "status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "https": {
+            "type": "boolean"
+           },
+           "robots": {
+            "type": "string",
+            "enum": [
+             "found",
+             "none",
+             "unreadable"
+            ]
+           },
+           "crawlers": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+             "type": "string",
+             "enum": [
+              "open",
+              "closed",
+              "partial"
+             ]
+            }
+           },
+           "sitemap": {
+            "nullable": true,
+            "type": "boolean"
+           },
+           "llms_txt": {
+            "nullable": true,
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "read_at",
+           "status",
+           "https",
+           "robots",
+           "crawlers",
+           "sitemap",
+           "llms_txt"
+          ],
+          "additionalProperties": false
+         },
+         "links": {
+          "nullable": true,
+          "type": "object",
+          "properties": {
+           "release": {
+            "type": "string"
+           },
+           "domain": {
+            "type": "string"
+           },
+           "linking_domains": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "rank": {
+            "type": "object",
+            "properties": {
+             "harmonic": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             },
+             "pagerank": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             },
+             "of": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "harmonic",
+             "pagerank",
+             "of"
+            ],
+            "additionalProperties": false
+           },
+           "top": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "domain": {
+               "type": "string"
+              },
+              "rank": {
+               "type": "integer",
+               "minimum": -9007199254740991,
+               "maximum": 9007199254740991
+              }
+             },
+             "required": [
+              "domain",
+              "rank"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "cited": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+             "count": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             },
+             "top": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "domain": {
+                 "type": "string"
+                },
+                "answers": {
+                 "type": "integer",
+                 "minimum": -9007199254740991,
+                 "maximum": 9007199254740991
+                }
+               },
+               "required": [
+                "domain",
+                "answers"
+               ],
+               "additionalProperties": false
+              }
+             }
+            },
+            "required": [
+             "count",
+             "top"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "required": [
+           "release",
+           "domain",
+           "linking_domains",
+           "rank",
+           "top",
+           "cited"
+          ],
+          "additionalProperties": false
+         },
+         "cited_pages": {
+          "nullable": true,
+          "type": "object",
+          "properties": {
+           "week": {
+            "type": "string"
+           },
+           "pages": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "marked": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "list": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "url": {
+               "type": "string"
+              },
+              "answers": {
+               "type": "integer",
+               "minimum": -9007199254740991,
+               "maximum": 9007199254740991
+              },
+              "links": {
+               "type": "integer",
+               "minimum": -9007199254740991,
+               "maximum": 9007199254740991
+              },
+              "marked": {
+               "type": "boolean"
+              }
+             },
+             "required": [
+              "url",
+              "answers",
+              "links",
+              "marked"
+             ],
+             "additionalProperties": false
+            }
+           }
+          },
+          "required": [
+           "week",
+           "pages",
+           "marked",
+           "list"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "host",
+         "cited_answers",
+         "reading",
+         "links",
+         "cited_pages"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "id",
+       "slug",
+       "name",
+       "type",
+       "aliases",
+       "website",
+       "region_id",
+       "parent_entity_id",
+       "categories",
+       "description",
+       "region",
+       "parent",
+       "score_summary",
+       "site"
+      ],
+      "additionalProperties": false
+     },
+     "categories": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "key": {
+         "type": "string"
+        },
+        "name_ko": {
+         "nullable": true,
+         "type": "string"
+        },
+        "name_en": {
+         "type": "string"
+        },
+        "name_ja": {
+         "nullable": true,
+         "type": "string"
+        },
+        "level": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "geo_mode": {
+         "nullable": true,
+         "type": "string",
+         "enum": [
+          "city",
+          "metro",
+          "country"
+         ]
+        },
+        "rank": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "total": {
+         "nullable": true,
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "score": {
+         "nullable": true,
+         "type": "number"
+        },
+        "mentions_4w": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "questions": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "key",
+        "name_ko",
+        "name_en",
+        "name_ja",
+        "level",
+        "geo_mode",
+        "rank",
+        "total",
+        "score",
+        "mentions_4w",
+        "questions"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "questions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "slug": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "active",
+          "retired"
+         ]
+        },
+        "from_week": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "to_week": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "inclusion_rate_4w": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "mean_rank": {
+         "nullable": true,
+         "type": "number"
+        },
+        "models": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "model_id": {
+            "type": "string"
+           },
+           "trials": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "mentions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "mean_rank": {
+            "nullable": true,
+            "type": "number"
+           },
+           "cited": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "model_id",
+           "trials",
+           "mentions",
+           "mean_rank",
+           "cited"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "slug",
+        "text",
+        "status",
+        "from_week",
+        "to_week",
+        "inclusion_rate_4w",
+        "mean_rank",
+        "models"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "co_mentions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "slug": {
+         "nullable": true,
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "answers": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "questions": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "surfaces": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "id",
+        "slug",
+        "name",
+        "answers",
+        "questions",
+        "surfaces"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "domain": {
+         "type": "string"
+        },
+        "type": {
+         "nullable": true,
+         "type": "string"
+        },
+        "answers": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "questions": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "surfaces": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "domain",
+        "type",
+        "answers",
+        "questions",
+        "surfaces"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "regions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "region_id": {
+         "type": "string"
+        },
+        "region_slug": {
+         "type": "string"
+        },
+        "category_key": {
+         "nullable": true,
+         "type": "string"
+        },
+        "question_id": {
+         "type": "string"
+        },
+        "rank": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "score": {
+         "nullable": true,
+         "type": "number"
+        },
+        "week_start": {
+         "nullable": true,
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       },
+       "required": [
+        "region_id",
+        "region_slug",
+        "category_key",
+        "question_id",
+        "rank",
+        "score",
+        "week_start"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "trend": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "category": {
+         "type": "object",
+         "properties": {
+          "key": {
+           "type": "string"
+          },
+          "name_ko": {
+           "nullable": true,
+           "type": "string"
+          },
+          "name_en": {
+           "type": "string"
+          },
+          "name_ja": {
+           "nullable": true,
+           "type": "string"
+          },
+          "level": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "geo_mode": {
+           "nullable": true,
+           "type": "string",
+           "enum": [
+            "city",
+            "metro",
+            "country"
+           ]
+          }
+         },
+         "required": [
+          "key",
+          "name_ko",
+          "name_en",
+          "name_ja",
+          "level",
+          "geo_mode"
+         ],
+         "additionalProperties": false
+        },
+        "points": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "week_start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+           },
+           "methodology_version": {
+            "nullable": true,
+            "type": "string"
+           },
+           "rank": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "total": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "week_start",
+           "methodology_version",
+           "rank",
+           "total"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "category",
+        "points"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "runs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "week_start": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "scope": {
+         "type": "string",
+         "enum": [
+          "national",
+          "regional"
+         ]
+        },
+        "language": {
+         "nullable": true,
+         "type": "string",
+         "enum": [
+          "ko",
+          "en",
+          "ja"
+         ]
+        },
+        "trigger_type": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "running",
+          "completed",
+          "failed"
+         ]
+        },
+        "questions_total": {
+         "nullable": true,
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "questions_completed": {
+         "nullable": true,
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "started_at": {
+         "type": "string"
+        },
+        "completed_at": {
+         "nullable": true,
+         "type": "string"
+        },
+        "routes": {
+         "type": "object",
+         "properties": {
+          "batch": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "direct": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "openrouter": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "batch",
+          "direct",
+          "openrouter"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "id",
+        "week_start",
+        "scope",
+        "language",
+        "trigger_type",
+        "status",
+        "questions_total",
+        "questions_completed",
+        "started_at",
+        "completed_at",
+        "routes"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "partial": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "categories",
+        "questions",
+        "co_mentions",
+        "sources",
+        "regions",
+        "trend",
+        "runs"
+       ]
+      }
+     }
+    },
+    "required": [
+     "meta",
+     "entity",
+     "categories",
+     "questions",
+     "co_mentions",
+     "sources",
+     "regions",
+     "trend",
+     "runs",
+     "partial"
+    ],
+    "additionalProperties": false
+   },
+   "QuestionResultsResponse": {
+    "type": "object",
+    "properties": {
+     "question": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+       },
+       "slug": {
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "active",
+         "retired"
+        ]
+       },
+       "replaced_by": {
+        "nullable": true,
+        "type": "string"
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "intent": {
+        "nullable": true,
+        "type": "string"
+       },
+       "topic": {
+        "nullable": true,
+        "type": "string"
+       },
+       "categories": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "id",
+       "slug",
+       "text",
+       "status",
+       "replaced_by",
+       "region_id",
+       "intent",
+       "topic",
+       "categories"
+      ],
+      "additionalProperties": false
+     },
+     "week_start": {
+      "nullable": true,
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "methodology_version": {
+      "nullable": true,
+      "type": "string"
+     },
+     "models": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "model_id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "provider": {
+         "type": "string"
+        },
+        "weight": {
+         "nullable": true,
+         "type": "number"
+        },
+        "web_search": {
+         "type": "boolean"
+        },
+        "collection": {
+         "type": "string",
+         "enum": [
+          "api",
+          "serp"
+         ]
+        }
+       },
+       "required": [
+        "model_id",
+        "name",
+        "provider",
+        "weight",
+        "web_search",
+        "collection"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "responses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "model_id": {
+         "type": "string"
+        },
+        "measured_at": {
+         "type": "string"
+        },
+        "week_start": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "route": {
+         "type": "string",
+         "enum": [
+          "direct",
+          "openrouter",
+          "batch"
+         ]
+        },
+        "search_location": {
+         "type": "string",
+         "nullable": true,
+         "enum": [
+          null
+         ]
+        },
+        "response_text": {
+         "type": "string"
+        },
+        "entities": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "slug": {
+            "nullable": true,
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "rank": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "role": {
+            "type": "string",
+            "enum": [
+             "answer"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "slug",
+           "name",
+           "rank",
+           "role"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "citations": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "url": {
+            "type": "string"
+           },
+           "domain": {
+            "nullable": true,
+            "type": "string"
+           },
+           "title": {
+            "nullable": true,
+            "type": "string"
+           },
+           "type": {
+            "nullable": true,
+            "type": "string"
+           }
+          },
+          "required": [
+           "url",
+           "domain",
+           "title",
+           "type"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "ok",
+          "empty",
+          "failed"
+         ]
+        }
+       },
+       "required": [
+        "model_id",
+        "measured_at",
+        "week_start",
+        "route",
+        "search_location",
+        "response_text",
+        "entities",
+        "citations",
+        "status"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "cells_4w": {
+      "type": "object",
+      "properties": {
+       "from_week": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "to_week": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "cells": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "model_id": {
+           "type": "string"
+          },
+          "trials": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "mentions": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "mean_rank": {
+           "nullable": true,
+           "type": "number"
+          },
+          "cited": {
+           "nullable": true,
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "entity_id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         },
+         "required": [
+          "model_id",
+          "trials",
+          "mentions",
+          "mean_rank",
+          "cited",
+          "entity_id"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "from_week",
+       "to_week",
+       "cells"
+      ],
+      "additionalProperties": false
+     },
+     "entities": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "slug": {
+         "nullable": true,
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "slug",
+        "name"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "question",
+     "week_start",
+     "methodology_version",
+     "models",
+     "responses",
+     "cells_4w",
+     "entities",
+     "meta"
+    ],
+    "additionalProperties": false
+   },
+   "BulkResultsResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "question": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "slug": {
+           "type": "string"
+          },
+          "text": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "active",
+            "retired"
+           ]
+          },
+          "replaced_by": {
+           "nullable": true,
+           "type": "string"
+          },
+          "region_id": {
+           "nullable": true,
+           "type": "string"
+          },
+          "intent": {
+           "nullable": true,
+           "type": "string"
+          },
+          "topic": {
+           "nullable": true,
+           "type": "string"
+          },
+          "categories": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "id",
+          "slug",
+          "text",
+          "status",
+          "replaced_by",
+          "region_id",
+          "intent",
+          "topic",
+          "categories"
+         ],
+         "additionalProperties": false
+        },
+        "week_start": {
+         "nullable": true,
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "methodology_version": {
+         "nullable": true,
+         "type": "string"
+        },
+        "models": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "model_id": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "provider": {
+            "type": "string"
+           },
+           "weight": {
+            "nullable": true,
+            "type": "number"
+           },
+           "web_search": {
+            "type": "boolean"
+           },
+           "collection": {
+            "type": "string",
+            "enum": [
+             "api",
+             "serp"
+            ]
+           }
+          },
+          "required": [
+           "model_id",
+           "name",
+           "provider",
+           "weight",
+           "web_search",
+           "collection"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "responses": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "model_id": {
+            "type": "string"
+           },
+           "measured_at": {
+            "type": "string"
+           },
+           "week_start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+           },
+           "route": {
+            "type": "string",
+            "enum": [
+             "direct",
+             "openrouter",
+             "batch"
+            ]
+           },
+           "search_location": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+             null
+            ]
+           },
+           "response_text": {
+            "type": "string"
+           },
+           "entities": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string",
+               "format": "uuid",
+               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "slug": {
+               "nullable": true,
+               "type": "string"
+              },
+              "name": {
+               "type": "string"
+              },
+              "rank": {
+               "type": "integer",
+               "minimum": -9007199254740991,
+               "maximum": 9007199254740991
+              },
+              "role": {
+               "type": "string",
+               "enum": [
+                "answer"
+               ]
+              }
+             },
+             "required": [
+              "id",
+              "slug",
+              "name",
+              "rank",
+              "role"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "citations": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "url": {
+               "type": "string"
+              },
+              "domain": {
+               "nullable": true,
+               "type": "string"
+              },
+              "title": {
+               "nullable": true,
+               "type": "string"
+              },
+              "type": {
+               "nullable": true,
+               "type": "string"
+              }
+             },
+             "required": [
+              "url",
+              "domain",
+              "title",
+              "type"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "status": {
+            "type": "string",
+            "enum": [
+             "ok",
+             "empty",
+             "failed"
+            ]
+           }
+          },
+          "required": [
+           "model_id",
+           "measured_at",
+           "week_start",
+           "route",
+           "search_location",
+           "response_text",
+           "entities",
+           "citations",
+           "status"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "cells_4w": {
+         "type": "object",
+         "properties": {
+          "from_week": {
+           "nullable": true,
+           "type": "string",
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "to_week": {
+           "nullable": true,
+           "type": "string",
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "cells": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "model_id": {
+              "type": "string"
+             },
+             "trials": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             },
+             "mentions": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             },
+             "mean_rank": {
+              "nullable": true,
+              "type": "number"
+             },
+             "cited": {
+              "nullable": true,
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+             },
+             "entity_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "model_id",
+             "trials",
+             "mentions",
+             "mean_rank",
+             "cited",
+             "entity_id"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "from_week",
+          "to_week",
+          "cells"
+         ],
+         "additionalProperties": false
+        },
+        "entities": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           "slug": {
+            "nullable": true,
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "slug",
+           "name"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "question",
+        "week_start",
+        "methodology_version",
+        "models",
+        "responses",
+        "cells_4w",
+        "entities"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "missing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "unchanged": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "meta",
+     "results",
+     "missing",
+     "unchanged"
+    ],
+    "additionalProperties": false
+   },
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     },
+     "retry_after_seconds": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "retry_at": {
+      "type": "string"
+     },
+     "limits": {
+      "type": "object",
+      "properties": {
+       "per_minute": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "per_day": {
+        "nullable": true,
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "per_month": {
+        "nullable": true,
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "per_minute",
+       "per_day",
+       "per_month"
+      ],
+      "additionalProperties": false
+     },
+     "remaining": {
+      "type": "object",
+      "properties": {
+       "day": {
+        "nullable": true,
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "month": {
+        "nullable": true,
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "day",
+       "month"
+      ],
+      "additionalProperties": false
+     },
+     "docs": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "error",
+     "code"
+    ],
+    "additionalProperties": false
+   },
+   "Redirect": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string",
+      "enum": [
+       "MOVED_PERMANENTLY"
+      ]
+     },
+     "redirected_to": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+       },
+       "slug": {
+        "nullable": true,
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "slug"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "error",
+     "code",
+     "redirected_to"
+    ],
+    "additionalProperties": false
+   },
+   "EntitySearchResponse": {
+    "type": "object",
+    "properties": {
+     "meta": {
+      "type": "object",
+      "properties": {
+       "api_version": {
+        "type": "string",
+        "enum": [
+         "v2"
+        ]
+       },
+       "language": {
+        "type": "string",
+        "enum": [
+         "ko",
+         "en",
+         "ja"
+        ]
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "national",
+         "regional"
+        ]
+       },
+       "region_id": {
+        "nullable": true,
+        "type": "string"
+       },
+       "methodology_version": {
+        "nullable": true,
+        "type": "string"
+       },
+       "week_start": {
+        "nullable": true,
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "measured_at": {
+        "nullable": true,
+        "type": "string"
+       },
+       "generated_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "api_version",
+       "language",
+       "scope",
+       "region_id",
+       "methodology_version",
+       "week_start",
+       "measured_at",
+       "generated_at"
+      ],
+      "additionalProperties": false
+     },
+     "entities": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "slug": {
+         "nullable": true,
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "type": {
+         "nullable": true,
+         "type": "string"
+        },
+        "aliases": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "website": {
+         "nullable": true,
+         "type": "string"
+        },
+        "region_id": {
+         "nullable": true,
+         "type": "string"
+        },
+        "parent_entity_id": {
+         "nullable": true,
+         "type": "string"
+        },
+        "categories": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "key": {
+            "type": "string"
+           },
+           "name_ko": {
+            "nullable": true,
+            "type": "string"
+           },
+           "name_en": {
+            "type": "string"
+           },
+           "name_ja": {
+            "nullable": true,
+            "type": "string"
+           },
+           "level": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "geo_mode": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+             "city",
+             "metro",
+             "country"
+            ]
+           }
+          },
+          "required": [
+           "key",
+           "name_ko",
+           "name_en",
+           "name_ja",
+           "level",
+           "geo_mode"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "score_summary": {
+         "type": "object",
+         "properties": {
+          "inclusion_rate_4w": {
+           "nullable": true,
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1
+          },
+          "trials_4w": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "mentions_4w": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "questions": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "inclusion_rate_4w",
+          "trials_4w",
+          "mentions_4w",
+          "questions"
+         ],
+         "additionalProperties": false
+        },
+        "match": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "exact",
+            "name",
+            "alias",
+            "sound",
+            "semantic",
+            "website",
+            "domain"
+           ]
+          },
+          "score": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1
+          }
+         },
+         "required": [
+          "kind",
+          "score"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "id",
+        "slug",
+        "name",
+        "type",
+        "aliases",
+        "website",
+        "region_id",
+        "parent_entity_id",
+        "categories",
+        "score_summary",
+        "match"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "meta",
+     "entities"
+    ],
+    "additionalProperties": false
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "recall-envelope",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 추천 브랜드와 한국 정부 리콜 공표를 대조하는 Cloudflare Workers SSR 앱",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --var GENRANK_FIXTURE_MODE:1",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "collect": "node scripts/collect_recalls.mjs",
+    "match": "node scripts/match_recalls.mjs",
+    "capture": "node scripts/capture_responsive.mjs",
+    "hygiene": "node scripts/hygiene.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.2"
+  }
+}

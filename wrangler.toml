@@ -1,0 +1,19 @@
+name = "recall-envelope"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+# GENRANK_API_KEY is a secret, never a var:  npx wrangler secret put GENRANK_API_KEY
+#
+# Optional shared cache and weekly recall refresh. Create it once, then uncomment:
+#   npx wrangler kv namespace create RECALL_KV
+#   npx wrangler kv bulk put data/recalls-kv-bulk.json --binding RECALL_KV --remote
+# [[kv_namespaces]]
+# binding = "RECALL_KV"
+# id = "..."
+
+[observability]
+enabled = true

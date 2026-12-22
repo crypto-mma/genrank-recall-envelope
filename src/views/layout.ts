@@ -1,0 +1,75 @@
+import { genrankHome } from '../genrank/links.ts';
+import { html, Raw } from './html.ts';
+import { DISCLAIMER, dotted, icon } from './parts.ts';
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  path: string;
+  og: string;
+}
+
+export interface Frame {
+  origin: string;
+  sample: boolean;
+  collectedAt: string;
+}
+
+const PRETENDARD =
+  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
+
+export function page(frame: Frame, meta: PageMeta, body: Raw): string {
+  const url = frame.origin + meta.path;
+  return `<!doctype html>\n${html`<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${meta.title}</title>
+<meta name="description" content="${meta.description}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#FAF9F6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="리콜 봉투">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="${meta.title}">
+<meta property="og:description" content="${meta.description}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${frame.origin}${meta.og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="${PRETENDARD}">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="masthead">
+  <a class="wordmark" href="/">${icon.envelope}리콜 봉투</a>
+  <nav aria-label="주 메뉴">
+    <a href="/#categories">카테고리</a>
+    <a href="/#box">내 집 보관함</a>
+  </nav>
+</header>
+${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</strong> GenRank 순위와 AI 답변은 화면 확인용 예시예요. 정부 공표는 실제 기록이에요.</p>` : null}
+<main id="main">
+${body}
+</main>
+<footer>
+  <p class="fairness">${DISCLAIMER}</p>
+  <p>GenRank 순위는 AI 답변에 이름이 나온 빈도이고, 품질이나 판매 순위가 아니에요.</p>
+  <p>출처: <a href="${genrankHome}" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.consumer.go.kr/" target="_blank" rel="noopener">소비자24</a> · <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">국가기술표준원 제품안전정보센터</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식품안전나라</a></p>
+  <p>정부 공표 수집일 <time datetime="${frame.collectedAt}">${dotted(frame.collectedAt.slice(0, 10))}</time>. 그 뒤에 나온 공표는 각 원문 사이트에서 확인하세요.</p>
+</footer>
+<dialog class="scanner" data-scanner aria-labelledby="scanner-title">
+  <h2 id="scanner-title">바코드를 네모 안에 맞춰 주세요</h2>
+  <video playsinline muted data-scanner-video></video>
+  <p data-scanner-message aria-live="polite">카메라를 준비하고 있어요.</p>
+  <button class="button button-line" type="button" data-scanner-close>닫고 직접 입력하기</button>
+</dialog>
+</body>
+</html>`}`;
+}
