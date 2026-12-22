@@ -129,13 +129,19 @@ describe('ranked products', () => {
   });
 
   it('finds only notices that name that very model', () => {
-    const named = (product, product_name, model_numbers = []) => namesProduct({ product_name, model_numbers }, product);
+    const named = (product, product_name, model_numbers = [], category = 'mobility') =>
+      namesProduct({ product_name, model_numbers, category, brand_raw: '', brand_keys: [] }, product);
     expect(named('X3', 'BMW X3 xDrive20i')).toBe(true);
     expect(named('X3', 'BMW iX3 50 xDrive')).toBe(false);
     expect(named('K5', 'K5 등 2차종', ['K5(DL3)'])).toBe(true);
     expect(named('아반떼', '아반떼 하이브리드 (CN7 HEV)')).toBe(false);
-    expect(named('Aer 2', 'Joolz Aer2 카시트 어댑터')).toBe(true);
-    expect(named('10,000mAh 22.5W', '보조배터리')).toBe(false);
+    expect(named('캐스퍼', '캐스퍼 일렉트릭')).toBe(false);
+    expect(named('10,000mAh 22.5W', '보조배터리', [], 'appliances')).toBe(false);
+    expect(named('Soundcore', '블루투스 스피커', ['SoundCore v1'], 'appliances')).toBe(false);
+    expect(named('레드윙', '전동킥보드', ['레드윙 GT 48V'], 'mobility')).toBe(false);
+    expect(named('레드윙 GT', '전동킥보드', ['레드윙 GT 48V'], 'mobility')).toBe(true);
+    expect(named('마데카솔케어', '마데카솔케어연고', [], 'other')).toBe(true);
+    expect(named('마데카솔', '마데카솔케어연고', [], 'other')).toBe(false);
   });
 
   it('separates a model from its brand in the counts', () => {
@@ -166,7 +172,7 @@ describe('recall mentions inside AI answers', () => {
   });
 
   it('counts recall words and skips look-alikes', () => {
-    expect(recallWordsIn('일부 모델은 리콜되었고 판매 중지 상태입니다. 행정처분, 결함도 있습니다.')).toEqual(['리콜', '판매중지', '행정처분', '결함']);
+    expect(recallWordsIn('일부 모델은 리콜되었고 판매 중지 상태입니다. 행정처분, 제작 결함도 있습니다.')).toEqual(['리콜', '판매중지', '행정처분', '결함']);
     expect(recallWordsIn('식약처가 회수 명령을 냈습니다.')).toEqual(['회수']);
     expect(recallWordsIn('자진 회수 중인 제품이고, 회수 대상 제조번호가 있습니다.')).toEqual(['회수']);
     expect(recallWordsIn('연료비 절감으로 차액을 빠르게 회수할 수 있습니다. 수명이 다하면 회수까지 해 줍니다.')).toEqual([]);

@@ -13,3 +13,6 @@ export function weekLabel(weekStart: string): string {
   const week = Math.floor((thursday.getTime() - yearStart) / (7 * 86_400_000)) + 1;
   return `${thursday.getUTCFullYear()}-${String(week).padStart(2, '0')}주 (${weekStart})`;
 }
+
+/** 2026-52, the form used in addresses and file names. */
+export const weekId = (weekStart: string) => weekLabel(weekStart).slice(0, 7);

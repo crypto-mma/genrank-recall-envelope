@@ -1,0 +1,72 @@
+import type { Mention } from '../answer-check.ts';
+import type { BoxLine } from '../box.ts';
+import { genrankBrand } from '../genrank/links.ts';
+import { html, type Raw } from './html.ts';
+import { disclaimer, dotted, genrankSource, icon, ink, labelsOf } from './parts.ts';
+
+/** The box kept in this browser. app.js fills the list and the two addresses made from it. */
+export const boxSection = (): Raw => html`
+<section id="box" class="box" aria-labelledby="box-title">
+  <h2 id="box-title">내 집 보관함</h2>
+  <p>집에 있는 제품을 넣어 두면, 다시 열 때마다 새로 나온 공표가 있는지 대조해요. 이 브라우저에만 저장돼요.</p>
+  <ul class="kept" data-box></ul>
+  <form class="field-row" data-box-form>
+    <label class="visually-hidden" for="box-brand">브랜드</label>
+    <input id="box-brand" name="brand" type="text" placeholder="브랜드" required minlength="2" autocomplete="off">
+    <label class="visually-hidden" for="box-model">모델명</label>
+    <input id="box-model" name="model" type="text" placeholder="모델명 (선택)" autocomplete="off">
+    <button class="button button-line" type="submit">${icon.keep}넣기</button>
+  </form>
+  <div class="actions box-links" data-box-links hidden>
+    <a class="button button-line" data-box-share href="/box">${icon.share}가족과 볼 점검표 열기</a>
+    <a class="button button-line" data-box-calendar href="/box.ics">${icon.calendar}매주 월요일 알림 받기</a>
+  </div>
+</section>`;
+
+export const emptyBoxPage = (broken: boolean): Raw => html`
+<section class="sheet">
+  <h1>우리 집 제품, 매주 새 공표와 대조하기</h1>
+  <p>제품을 넣으면 가족에게 보낼 점검표 주소와 캘린더 알림이 생겨요. 로그인도, 서버 저장도 없어요. 목록은 주소 안에만 들어 있어요.</p>
+  ${broken ? html`<div class="notice" role="status"><strong>점검표 주소가 중간에 잘렸어요</strong><p>보낸 사람에게 전체 주소를 다시 받거나, 아래에서 새로 만드세요.</p></div>` : null}
+  ${disclaimer()}
+</section>
+${boxSection()}`;
+
+const statusOf = ({ match, hit, kept }: BoxLine) => {
+  if (hit) return html`${ink({ tone: 'same', text: '공표된 번호와 일치' })}`;
+  if (kept) return html`${ink({ tone: 'brand', text: '공표가 나온 제품, 라벨 번호 확인 필요' })}`;
+  return html`<span class="inks">${labelsOf(match).map(ink)}</span>`;
+};
+
+export function boxPage(options: { lines: BoxLine[]; mentions: Mention[]; ranksComplete: boolean; code: string; collectedAt: string; origin: string }): Raw {
+  const { lines, mentions, ranksComplete, code, collectedAt, origin } = options;
+  const hits = lines.filter(({ hit }) => hit).length;
+  const url = `${origin}/box?b=${code}`;
+  return html`
+<section class="sheet">
+  <p class="crumb"><a href="/">대조하기</a> / 집 점검표</p>
+  <h1>${hits ? `제품 ${lines.length}개 중 ${hits}개가 공표된 번호와 일치해요` : `제품 ${lines.length}개에서 공표된 번호를 찾지 못했어요`}</h1>
+  <p>정부 공표 ${dotted(collectedAt.slice(0, 10))} 수집 기준이에요. 이 주소를 다시 열면 그때 가진 공표로 다시 대조해요.</p>
+  <ul class="verdicts">${lines.map((line, at) => {
+    const { item, name, match, hit, kept } = line;
+    const notice = hit ?? kept ?? match.sameProduct[0] ?? match.notices[0];
+    const place = mentions[at]?.place;
+    return html`<li>
+      <p class="verdict-name"><strong>${name}</strong> ${statusOf(line)}</p>
+      ${notice ? html`<p class="verdict-next"><a href="/recall/${notice.id}${item.model ? `?model=${encodeURIComponent(item.model)}` : ''}">${dotted(notice.published_date)} ${notice.product_name}</a> 공표 보기</p>` : null}
+      <p class="verdict-rank">${
+        place
+          ? html`${place.category} <strong class="num">${place.name === name ? '' : `${place.name} `}${place.rank}위</strong> ${place.slug ? genrankSource(genrankBrand(place.slug), 'GenRank', place.week, place.name) : null}`
+          : ranksComplete ? '이번 주 GenRank 상위 순위에 없음' : 'GenRank 순위를 다 읽지 못했어요. 새로고침하면 이어서 읽어요.'
+      }</p>
+    </li>`;
+  })}</ul>
+  <div class="actions">
+    <a class="button button-ink" href="/box">내 것도 대조하기</a>
+    <button class="button button-line" type="button" data-share data-text="우리 집 제품 ${lines.length}개를 정부 공표와 대조한 점검표야. 빠진 게 있으면 알려 줘" data-url="${url}">${icon.share}<span data-label>공유하기</span></button>
+    <a class="button button-line" href="/box.ics?b=${code}">${icon.calendar}매주 월요일 알림 받기</a>
+  </div>
+  <p class="aside">알림 파일에는 지금 결과가 담겨요. <a href="${origin.replace(/^https?/, 'webcal')}/box.ics?b=${code}">캘린더로 구독</a>하면 새로 대조한 결과로 바뀌어요. 이 주소를 아는 사람은 누구나 목록을 볼 수 있어요.</p>
+  ${disclaimer()}
+</section>`;
+}

@@ -14,9 +14,11 @@
     "test": "vitest run",
     "collect": "node scripts/collect_recalls.mjs",
     "match": "node scripts/match_recalls.mjs",
+    "bench": "node scripts/bench.mjs",
+    "week": "node scripts/build_week.mjs",
     "snapshot": "node scripts/build_genrank_snapshot.mjs",
     "og": "node scripts/generate_og_pngs.mjs",
-    "capture": "node scripts/capture_responsive.mjs",
+    "capture": "node scripts/capture_edge_states.mjs && node scripts/capture_responsive.mjs",
     "build:vercel": "node scripts/build_vercel.mjs",
     "hygiene": "node scripts/hygiene.mjs"
   },

@@ -33,7 +33,7 @@ await json(path.join(FUNCTION, '.vc-config.json'), {
 await json(path.join(OUT, 'config.json'), {
   version: 3,
   routes: [
-    { src: '/(?:og/.*|app\\.js|styles\\.css|favicon\\.svg)', headers: { 'x-content-type-options': 'nosniff' }, continue: true },
+    { src: '/(?:og/.*|app\\.js|codes\\.js|styles\\.css|favicon\\.svg)', headers: { 'x-content-type-options': 'nosniff' }, continue: true },
     { src: '/og/.*', headers: { 'cache-control': 'public, max-age=86400' }, continue: true },
     { handle: 'filesystem' },
     { src: '/.*', dest: '/app' },

@@ -9,12 +9,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUESTIONS_PER_CATEGORY } from '../src/audit.ts';
 import { API_BASE, GenRankClient } from '../src/genrank/client.ts';
-import { NEIGHBOURS } from '../src/app.ts';
+import { checkAnswer } from '../src/answer-check.ts';
+import { answerLines } from '../src/views/answer.ts';
 import { entitySlug, isBrandItself } from '../src/recalls/brands.ts';
 import { buildIndex, matchBrand, recallCategoryOf } from '../src/recalls/match.ts';
-import { FRONT_KEYS } from '../src/views/home.ts';
+import { ANSWER_PRESETS } from '../src/presets.ts';
+import { FRONT_KEYS, NEIGHBOURS } from '../src/categories.ts';
 import { fileStore, politeFetch, usage } from './genrank_live.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,22 +72,9 @@ async function saveRankings(key) {
   return rankings;
 }
 
-const brands = new Map();
-for (const category of front) {
-  const base = `/categories/${category.key}`;
-  const rankings = await saveRankings(category.key);
-  for (const row of rankings.rankings) {
-    const match = matchBrand(index, row.name, [], recallCategoryOf(category));
-    if (match.notices.length) brands.set(match.slug, match.brand);
-  }
-  const listed = await need(client.questions(category.key), `questions of ${category.key}`);
-  const shown = listed.questions.filter(({ status }) => status === 'active').slice(0, QUESTIONS_PER_CATEGORY);
-  bodies[`${base}/questions?language=ko&limit=20`] = {
-    meta: meta(listed.meta),
-    total: shown.length,
-    questions: shown.map(({ slug, text, status, replaced_by }) => ({ slug, text, status, replaced_by })),
-  };
-  const answers = await need(client.answers(shown.map(({ slug }) => slug)), `answers of ${category.key}`);
+async function saveAnswers(slugs, what) {
+  const answers = await need(client.answers(slugs), `answers of ${what}`);
+  if (answers.missing.length) throw new Error(`no answers for ${answers.missing.join(', ')}`);
   for (const result of answers.results) {
     const { slug, text, status, replaced_by, categories: homes } = result.question;
     bodies[`/questions/${encodeURIComponent(slug)}/results?language=ko`] = {
@@ -108,6 +96,29 @@ for (const category of front) {
   }
 }
 
+const brands = new Map();
+for (const category of front) {
+  const base = `/categories/${category.key}`;
+  const rankings = await saveRankings(category.key);
+  for (const row of rankings.rankings) {
+    const match = matchBrand(index, row.name, [], recallCategoryOf(category));
+    if (match.notices.length) brands.set(match.slug, match.brand);
+  }
+  const listed = await need(client.questions(category.key), `questions of ${category.key}`);
+  const shown = listed.questions.filter(({ status }) => status === 'active');
+  bodies[`${base}/questions?language=ko&limit=20`] = {
+    meta: meta(listed.meta),
+    total: shown.length,
+    questions: shown.map(({ slug, text, status, replaced_by }) => ({ slug, text, status, replaced_by })),
+  };
+  await saveAnswers(shown.map(({ slug }) => slug), category.key);
+}
+
+// The answers behind the one-click checks, and the ones that did speak of a recall.
+const report = JSON.parse(await readFile(path.join(ROOT, 'bench', 'recall-match-report.json'), 'utf8'));
+const baseline = report.keyword_hits.filter(({ about_a_recall }) => about_a_recall).map(({ genrank_url }) => decodeURIComponent(genrank_url.split('/').at(-1)));
+await saveAnswers([...new Set([...ANSWER_PRESETS.map(({ question }) => question), ...baseline])], 'the home page');
+
 // Lists of brands without notices, shown beside notices of other kinds.
 for (const key of Object.values(NEIGHBOURS)) await saveRankings(key);
 
@@ -125,6 +136,21 @@ for (const [key, label] of brands) {
     missing.push(key);
     continue;
   }
+  saveOverview(slug, overview);
+}
+
+// Ranks of the recalled products in the one-click answers, which can sit outside the top 20.
+for (const { question, model } of ANSWER_PRESETS) {
+  const { question: asked, responses } = bodies[`/questions/${encodeURIComponent(question)}/results?language=ko`];
+  const said = responses.find((answer) => answer.model_id === model);
+  const kind = asked.categories.map((key) => recallCategoryOf({ key })).find(Boolean);
+  const { mentions } = await checkAnswer(index, client, answerLines(said.response_text), { keys: FRONT_KEYS, kind, names: said.entities });
+  for (const { slug, match } of mentions) {
+    if (slug && match.sameProduct.length) saveOverview(slug, await need(client.entity(slug), `overview of ${slug}`));
+  }
+}
+
+function saveOverview(slug, overview) {
   bodies[`/entities/${encodeURIComponent(slug)}/overview?language=ko`] = {
     meta: meta(overview.meta),
     entity: { ...ref(overview.entity), aliases: overview.entity.aliases },

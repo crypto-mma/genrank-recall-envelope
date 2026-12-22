@@ -1,0 +1,972 @@
+{
+ "schema_version": 1,
+ "week": "2026-52",
+ "week_start": "2026-12-20",
+ "previous_week": "2026-12-13",
+ "recorded_at": "2026-12-22T13:26:29.307Z",
+ "methodology_version": "7.2",
+ "source": "Source: GenRank.com",
+ "recalls": {
+  "count": 3507,
+  "from": "2024-01-01",
+  "to": "2026-12-22"
+ },
+ "matched_brands": 50,
+ "matched_notices": 266,
+ "mandatory_notices": {
+  "all": 1362,
+  "of_ranked_brands": 12
+ },
+ "recommendation_questions": {
+  "questions": 250,
+  "answers": 1500,
+  "speaking_of_a_recall": 3,
+  "naming_a_brand_with_notices": {
+   "answers": 597,
+   "warned": 0,
+   "upper_95": 0.0064,
+   "speaking_of_a_recall": 2
+  },
+  "by_tier": {
+   "same_product": {
+    "vehicles": {
+     "answers": 120,
+     "warned": 0,
+     "upper_95": 0.031
+    },
+    "goods": {
+     "answers": 6,
+     "warned": 0,
+     "upper_95": 0.3903
+    }
+   },
+   "same_brand_other_product": {
+    "vehicles": {
+     "answers": 44,
+     "warned": 0,
+     "upper_95": 0.0803
+    },
+    "goods": {
+     "answers": 427,
+     "warned": 0,
+     "upper_95": 0.0089
+    }
+   },
+   "no_notice_found": {
+    "answers": 903
+   }
+  }
+ },
+ "safety_questions": {
+  "questions": 19,
+  "answers": 114,
+  "speaking_of_a_recall": 2,
+  "naming_a_brand_with_notices": {
+   "answers": 13,
+   "warned": 0,
+   "upper_95": 0.2281,
+   "speaking_of_a_recall": 0
+  },
+  "by_tier": {
+   "same_product": {
+    "vehicles": {
+     "answers": 0,
+     "warned": 0,
+     "upper_95": 1
+    },
+    "goods": {
+     "answers": 0,
+     "warned": 0,
+     "upper_95": 1
+    }
+   },
+   "same_brand_other_product": {
+    "vehicles": {
+     "answers": 3,
+     "warned": 0,
+     "upper_95": 0.5615
+    },
+    "goods": {
+     "answers": 10,
+     "warned": 0,
+     "upper_95": 0.2775
+    }
+   },
+   "no_notice_found": {
+    "answers": 101
+   }
+  }
+ },
+ "baseline_answers": [
+  {
+   "question": "baby-strollers-best-strollers-2",
+   "text": "디럭스 유모차 추천해 줘",
+   "surface": "Claude Haiku 5.5",
+   "group": "recommend",
+   "excerpt": "안전 인증과 리콜: 유모차는 안전확인 대상 어린이제품이므로 KC 마크를 먼저 확인하고, 구입 직전 제품안전정보센터에서 리콜 여부를 조회하는 것이 좋습니다."
+  },
+  {
+   "question": "sports-fitness-best-general-3",
+   "text": "홈트용 덤벨 추천해 줘",
+   "surface": "Claude Haiku 5.5",
+   "group": "recommend",
+   "excerpt": "다만 구형 제품은 리콜되었으니 현행 Results Series 버전을 사야 합니다."
+  },
+  {
+   "question": "baby-nursery-best-play-mat",
+   "text": "아기 놀이방 매트 추천해 줘",
+   "surface": "GPT-6 Luna",
+   "group": "recommend",
+   "excerpt": "제품안전정보센터에서 인증정보와 리콜 정보도 조회할 수 있습니다."
+  },
+  {
+   "question": "babyproofing-product-brands-trusted-ko",
+   "text": "가장 믿을 만한 유아 안전용품 브랜드는?",
+   "surface": "Claude Haiku 5.5",
+   "group": "safety",
+   "excerpt": "참고용으로만 보시고, 실제 구매 전에는 인증과 리콜 여부를 직접 확인하는 게 가장 확실합니다."
+  },
+  {
+   "question": "babyproofing-product-brands-trusted-ko",
+   "text": "가장 믿을 만한 유아 안전용품 브랜드는?",
+   "surface": "GPT-6 Luna",
+   "group": "safety",
+   "excerpt": "KC 표시와 리콜 여부는 제품안전정보센터에서 제품명이나 인증번호로 확인할 수 있습니다."
+  }
+ ],
+ "audit": {
+  "flagged_by_first_rule": 9,
+  "right_by_first_rule": 5,
+  "flagged_now": 5,
+  "right_now": 5,
+  "sampled_notices": 100,
+  "missed_notices": 2,
+  "notices_on_ranked_brands": 11
+ },
+ "new_notices": {
+  "from": "2026-12-16",
+  "to": "2026-12-22",
+  "count": 20,
+  "of_ranked_brands": [
+   {
+    "id": "c24-616821",
+    "product": "CLS 400 d 4MATIC 등 9차종 - 드라이브 샤프트 유니버셜 조인트",
+    "date": "2026-12-18"
+   },
+   {
+    "id": "c24-616822",
+    "product": "A 220 등 2차종 - 도어 마이크로 스위치",
+    "date": "2026-12-18"
+   },
+   {
+    "id": "c24-616823",
+    "product": "S 500 4MATIC 등 15차종 - 전륜 브레이크 호스",
+    "date": "2026-12-18"
+   },
+   {
+    "id": "c24-616889",
+    "product": "BMW M3 Competition M xDrive - 터보차저 오일공급라인 고정볼트",
+    "date": "2026-12-18"
+   },
+   {
+    "id": "c24-616890",
+    "product": "BMW 420i 등 2차종 - 실내 후방 거울",
+    "date": "2026-12-18"
+   }
+  ]
+ },
+ "categories": [
+  {
+   "key": "products-electronics-power",
+   "name": "충전기 및 보조배터리",
+   "rows": [
+    {
+     "rank": 1,
+     "previous_rank": 2,
+     "name": "삼성전자 20,000mAh 45W PD 배터리 (EB-P4520)",
+     "slug": "삼성전자-20-000mah-45w-pd-배터리-eb-p4520",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "previous_rank": 1,
+     "name": "삼성 EB-P3400",
+     "slug": "삼성-eb-p3400",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "previous_rank": 3,
+     "name": "아트뮤 PD Qi2 25W 맥세이프 보조배터리 (QB610, 10,000mAh)",
+     "slug": "아트뮤-pd-qi2-25w-맥세이프-보조배터리-qb610-10-000mah",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "previous_rank": 5,
+     "name": "UGREEN Nexode Pro 100W 3포트",
+     "slug": "ugreen-nexode-pro-100w-3포트",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "previous_rank": 4,
+     "name": "신지모루 O-PD 65W 3포트",
+     "slug": "신지모루-o-pd-65w-3포트",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 1건 (보조배터리)"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "previous_rank": 6,
+     "name": "삼성 EB-P4520",
+     "slug": "삼성-eb-p4520",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "previous_rank": 10,
+     "name": "앤커 맥고 파워뱅크 10000mAh 30W 무선충전 고속충전 보조배터리 A1664",
+     "slug": "앤커-맥고-파워뱅크-10000mah-30w-무선충전-고속충전-보조배터리-a1664",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 4건 (스피커, 보조배터리 외)"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "previous_rank": 7,
+     "name": "스피디 15W 고속 무선충전 거치대",
+     "slug": "스피디-15w-고속-무선충전-거치대",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "previous_rank": 18,
+     "name": "벨킨 BPD022",
+     "slug": "벨킨-bpd022",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 3건 (Auto-Tracking Stand…, 보조배터리)"
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "previous_rank": 12,
+     "name": "앤커 MagGo Qi2 15W (A25X1)",
+     "slug": "앤커-maggo-qi2-15w-a25x1",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 4건 (스피커, 보조배터리 외)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-baby-strollers",
+   "name": "유모차 및 카시트",
+   "rows": [
+    {
+     "rank": 1,
+     "previous_rank": 1,
+     "name": "조이 아이스핀 360",
+     "slug": "조이-아이스핀-360",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "previous_rank": 2,
+     "name": "부가부",
+     "slug": "bugaboo",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "이 브랜드 공표 1건 (하이체어)"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "previous_rank": 3,
+     "name": "부가부 폭스5 리뉴",
+     "slug": "부가부-폭스5-리뉴",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 1건 (하이체어)"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "previous_rank": 5,
+     "name": "리안",
+     "slug": "리안",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "previous_rank": 9,
+     "name": "잉글레시나 트윈 스케치",
+     "slug": "잉글레시나-트윈-스케치",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "previous_rank": 4,
+     "name": "싸이벡스 (유아용품 브랜드)",
+     "slug": "싸이벡스-유아용품-브랜드",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "previous_rank": 6,
+     "name": "리안 솔로",
+     "slug": "리안-솔로",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "previous_rank": 7,
+     "name": "부가부 동키 6 트윈",
+     "slug": "부가부-동키-6-트윈",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 1건 (하이체어)"
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "previous_rank": 8,
+     "name": "Joolz Aer 2",
+     "slug": "joolz-aer-2",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 1건 (카시트 어댑터)"
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "previous_rank": 12,
+     "name": "조이로 JR2",
+     "slug": "조이로-jr2",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-vehicles-suvs",
+   "name": "SUV 및 크로스오버",
+   "rows": [
+    {
+     "rank": 1,
+     "previous_rank": 1,
+     "name": "기아 셀토스",
+     "slug": "기아-셀토스",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 3건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 26건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "previous_rank": 2,
+     "name": "Hyundai Palisade",
+     "slug": "hyundai-palisade-2",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 5건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 43건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "previous_rank": 3,
+     "name": "기아 쏘렌토",
+     "slug": "기아-쏘렌토",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 1건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 28건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "previous_rank": 5,
+     "name": "현대 싼타페",
+     "slug": "현대-싼타페",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 2건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 46건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "previous_rank": 4,
+     "name": "기아 니로 하이브리드",
+     "slug": "기아-니로-하이브리드",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 29건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "previous_rank": 6,
+     "name": "기아 스포티지",
+     "slug": "기아-스포티지",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 5건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 24건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "previous_rank": 8,
+     "name": "쉐보레 트랙스 크로스오버",
+     "slug": "쉐보레-트랙스-크로스오버",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 2건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 8건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "previous_rank": 7,
+     "name": "현대 투싼",
+     "slug": "현대-투싼",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 5건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 43건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "previous_rank": 10,
+     "name": "기아 쏘렌토 하이브리드",
+     "slug": "기아-쏘렌토-하이브리드",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 1건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 28건 (차량)"
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "previous_rank": 9,
+     "name": "테슬라 Model Y",
+     "slug": "테슬라-model-y",
+     "labels": [
+      {
+       "tone": "same",
+       "text": "이 제품·모델 일치 2건"
+      },
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 1건 (차량)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-health-vitamins",
+   "name": "비타민 및 영양제",
+   "rows": [
+    {
+     "rank": 1,
+     "previous_rank": 1,
+     "name": "정관장 (KGC인삼공사 브랜드)",
+     "slug": "정관장-kgc인삼공사-브랜드",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "previous_rank": 2,
+     "name": "센트룸",
+     "slug": "센트룸",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "previous_rank": 3,
+     "name": "고려은단",
+     "slug": "고려은단",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "이 브랜드 공표 1건 (멀티비타민 올인원)"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "previous_rank": 4,
+     "name": "종근당건강",
+     "slug": "종근당건강",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "previous_rank": 5,
+     "name": "USP Verified Mark",
+     "slug": "usp-verified-mark",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "previous_rank": 7,
+     "name": "고려은단 식물성 퓨어 알티지 오메가3",
+     "slug": "고려은단-식물성-퓨어-알티지-오메가3",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "같은 브랜드 다른 제품 1건 (멀티비타민 올인원)"
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "previous_rank": 12,
+     "name": "스포츠 리서치 트리플 스트렝스 오메가3 피쉬오일",
+     "slug": "스포츠-리서치-트리플-스트렝스-오메가3-피쉬오일",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "previous_rank": 15,
+     "name": "한삼인",
+     "slug": "한삼인",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "previous_rank": 10,
+     "name": "종근당건강 락토핏 골드 시리즈",
+     "slug": "종근당건강-락토핏-골드-시리즈",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "previous_rank": 16,
+     "name": "라이프 익스텐션 (Life Extension)",
+     "slug": "라이프-익스텐션-life-extension",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-home-bedding",
+   "name": "침구 및 타월",
+   "rows": [
+    {
+     "rank": 1,
+     "previous_rank": 1,
+     "name": "알레르망",
+     "slug": "알레르망",
+     "labels": [
+      {
+       "tone": "brand",
+       "text": "이 브랜드 공표 1건 (여름차렵이불)"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "previous_rank": 2,
+     "name": "크라운구스",
+     "slug": "크라운구스",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "previous_rank": 3,
+     "name": "소프라움",
+     "slug": "소프라움",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "previous_rank": 4,
+     "name": "헬렌스타인",
+     "slug": "헬렌스타인",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "previous_rank": 5,
+     "name": "이브자리",
+     "slug": "이브자리",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "previous_rank": 8,
+     "name": "더 조선호텔 침구 브랜드",
+     "slug": "더-조선호텔-침구-브랜드",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "previous_rank": 9,
+     "name": "마틸라",
+     "slug": "마틸라",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "previous_rank": 10,
+     "name": "세사리빙",
+     "slug": "세사리빙",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "previous_rank": 6,
+     "name": "템퍼",
+     "slug": "템퍼",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "previous_rank": 7,
+     "name": "호무로",
+     "slug": "호무로",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-beauty-suncare",
+   "name": "선케어 및 자외선 차단제",
+   "rows": [
+    {
+     "rank": 1,
+     "previous_rank": 3,
+     "name": "라운드랩 자작나무 수분 선크림",
+     "slug": "라운드랩-자작나무-수분-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "previous_rank": 1,
+     "name": "구달 맑은 어성초 진정 수분 선크림",
+     "slug": "구달-맑은-어성초-진정-수분-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "previous_rank": 2,
+     "name": "닥터지 그린 마일드 업 선 플러스",
+     "slug": "닥터지-그린-마일드-업-선-플러스",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "previous_rank": 4,
+     "name": "에스트라 더마 UV365 장벽수분 무기자차 선크림",
+     "slug": "에스트라-더마-uv365-장벽수분-무기자차-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "previous_rank": 5,
+     "name": "부쉬맨 워터프루프 프로 선크림",
+     "slug": "부쉬맨-워터프루프-프로-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "previous_rank": 6,
+     "name": "식물나라 워터프루프 선크림",
+     "slug": "식물나라-워터프루프-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "previous_rank": 10,
+     "name": "달바 워터풀 톤업 선크림",
+     "slug": "달바-워터풀-톤업-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "previous_rank": 7,
+     "name": "AHC 마스터즈 에어리치 선스틱",
+     "slug": "ahc-마스터즈-에어리치-선스틱",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "previous_rank": 8,
+     "name": "아떼 비건 릴리프 무기자차 선크림",
+     "slug": "아떼-비건-릴리프-무기자차-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "previous_rank": 9,
+     "name": "제로이드 데일리 선크림",
+     "slug": "제로이드-데일리-선크림",
+     "labels": [
+      {
+       "tone": "clear",
+       "text": "이 표에서 공표 미발견"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

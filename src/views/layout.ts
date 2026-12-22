@@ -1,4 +1,5 @@
 import { genrankHome, weekLabel } from '../genrank/links.ts';
+import { latestWeek } from '../weeks.ts';
 import { html, Raw } from './html.ts';
 import { DISCLAIMER, dotted, icon } from './parts.ts';
 
@@ -7,6 +8,8 @@ export interface PageMeta {
   description: string;
   path: string;
   og: string;
+  /** Keeps missing, thin and personal pages out of search results. */
+  hidden?: boolean;
 }
 
 export interface Frame {
@@ -28,8 +31,8 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${meta.title}</title>
 <meta name="description" content="${meta.description}">
-<link rel="canonical" href="${url}">
-<meta name="robots" content="index, follow">
+${meta.hidden ? html`<meta name="robots" content="noindex, nofollow">` : html`<link rel="canonical" href="${url}">
+<meta name="robots" content="index, follow">`}
 <meta name="theme-color" content="#F2EFE7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="리콜 봉투">
@@ -47,10 +50,11 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
 <meta name="twitter:description" content="${meta.description}">
 <meta name="twitter:image" content="${frame.origin}${meta.og}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="리콜 봉투 주간 기록" href="/week/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="${PRETENDARD}">
 <link rel="stylesheet" href="/styles.css">
-<script src="/app.js" defer></script>
+<script src="/app.js" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -58,7 +62,8 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
   <a class="wordmark" href="/">${icon.envelope}리콜 봉투</a>
   <nav aria-label="주 메뉴">
     <a href="/#categories">카테고리</a>
-    <a href="/#box">내 집 보관함<span data-box-count></span></a>
+    <a href="/week/${latestWeek.week}">주간 기록</a>
+    <a href="/box">보관함<span data-box-count></span></a>
   </nav>
 </header>
 ${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</strong>AI 순위·답변은 예시, 정부 공표는 실제예요.</p>` : null}
@@ -73,9 +78,16 @@ ${body}
   <p>정부 공표 수집일 <time datetime="${frame.collectedAt}">${dotted(frame.collectedAt.slice(0, 10))}</time>. 그 뒤에 나온 공표는 각 원문 사이트에서 확인하세요.</p>
 </footer>
 <dialog class="scanner" data-scanner aria-labelledby="scanner-title">
-  <h2 id="scanner-title">바코드를 네모 안에 맞춰 주세요</h2>
+  <h2 id="scanner-title">바코드나 모델명을 읽을게요</h2>
   <video playsinline muted data-scanner-video></video>
+  <img alt="찍은 라벨 사진" hidden data-label-photo>
   <p data-scanner-message aria-live="polite">카메라를 준비하고 있어요.</p>
+  <ul class="codes" data-label-codes></ul>
+  <div data-label-typing hidden>
+    <label for="label-text">사진 속 모델명이나 번호</label>
+    <input id="label-text" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="보이는 글자를 옮겨 적으세요">
+  </div>
+  <label class="button button-line photo-button">${icon.photo}라벨 사진으로 찾기<input class="visually-hidden" type="file" accept="image/*" capture="environment" data-label-file></label>
   <button class="button button-line" type="button" data-scanner-close>닫고 직접 입력하기</button>
 </dialog>
 </body>

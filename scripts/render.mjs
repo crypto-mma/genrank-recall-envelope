@@ -13,8 +13,8 @@ const ASSETS = {
 };
 
 /** mode 'measured' is what ships without a key; 'fixture' puts in the test stand-ins. */
-export async function render(target, mode = 'measured') {
-  const response = await respond(new Request(`https://recall.example${target}`), { ASSETS }, mode === 'fixture' ? genrankFixture : undefined);
+export async function render(target, mode = 'measured', init = {}) {
+  const response = await respond(new Request(`https://recall.example${target}`, init), { ASSETS }, mode === 'fixture' ? genrankFixture : undefined);
   const bytes = Buffer.from(await response.arrayBuffer());
   return { status: response.status, headers: response.headers, bytes, text: bytes.toString('utf8'), index: await loadRecalls(undefined) };
 }

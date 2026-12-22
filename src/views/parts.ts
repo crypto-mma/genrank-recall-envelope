@@ -1,6 +1,6 @@
 import { genrankBrand, weekLabel } from '../genrank/links.ts';
 import type { Problem, Result } from '../genrank/client.ts';
-import { displayName } from '../recalls/match.ts';
+import { displayName, itemOf, type BrandMatch } from '../recalls/match.ts';
 import { TYPE_LABEL, type RecallRecord } from '../recalls/types.ts';
 import { html, Raw } from './html.ts';
 
@@ -18,14 +18,40 @@ export const icon = {
   scan: svg('<path d="M3 7V3.5h3.5M13.5 3.5H17V7M17 13v3.5h-3.5M6.5 16.5H3V13"/><path d="M6.5 7v6M9 7v6M11.5 7v6M13.8 7v6"/>'),
   out: svg('<path d="M8 4H4v12h12v-4M11 4h5v5M16 4l-7.5 7.5"/>', 16),
   copy: svg('<path d="M7 7h9.5v9.5H7z"/><path d="M13 7V3.5H3.500V13H7"/>'),
+  share: svg('<path d="M10 12.500V3M6.500 6 10 2.500 13.500 6"/><path d="M5 9H3.500v8h13V9H15"/>'),
+  photo: svg('<path d="M2.500 6h3.500l1.500-2h5L14 6h3.500v10h-15z"/><path d="M10 8a2.750 2.750 0 1 0 0 5.500A2.750 2.750 0 0 0 10 8z"/>'),
+  calendar: svg('<path d="M3 5h14v12H3zM3 9h14M7 3v4M13 3v4"/>'),
   keep: svg('<path d="M3 8.500 10 3l7 5.500V17H3z"/><path d="M10 8.500v5M7.500 11h5"/>'),
 };
 
-/** The ink stamp on a result sheet. Red only ever means that a notice exists. */
-export const stamp = (count: number) =>
-  html`<div class="stamp ${count ? 'stamp-found' : 'stamp-clear'}" role="img" aria-label="${count ? `정부 공표 ${count}건 있음` : '스냅샷 안 공표 0건'}">
-    <span>${count ? '공표 확인' : '공표 없음'}</span><strong>${count}건</strong>
-  </div>`;
+/** 하이체어, or 스피커, 보조배터리 외 when a brand has notices on several kinds of goods. */
+export const itemsOf = (records: RecallRecord[]) => {
+  const items = [...new Set(records.map(itemOf))];
+  return `${items.slice(0, 2).join(', ')}${items.length > 2 ? ' 외' : ''}`;
+};
+
+export type Tone = 'same' | 'brand' | 'clear';
+export const NOT_FOUND = '이 표에서 공표 미발견';
+
+/**
+ * What may be said beside a product's name. Red (same) only when a notice names the product itself; a notice on
+ * another product of the brand is a gray note that says which product it was.
+ */
+export function labelsOf(match: Pick<BrandMatch, 'sameProduct' | 'notices' | 'elsewhere' | 'wholeBrand'>): { tone: Tone; text: string }[] {
+  const { sameProduct, notices, elsewhere, wholeBrand } = match;
+  const rest = [...notices.filter((record) => !sameProduct.includes(record)), ...elsewhere];
+  const labels: { tone: Tone; text: string }[] = [];
+  if (sameProduct.length) labels.push({ tone: 'same', text: `이 제품·모델 일치 ${sameProduct.length}건` });
+  if (rest.length) labels.push({ tone: 'brand', text: `${wholeBrand ? '이 브랜드 공표' : '같은 브랜드 다른 제품'} ${rest.length}건 (${itemsOf(rest)})` });
+  return labels.length ? labels : [{ tone: 'clear', text: NOT_FOUND }];
+}
+
+export const ink = ({ tone, text }: { tone: Tone; text: string }) => html`<span class="ink ink-${tone}">${text}</span>`;
+export const inks = (match: Parameters<typeof labelsOf>[0]) => html`<span class="inks">${labelsOf(match).map(ink)}</span>`;
+
+/** The stamp on a result sheet, in the same three tones. */
+export const stamp = (tone: Tone, small: string, big: string) =>
+  html`<div class="stamp stamp-${tone}" role="img" aria-label="${small} ${big}"><span>${small}</span><strong>${big}</strong></div>`;
 
 export const weekBadge = (weekStart: string | null | undefined) =>
   weekStart ? html`<span class="week">${weekLabel(weekStart)}</span>` : null;
@@ -99,7 +125,7 @@ export const modelChecker = (options: { action: string; brand?: string; recall?:
   <form class="checker" action="${options.action}" method="get" data-checker data-brand="${options.brand ?? ''}" data-recall="${options.recall ?? ''}">
     <label for="model">라벨에 적힌 모델명·제조번호·바코드</label>
     <div class="field-row">
-      <input id="model" name="model" type="text" value="${options.value ?? ''}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${options.example ? `예: ${options.example}` : '라벨 글자 그대로'}" required minlength="3">
+      <input id="model" name="model" type="text" value="${options.value ?? ''}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${options.example ?? '라벨 글자 그대로'}" required minlength="3">
       <button class="button button-ink" type="submit">대조하기</button>
       <button class="button button-line" type="button" data-scan="model">${icon.scan}라벨 스캔</button>
     </div>
@@ -131,5 +157,25 @@ export const inquiry = (record: RecallRecord, model = '') => html`
     </div>
   </section>`;
 
-export const keepButton = (item: { brand: string; slug: string; model?: string; category: string }) => html`
-  <button class="button button-line" type="button" data-keep data-brand="${item.brand}" data-slug="${item.slug}" data-model="${item.model ?? ''}" data-category="${item.category}">${icon.keep}<span data-keep-label>내 집 보관함에 넣기</span></button>`;
+/** Words a person sends on. Dates and the disclaimer are part of the text, so they cannot be dropped on the way. */
+export const familyText = (name: string) => `집에 ${name} 있어? 정부 공표 대상 모델인지 번호만 넣어 확인해 봐`;
+
+export function tradeText(name: string, match: Pick<BrandMatch, 'sameProduct' | 'notices' | 'elsewhere' | 'wholeBrand'>, date: string): string {
+  const { sameProduct, notices, elsewhere } = match;
+  const others = [...notices, ...elsewhere];
+  const verdict = sameProduct.length
+    ? `이 이름이 적힌 정부 공표 ${sameProduct.length}건, 제조번호 확인 필요`
+    : others.length
+      ? `${match.wholeBrand ? '모델 번호 대조 필요, 이' : '이 제품명의 정부 공표 미발견, 같은'} 브랜드 공표 ${others.length}건(${itemsOf(others)})`
+      : '정부 공표 미발견';
+  return `${name}, ${date} 기준 ${verdict}(당일 기준 참고용 · 안전 보증 아님)`;
+}
+
+export const shareRow = (options: { url: string; share: string; trade?: string }) => html`
+  <div class="actions share-row">
+    <button class="button button-line" type="button" data-share data-text="${options.share}" data-url="${options.url}">${icon.share}<span data-label>공유하기</span></button>
+    ${options.trade ? html`<button class="button button-line" type="button" data-copy-text="${options.trade} ${options.url}">${icon.copy}<span data-label>중고거래 확인용 링크 복사</span></button>` : null}
+  </div>`;
+
+export const keepButton = (item: { brand: string; slug: string; model?: string; category: string; recall?: string }) => html`
+  <button class="button button-line" type="button" data-keep data-brand="${item.brand}" data-slug="${item.slug}" data-model="${item.model ?? ''}" data-category="${item.category}" data-recall="${item.recall ?? ''}">${icon.keep}<span data-keep-label>내 집 보관함에 넣기</span></button>`;

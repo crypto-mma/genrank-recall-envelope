@@ -27,7 +27,6 @@ const EVERYWHERE = {
 const IN_COPY = { 'banned phrase': word('AI ?기', '반|한눈', '에|인사', '이트|스마', '트한') };
 const IN_PAGES = {
   emoji: /\p{Emoji_Presentation}|\uFE0F/gu,
-  'crawler block': word('no', 'index'),
   'gradient or glass': word('grad', 'ient\\(|backdrop', '-filter'),
 };
 
@@ -67,6 +66,7 @@ for (const line of git('remote', '-v').split('\n').filter(Boolean)) {
 if (/예시/.test(readFileSync(path.join(ROOT, 'README.md'), 'utf8'))) problems.push('README.md still calls something an example');
 
 const { render } = await import('./render.mjs');
+const { encodeBox } = await import('../public/codes.js');
 const { index } = await render('/');
 const brand = [...index.brands.values()].find((entry) => entry.notices.length > 1);
 const front = JSON.parse(readFileSync(path.join(ROOT, 'data', 'genrank-snapshot.json'), 'utf8'));
@@ -75,14 +75,19 @@ const measured = Object.keys(front.bodies).flatMap((key) => {
   if (kind === 'questions') return `/question/${id}`;
   return kind === 'categories' && leaf === 'rankings' ? `/category/${id}` : [];
 });
-const pages = ['/', '/?q=A1642', '/category/appliances', `/brand/${encodeURIComponent(brand.slug)}`, '/brand/anker', '/brand/winix',
-  `/recall/${index.snapshot.records[0].id}`, '/none', ...measured];
-for (const target of pages) {
-  const { text } = await render(target);
+const pages = ['/', '/?q=A1642', '/category/appliances', `/brand/${encodeURIComponent(brand.slug)}`, '/brand/anker', '/check', '/check?preset=stroller', '/check?preset=suv', '/box', '/brand/winix',
+  '/week/2026-52', `/recall/${index.snapshot.records[0].id}`, ...measured];
+// Missing, empty and personal pages are the ones that must stay out of search results.
+const unlisted = ['/none', '/recall/none', '/week/2020-01', `/box?b=${encodeBox([{ brand: '앤커', model: 'A1642', recall: '' }])}`];
+for (const target of [...pages, ...unlisted]) {
+  const { text, headers } = await render(target);
+  const hidden = /<meta name="robots" content="noindex/.test(text);
+  if (hidden !== unlisted.includes(target)) problems.push(`${target}: ${hidden ? 'hidden from' : 'open to'} search engines`);
+  if (hidden && (headers.get('x-robots-tag') !== 'noindex' || text.includes('rel="canonical"'))) problems.push(`${target}: hidden page without the header, or with a canonical address`);
   if (/예시 (?:화면|답변)|class="sample"/.test(text)) problems.push(`${target}: shows sample data`);
   // Answers are quoted, so only their characters are checked; everything around them is our own copy.
   scan(target, text, { ...EVERYWHERE, ...IN_PAGES });
-  scan(target, text.replace(/<div class="quote">[\s\S]*?<\/div>/g, ''), IN_COPY);
+  scan(target, text.replace(/<(div|ol|blockquote) class="(?:stamped )?quote">[\s\S]*?<\/\1>|<textarea[\s\S]*?<\/textarea>/g, ''), IN_COPY);
 }
 
 if (problems.length) {
@@ -90,4 +95,4 @@ if (problems.length) {
   console.error(`hygiene: ${problems.length} violations`);
   process.exit(1);
 }
-console.log(`hygiene: 0 violations in ${files.length} files, ${git('rev-list', '--count', 'HEAD').trim()} commits and ${pages.length} rendered pages`);
+console.log(`hygiene: 0 violations in ${files.length} files, ${git('rev-list', '--count', 'HEAD').trim()} commits and ${pages.length + unlisted.length} rendered pages`);

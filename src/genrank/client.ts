@@ -15,6 +15,10 @@ export const API_BASE = 'https://www.genrank.com/api/v2';
 const TIMEOUT_MS = 6000;
 const RUNS_TTL_MS = 10 * 60 * 1000;
 const RUNS_KEY = '/runs?language=ko&weeks=4';
+/** Most questions one bulk read may name, and most rows one question list may hold. */
+const MOST_ANSWERS = 50;
+export const LIST_PAGE = 200;
+const answerPath = (slug: string) => `/questions/${encodeURIComponent(slug)}/results?language=ko`;
 
 export type Problem =
   | 'no_key'
@@ -81,6 +85,8 @@ export class GenRankClient {
   readonly #fetch: typeof fetch;
   readonly #now: () => number;
   #week: Promise<string | null> | undefined;
+  /** Requests this instance may still send. A route that answers free text sets it low, so one visitor cannot use up the day. */
+  budget = Infinity;
 
   constructor(options: ClientOptions) {
     this.#key = options.apiKey?.trim() || undefined;
@@ -109,13 +115,68 @@ export class GenRankClient {
   questions(key: string, limit = 20): Promise<Result<CategoryQuestionsResponse>> {
     return this.#weekly(`/categories/${encodeURIComponent(key)}/questions?language=ko&limit=${limit}`);
   }
-  /** Counts one call per question toward the daily quota, so callers pass only what one screen shows. */
-  answers(slugs: string[]): Promise<Result<BulkResultsResponse>> {
-    const list = slugs.map(encodeURIComponent).join(',');
-    return this.#weekly(`/questions/results?language=ko&slugs=${list}`);
+  /** One page of every question below a category, 200 at a time. */
+  questionsBelow(key: string, offset: number): Promise<Result<CategoryQuestionsResponse>> {
+    return this.#weekly(`/categories/${encodeURIComponent(key)}/questions?language=ko&limit=${LIST_PAGE}&offset=${offset}`);
+  }
+  /**
+   * Every question counts toward the daily quota, however they are bundled. Each answer is therefore kept under its
+   * own address, shared with question(), and only the ones not read this week are asked for.
+   */
+  async answers(slugs: string[]): Promise<Result<BulkResultsResponse>> {
+    const bulk = (list: string[]) => `/questions/results?language=ko&slugs=${list.map(encodeURIComponent).join(',')}`;
+    if (this.mode !== 'live') return this.#read(bulk(slugs), null);
+    const week = await this.currentWeek();
+    const found = new Map<string, QuestionResultsResponse>();
+    const older = new Map<string, Entry>();
+    const wanted: string[] = [];
+    let origin: Origin = 'cache';
+    let staleSince: string | null = null;
+    await Promise.all(slugs.map(async (slug) => {
+      const kept = await this.#kept(answerPath(slug));
+      if (!kept || !this.#fresh(answerPath(slug), kept, week)) {
+        if (kept && !kept.absent) older.set(slug, kept);
+        wanted.push(slug);
+      } else if (!kept.absent) {
+        found.set(slug, kept.body as QuestionResultsResponse);
+        staleSince ??= kept.stale;
+      }
+    }));
+    wanted.sort((a, b) => slugs.indexOf(a) - slugs.indexOf(b));
+    for (let at = 0; at < wanted.length; at += MOST_ANSWERS) {
+      const asked = wanted.slice(at, at + MOST_ANSWERS);
+      const answer = await this.#call(bulk(asked), null);
+      if (!('entry' in answer)) {
+        // The older answers still make a page, as long as the screen says how old they are.
+        for (const slug of asked) {
+          const kept = older.get(slug);
+          if (!kept) continue;
+          found.set(slug, kept.body as QuestionResultsResponse);
+          staleSince ??= kept.stale ?? new Date(kept.savedAt).toISOString();
+        }
+        if (found.size) break;
+        return this.#shipped<BulkResultsResponse>(bulk(slugs)) ?? answer;
+      }
+      origin = 'live';
+      staleSince ??= answer.entry.stale;
+      const body = answer.entry.body as BulkResultsResponse;
+      const entry = { week, etag: null, stale: answer.entry.stale, savedAt: this.#now(), movedTo: null };
+      await Promise.all([
+        ...body.results.map((result) => {
+          const own = { meta: body.meta, ...result };
+          found.set(result.question.slug, own);
+          return this.#keep(answerPath(result.question.slug), { ...entry, body: own });
+        }),
+        ...body.missing.map((slug) => this.#keep(answerPath(slug), { ...entry, body: null, absent: 'not_found' as const })),
+      ]);
+    }
+    const results = slugs.flatMap((slug) => found.get(slug) ?? []);
+    const [first] = results;
+    if (!first) return failed('not_found');
+    return { ok: true, data: { meta: first.meta, results, missing: slugs.filter((slug) => !found.has(slug)), unchanged: [] }, origin, staleSince, movedTo: null };
   }
   question(slug: string): Promise<Result<QuestionResultsResponse>> {
-    return this.#weekly(`/questions/${encodeURIComponent(slug)}/results?language=ko`);
+    return this.#weekly(answerPath(slug));
   }
   entity(slug: string): Promise<Result<EntityOverviewResponse>> {
     return this.#weekly(`/entities/${encodeURIComponent(slug)}/overview?language=ko`);
@@ -192,6 +253,7 @@ export class GenRankClient {
   }
 
   async #call(path: string, kept: Entry | null): Promise<{ entry: Entry; reused: boolean } | Failed> {
+    if (this.budget-- <= 0) return failed('unavailable');
     let url = `${API_BASE}${path}`;
     let movedTo: Entry['movedTo'] = null;
     for (let hop = 0; hop < 3; hop++) {

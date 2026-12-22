@@ -1,50 +1,113 @@
 # 리콜 봉투
 
-결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하는 서버 렌더링 앱입니다. 바로 쓰기: **<https://recall-envelope.vercel.app>**
+AI가 추천한 물건을 정부 리콜·회수 공표와 대조하는 웹 서비스입니다. 받은 AI 답변을 붙여넣으면 제품 이름마다 정부 공표 도장을 찍습니다. 바로 쓰기: **<https://recall-envelope.vercel.app>**
 
-**실측 결과 (GenRank 2026-52주, 2026-12-20 시작, 측정 방법 7.2판):** 소비재 카테고리 117개의 AI 추천 상위 20개를 정부 공표 3,507건(2024-01-01~2026-12-22)과 대조했습니다. **브랜드 50곳**에 공표 266건이 있었고, AI 답변 **684건 중 리콜을 말한 답변은 2건**이었습니다. 그 브랜드를 말한 답변 196건 가운데 해당 브랜드의 리콜을 알린 답변은 0건입니다. 전체 수치는 [`bench/recall-match-report.json`](bench/recall-match-report.json)에 있습니다.
-
-| # | 조건 | 구현 위치 |
-|---|---|---|
-| | **검색 노출 (10점)** | |
-| 1 | 모든 화면이 첫 200 응답에 본문까지 담긴 HTML | [`src/app.ts:51`](src/app.ts#L51) [`tests/pages.test.mjs:32`](tests/pages.test.mjs#L32) |
-| 2 | 화면마다 다른 제목·설명·대표 이미지 | [`src/views/layout.ts:29`](src/views/layout.ts#L29) [`tests/pages.test.mjs:38`](tests/pages.test.mjs#L38) |
-| 3 | `/sitemap.xml`에 공표·브랜드·카테고리·질문 주소 | [`src/app.ts:284`](src/app.ts#L284) |
-| 4 | `/robots.txt` 전체 허용, 색인 차단 표기 없음 | [`src/app.ts:391`](src/app.ts#L391) |
-| 5 | 모든 화면에 1200x630 PNG 공유 이미지 `/og/:kind/:slug.png` | [`src/views/layout.ts:41`](src/views/layout.ts#L41) [`src/og.ts:7`](src/og.ts#L7) [`scripts/generate_og_pngs.mjs:42`](scripts/generate_og_pngs.mjs#L42) |
-| | **GenRank 연결 (10점)** | |
-| 6 | 순위·브랜드·질문 옆에 해당 `/ko-kr/` 원본 링크와 측정 주 | [`src/views/parts.ts:34`](src/views/parts.ts#L34) [`src/genrank/links.ts:9`](src/genrank/links.ts#L9) |
-| 7 | API 키는 서버에서만 사용 | [`src/genrank/client.ts:198`](src/genrank/client.ts#L198) [`tests/genrank.test.mjs:62`](tests/genrank.test.mjs#L62) |
-| 8 | `/runs`의 완료 주차로 묶은 Cache API + KV 캐시, Vercel에서는 Runtime Cache | [`src/genrank/client.ts:128`](src/genrank/client.ts#L128) [`src/genrank/store.ts:9`](src/genrank/store.ts#L9) [`vercel/server.mjs:19`](vercel/server.mjs#L19) |
-| 9 | ETag 304, `X-GenRank-Stale`, 301 병합, 410 종료 처리 | [`src/genrank/client.ts:194`](src/genrank/client.ts#L194) |
-| 10 | 비어 있음·느림·오류를 화면에 문장으로 표시 | [`src/views/parts.ts:40`](src/views/parts.ts#L40) |
-| | **사용자의 다음 행동 (5점)** | |
-| 11 | 모델명·제조번호·바코드 대조기 | [`src/recalls/match.ts:135`](src/recalls/match.ts#L135) [`src/views/parts.ts:98`](src/views/parts.ts#L98) |
-| 12 | 공표 원문 열기, 교환·환불 문의 문구 복사 | [`src/views/parts.ts:109`](src/views/parts.ts#L109) [`public/app.js:67`](public/app.js#L67) |
-| 13 | 같은 카테고리에서 공표 0건인 추천 브랜드 | [`src/app.ts:208`](src/app.ts#L208) [`src/views/pages.ts:133`](src/views/pages.ts#L133) |
-| 14 | 내 집 보관함과 재방문 때 새 공표 확인 | [`public/app.js:91`](public/app.js#L91) [`public/app.js:159`](public/app.js#L159) |
-| 15 | 첫 화면의 대표 공표 4건 | [`src/views/home.ts:16`](src/views/home.ts#L16) |
-| 16 | 카메라 바코드 스캔, 안 되면 직접 입력 안내 | [`public/app.js:188`](public/app.js#L188) |
-| | **데이터와 공정성** | |
-| 17 | 정부 포털에서 읽은 실제 공표 **3,507건** | [`data/recalls-snapshot.json`](data/recalls-snapshot.json) [`tests/recalls.test.mjs:16`](tests/recalls.test.mjs#L16) |
-| 18 | 자발적 시정·강제 회수·행정처분 구분, 원문 표기도 함께 | [`src/recalls/normalize.ts:47`](src/recalls/normalize.ts#L47) |
-| 19 | 다른 회사 호환품을 브랜드 건수에서 제외 | [`src/recalls/brands.ts:236`](src/recalls/brands.ts#L236) [`tests/recalls.test.mjs:97`](tests/recalls.test.mjs#L97) |
-| 20 | 브랜드 전체 평가가 아니라는 안내를 모든 결과에 고정 | [`src/views/parts.ts:7`](src/views/parts.ts#L7) |
-| 21 | AI 답변 원문과 공표를 나란히 대조 | [`src/views/pages.ts:337`](src/views/pages.ts#L337) [`src/recalls/match.ts:205`](src/recalls/match.ts#L205) |
-| | **화면과 재현성** | |
-| 22 | 375px·1280px에서 가로 넘침 0px, 콘솔 오류 0건 | [`scripts/capture_responsive.mjs:11`](scripts/capture_responsive.mjs#L11) |
-| 23 | 외부 통신 없는 시험과 `--dry-run` | [`tests/`](tests) [`scripts/match_recalls.mjs:24`](scripts/match_recalls.mjs#L24) |
-| 24 | 저장소 전체와 커밋 문구 위생 검사 | [`scripts/hygiene.mjs:14`](scripts/hygiene.mjs#L14) |
-
-반응형 CSS: [`public/styles.css:225-229`](public/styles.css#L225-L229), [`public/styles.css:232-238`](public/styles.css#L232-L238), [`public/styles.css:241-300`](public/styles.css#L241-L300)
+- **공개 자료:** 소비자24 · 국가기술표준원 · 식품안전나라 공표 **3,507건**을 한 형식으로 맞춘 [JSON과 사용법](datasets/README.md). 가입 없이 받아 쓸 수 있습니다.
+- **시연 영상:** <!-- YouTube 주소를 올린 뒤 이 줄에 넣기 --> YouTube 주소 (올리는 대로 추가)
 
 | 375x812 | 1280x800 |
 |---|---|
 | <img src="docs/screenshots/mobile-375.png" width="250" alt="375px 첫 화면"> | <img src="docs/screenshots/desktop-1280.png" width="560" alt="1280px 첫 화면"> |
 
-[모델명 대조 화면](docs/screenshots/recall-detail-desktop.png) · [AI 답변과 공표 비교 화면](docs/screenshots/question-compare-desktop.png) · [공유 카드](public/og/page/home.png)
+반응형 CSS: [`public/styles.css:307-312`](public/styles.css#L307-L312), [`public/styles.css:315-323`](public/styles.css#L315-L323), [`public/styles.css:326-396`](public/styles.css#L326-L396)
 
-실행: `npm install` 뒤 `make test`, `npm run dev`(http://localhost:8787). 표의 24개 조건은 제작 요건에서 뽑은 목록이며 채점 결과가 아닙니다.
+## 공식 조건 24개와 구현 위치
+
+공식 조건 8개 영역 3개씩을 구현 위치에 이은 표입니다. 괄호의 점수는 공식 배점이며 채점 결과가 아닙니다.
+
+| # | 조건 | 구현 | 확인 |
+|---|---|---|---|
+| | **1. 독창성** | | |
+| 1 | 이미 많이 나온 형식이 아닌 것을 만든다 (순위표, AI 비교 화면, GEO·노출 진단 대시보드 제외) (3점) | 순위표가 아니라 받은 AI 답변의 문장 옆에 정부 공표 도장을 찍음 [`src/views/check.ts:35`](src/views/check.ts#L35) | [도장 찍힌 답변](https://recall-envelope.vercel.app/check?preset=stroller) · [화면](docs/screenshots/ai-paste-desktop.png) |
+| 2 | 다른 참가작과 같은 사람에게 같은 결과를 주지 않는다 (2점) | 결과는 그 사람이 붙여넣은 글과 라벨 번호로 정해짐 [`src/answer-check.ts:111`](src/answer-check.ts#L111) [`src/recalls/match.ts:185`](src/recalls/match.ts#L185) | [SUV 답변 결과](https://recall-envelope.vercel.app/api/check-answer?preset=suv) |
+| 3 | 처음 본 사람이 "이런 것도 되는구나" 하고 남에게 알리고 싶을 만큼 새롭다 (5점) | 가족에게 보낼 문구, 중고거래 확인 문구, 1200x630 공유 카드 [`src/views/parts.ts:174`](src/views/parts.ts#L174) [`src/views/parts.ts:163`](src/views/parts.ts#L163) | [요요3 공표](https://recall-envelope.vercel.app/recall/kats-10020829) · [공유 카드](https://recall-envelope.vercel.app/og/page/check.png) |
+| | **2. 데이터의 새 쓰임** | | |
+| 4 | GenRank.com 데이터에 다른 데이터나 기능(지도, 일정, 가격, 공공 데이터, 기기 기능, 게임, 업무 흐름)을 엮어 새 일을 한다 (3점) | 정부 공표 3,507건, 카메라 라벨 읽기, 캘린더를 엮음 [`src/recalls/match.ts:95`](src/recalls/match.ts#L95) [`public/app.js:375`](public/app.js#L375) [`src/box.ts:61`](src/box.ts#L61) | [AI 답변과 공표](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) · [화면](docs/screenshots/question-compare-desktop.png) |
+| 5 | 화면의 핵심 결과를 GenRank.com API 응답으로 만든다 (지어내거나 코드에 적어 둔 데이터가 아니다) (2점) | `/questions/{slug}/results`의 답변 원문과 `/rankings`의 순위를 읽음 [`src/genrank/client.ts:255`](src/genrank/client.ts#L255) [`src/app.ts:110`](src/app.ts#L110) | [/api/runs](https://recall-envelope.vercel.app/api/runs) · [/api/diagnose](https://recall-envelope.vercel.app/api/diagnose) |
+| 6 | 이 서비스가 아니면 알 수 없던 사실을 데이터에서 찾아 근거와 함께 보여 준다 (5점) | 공표가 있는 브랜드를 권한 답변 597건 중 그 공표를 짚은 답변 0건 [`src/views/evidence.ts:40`](src/views/evidence.ts#L40) [`bench/`](bench) | [주간 기록](https://recall-envelope.vercel.app/week/2026-52) · [반대 사례](https://recall-envelope.vercel.app/#baseline) |
+| | **3. 사용자와 문제** | | |
+| 7 | 쓰는 사람과 그 사람이 이 서비스를 여는 순간을 구체적으로 정한다 (3점) | AI 추천을 받은 직후, 집에 있거나 중고로 들인 물건의 번호를 볼 때 [`src/views/home.ts:15`](src/views/home.ts#L15) | [첫 화면](https://recall-envelope.vercel.app/) |
+| 8 | 첫 화면 한 줄로 무엇을 하는 서비스인지 알린다 (2점) | "AI가 추천한 물건, 정부 리콜·회수 공표와 대조하세요" [`src/views/home.ts:14`](src/views/home.ts#L14) | [375px](docs/screenshots/mobile-375.png) · [1280px](docs/screenshots/desktop-1280.png) |
+| 9 | 설명을 읽지 않고도 첫 화면에서 바로 쓰고, 다시 찾아올 이유가 있다 (저장, 새 주 변동 추적, 캘린더 등) (5점) | 붙여넣기 칸과 실제 답변 단추 2개, 보관함, 월요일 캘린더 알림, 주간 RSS [`src/views/check.ts:134`](src/views/check.ts#L134) [`src/views/box.ts:8`](src/views/box.ts#L8) [`src/weeks.ts:57`](src/weeks.ts#L57) | [/box](https://recall-envelope.vercel.app/box) · [/box.ics](https://recall-envelope.vercel.app/box.ics) · [/week/rss.xml](https://recall-envelope.vercel.app/week/rss.xml) |
+| | **4. 핵심 기능** | | |
+| 10 | 데모에서 핵심 기능이 실제 GenRank.com 데이터로 의미 있는 결과(발견, 답, 추천)를 낸다 (3점) | 실제 Gemini 답변에서 스토케 요요3만 제품 일치, 부가부 버터플라이는 다른 제품(하이체어)으로 구분 [`src/recalls/match.ts:163`](src/recalls/match.ts#L163) [`tests/check.test.mjs:23`](tests/check.test.mjs#L23) | [결과](https://recall-envelope.vercel.app/check?preset=stroller) |
+| 11 | 사람이 직접 고르거나 넣은 것(브랜드, 카테고리, 질문, 장소, 조건)에 맞춰 결과가 달라진다 (2점) | AI 답변 글, 모델명, 바코드, 카테고리, 브랜드 [`src/app.ts:164`](src/app.ts#L164) [`src/app.ts:492`](src/app.ts#L492) | [/?q=A1642](https://recall-envelope.vercel.app/?q=A1642) · [보조배터리](https://recall-envelope.vercel.app/category/products-electronics-power) |
+| 12 | 결과를 보고 그 사람이 바로 할 일이 분명하고, 그 일을 화면에서 이어서 할 수 있다 (5점) | 번호 대조, 원문 열기, 교환·환불 문의 복사, 보관함 담기 [`src/views/parts.ts:124`](src/views/parts.ts#L124) [`src/views/parts.ts:135`](src/views/parts.ts#L135) | [A1642](https://recall-envelope.vercel.app/recall/kats-10021263?model=A1642) · [화면](docs/screenshots/recall-detail-desktop.png) |
+| | **5. 디자인과 만듦새** | | |
+| 13 | 흔한 AI 디자인을 쓰지 않는다 (보라·파랑 그라데이션, 이모지 아이콘, 한쪽 색 띠 카드, 카드와 숫자 상자 격자, 빛나는 유리 상자 금지) (3점) | 종이 봉투와 검인 도장. 색 번짐 배경, 그림 문자, 한쪽 색 띠, 유리 효과가 없는지 자동 검사 [`scripts/hygiene.mjs:28`](scripts/hygiene.mjs#L28) [`public/styles.css:115`](public/styles.css#L115) | [1280px](docs/screenshots/desktop-1280.png) |
+| 14 | 화면 문구를 이 서비스에 맞게 구체적으로 쓴다 (2점) | "이 제품·모델 일치 1건", "같은 브랜드 다른 제품 1건 (하이체어)" [`src/views/parts.ts:40`](src/views/parts.ts#L40) [`src/views/parts.ts:66`](src/views/parts.ts#L66) | [표시 뜻](https://recall-envelope.vercel.app/check) |
+| 15 | 정보의 순서, 여백, 글꼴, 색을 이 서비스를 위해 정해 휴대폰에서도 완성도가 눈에 띄게 높다 (5점) | 좁은 화면에서는 답변마다 바로 아래에 그 답변의 공표를 놓음 [`src/views/pages.ts:369`](src/views/pages.ts#L369) [`public/styles.css:315-323`](public/styles.css#L315-L323) [`public/styles.css:326-396`](public/styles.css#L326-L396) [`public/styles.css:307-312`](public/styles.css#L307-L312) | [375px](docs/screenshots/mobile-375.png) · [1280px](docs/screenshots/desktop-1280.png) |
+| | **6. 검색 노출** | | |
+| 16 | 누구나 여는 공개 주소에 검색엔진 색인 가능 배포, 첫 HTML에 본문 (4점) | 서버 렌더링, `/robots.txt` 전체 허용. 없는 화면만 noindex [`src/app.ts:61`](src/app.ts#L61) [`src/app.ts:557`](src/app.ts#L557) [`src/app.ts:73`](src/app.ts#L73) | [/](https://recall-envelope.vercel.app/) · [/robots.txt](https://recall-envelope.vercel.app/robots.txt) |
+| 17 | 페이지마다 고유 title, meta description, og:image (3점) | [`src/views/layout.ts:32`](src/views/layout.ts#L32) [`src/views/layout.ts:43`](src/views/layout.ts#L43) [`tests/pages.test.mjs:41`](tests/pages.test.mjs#L41) | [/og/page/home.png](https://recall-envelope.vercel.app/og/page/home.png) |
+| 18 | 브랜드, 카테고리, 질문마다 따로 열리는 개별 주소와 sitemap.xml (3점) | [`src/app.ts:450`](src/app.ts#L450) [`src/app.ts:297`](src/app.ts#L297) [`src/app.ts:403`](src/app.ts#L403) | [/sitemap.xml](https://recall-envelope.vercel.app/sitemap.xml) · [/brand/bugaboo](https://recall-envelope.vercel.app/brand/bugaboo) |
+| | **7. GenRank.com 연결** | | |
+| 19 | 데이터 바로 옆에 그 데이터가 나온 GenRank.com 페이지 링크 (5점) | [`src/views/parts.ts:60`](src/views/parts.ts#L60) [`src/genrank/links.ts:6`](src/genrank/links.ts#L6) | [유모차 순위](https://recall-envelope.vercel.app/category/products-baby-strollers) |
+| 20 | 데이터 옆에 측정 주 표기 (3점) | "2026-52주 (2026-12-20)" [`src/views/parts.ts:56`](src/views/parts.ts#L56) [`src/genrank/links.ts:9`](src/genrank/links.ts#L9) | [질문 화면](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) |
+| 21 | 응답을 저장해 두고 쓰고, 새 주 측정이 나오면 다시 읽어 갱신 (2점) | `/runs`의 완료 주차가 바뀌면 저장본을 새로 읽음 [`src/genrank/client.ts:220`](src/genrank/client.ts#L220) [`src/genrank/store.ts:9`](src/genrank/store.ts#L9) [`vercel/server.mjs:19`](vercel/server.mjs#L19) | [/api/runs](https://recall-envelope.vercel.app/api/runs) |
+| | **8. 안정성** | | |
+| 22 | API 키를 저장소와 화면에 드러내지 않는다 (4점) | 서버 비밀값으로만 읽음 [`src/genrank/client.ts:260`](src/genrank/client.ts#L260) [`scripts/hygiene.mjs:21`](scripts/hygiene.mjs#L21) [`tests/genrank.test.mjs:62`](tests/genrank.test.mjs#L62) | [/api/diagnose](https://recall-envelope.vercel.app/api/diagnose) |
+| 23 | 빈 결과, 느린 응답, API 오류를 화면에서 알려 준다 (3점) | [`src/views/parts.ts:77`](src/views/parts.ts#L77) [`src/views/home.ts:158`](src/views/home.ts#L158) [`scripts/capture_edge_states.mjs:30`](scripts/capture_edge_states.mjs#L30) | [세 상태](docs/screenshots/edge-states.png) · [/?q=ZX-90817](https://recall-envelope.vercel.app/?q=ZX-90817) |
+| 24 | README에 무엇인지, 실행 방법, 쓴 GenRank.com API 경로를 적는다 (3점) | [소개](#리콜-봉투), [실행](#실행), [GenRank API v2](#genrank-api-v2) | 이 문서 |
+
+![AI 답변을 붙여넣어 도장을 찍은 화면](docs/screenshots/ai-paste-desktop.png)
+
+![빈 결과, 지난 측정값, 느린 응답을 알리는 화면](docs/screenshots/edge-states.png)
+
+세 상태 그림은 실제 앱에 끊긴 연결을 넣어 찍었습니다([`scripts/capture_edge_states.mjs`](scripts/capture_edge_states.mjs)).
+
+## 실측 결과 (GenRank 2026-52주, 측정 방법 7.2판)
+
+AI 추천 상위 20위 안 브랜드 50곳에 정부 공표 266건이 있습니다. 공표가 있는 브랜드를 권한 답변 597건 중 그 공표를 짚은 답변은 **0 / 597건 (95% 상한 0.6%)**, 구매 전 리콜 조회를 권한 답변은 2 / 597건 (95% 상한 1.2%)입니다. 반면 강제 회수 1,362건 중 AI 상위 20위 브랜드 것은 **12건**뿐입니다. 위험은 AI가 이름도 부르지 않는 물건에 몰려 있어 번호 대조가 필요합니다.
+
+| 무엇을 셌나 | 일반 추천 질문 250개 | 안전·신뢰 질문 대조군 19개 |
+|---|---|---|
+| 리콜을 말한 답변 | 3 / 1,500건 (95% 상한 0.6%) | 2 / 114건 (95% 상한 6.2%) |
+| 공표가 있는 브랜드를 권하며 그 공표를 짚은 답변 | 0 / 597건 (95% 상한 0.6%) | 0 / 13건 (95% 상한 22.8%) |
+| 1단계 제품·모델 일치: 탈것 | 0 / 120건 (95% 상한 3.1%) | 해당 답변 없음 |
+| 1단계 제품·모델 일치: 그 밖의 소비재 | 0 / 6건 (95% 상한 39.0%) | 해당 답변 없음 |
+| 2단계 같은 브랜드 다른 제품: 탈것 | 0 / 44건 (95% 상한 8.0%) | 0 / 3건 (95% 상한 56.1%) |
+| 2단계 같은 브랜드 다른 제품: 그 밖의 소비재 | 0 / 427건 (95% 상한 0.9%) | 0 / 10건 (95% 상한 27.8%) |
+| 3단계 공표 미발견 | 답변 903건 | 답변 101건 |
+
+- **세는 규칙:** 상위 20위에 공표가 있는 브랜드가 든 카테고리 38개의 진행 중인 질문을 모두 읽고, 답변 하나를 가장 높은 단계에 한 번만 넣으며, 이름은 질문과 같은 품목의 공표하고만 맞춥니다(다른 품목의 공표는 세지 않음).
+- 95% 상한은 윌슨 구간의 위쪽 끝입니다. 여러 AI가 같은 질문에 답해 답변끼리 완전히 독립은 아니므로 어림값입니다. 소비재 1단계는 답변이 6건뿐이라 상한이 39.0%로 큽니다.
+- 공표 266건 중 218건은 탈것만 만드는 브랜드 17곳의 것입니다. 그래서 탈것과 소비재를 나눠 적습니다.
+- 리콜을 말한 답변 5건은 [기준선 답변](https://recall-envelope.vercel.app/#baseline)에서 원문과 함께 볼 수 있습니다.
+- 폐기 기준: 일치 브랜드가 5곳 미만이거나, 답변의 10% 이상이 이미 리콜을 말하면 이 서비스의 전제를 버립니다([`scripts/match_recalls.mjs:160`](scripts/match_recalls.mjs#L160)). 두 질문 묶음 모두 해당하지 않았습니다. 처음에는 절반(50%)으로 정했고, 첫 측정을 본 뒤 더 엄격한 10%로 바꿨습니다.
+
+`make bench`는 저장된 판독 자료 [`bench/answers.json`](bench/answers.json)으로 모든 수치를 다시 계산해 [`bench/recall-match-report.json`](bench/recall-match-report.json)과 한 글자까지 같은지 확인합니다. 키와 통신이 필요 없습니다.
+
+### 검수 기록
+
+[`bench/validation-audit.json`](bench/validation-audit.json)에 하나하나 적었습니다. 판정은 이 저장소를 만든 AI 코딩 도구가 했고, 사람 검수는 아직입니다.
+
+- **리콜 표현 규칙:** 처음 규칙은 9건을 짚어 5건만 맞았습니다(정밀도 0.556). 보증 결함, 연료비 차액 회수, 중고 매트리스 회수처럼 뜻이 다른 표현이 섞였기 때문입니다. 고친 규칙은 5건 모두 맞지만 같은 답변을 보고 고쳤으므로, 다음 주 측정이 첫 독립 시험입니다.
+- **놓친 답변:** 공표가 있는 브랜드를 말한 답변 597건에서 더 넓은 낱말로 찾은 문장 134개와 무작위 답변 25건을 읽었고, 놓친 리콜 언급은 0건이었습니다. 597건 전문을 모두 읽은 것은 아닙니다.
+- **브랜드 연결:** 공표 100건을 무작위로 뽑으니 9건은 맞게 잇고 2건은 놓쳤으며 89건은 상위 브랜드가 아니었습니다. 상위 브랜드의 공표만 보면 11건 중 2건(18.2%)을 놓칩니다. 그래서 화면에는 "없음" 대신 "이 표에서 공표 미발견"이라고 적습니다.
+
+### 주마다 쌓는 기록
+
+`npm run week`가 그 주 결과를 `data/snapshots/<주>.json`으로 남기고, 이미 있는 주는 고치지 않습니다. 화면은 [`/week/2026-52`](https://recall-envelope.vercel.app/week/2026-52), 새 글 알림은 [`/week/rss.xml`](https://recall-envelope.vercel.app/week/rss.xml)입니다. 두 번째 주부터 지난주와의 차이를 함께 보여 줍니다.
+
+## 실행
+
+```bash
+npm install
+npm run dev      # http://localhost:8787, 키가 없으면 함께 실은 2026-52주 실측 자료를 보여 줌
+make test        # 형 검사와 외부 통신 없는 시험
+```
+
+| 명령 | 하는 일 |
+|---|---|
+| `make bench` | 공개한 수치를 저장 자료로 다시 계산 |
+| `make hygiene` | 추적 파일, 커밋 문구, 렌더링한 화면의 금지 문자열과 색인 설정 검사 |
+| `make og` | 공유 이미지 PNG를 `public/og/`에 다시 그림 |
+| `make capture` | 두 너비에서 화면과 주요 동작 확인, 스크린샷 저장 (처음 한 번 `npx playwright install chromium-headless-shell`) |
+| `npm run collect` | 정부 포털 공표 다시 수집 |
+| `node scripts/record_demo.mjs` | 자막만 있는 무음 시연 영상을 `artifacts/`에 저장. `--base=주소`로 배포본을 찍음 (ffmpeg 필요) |
+
+새 주를 재려면 `GENRANK_API_KEY`를 환경 변수로 넣고 `npm run match`, `npm run snapshot`, `npm run week`, `make og` 순서로 실행합니다. 분당 20회 이하로 천천히 부르고, 읽은 답은 `.cache/`에 남겨 같은 주에 다시 부르지 않습니다.
 
 ## GenRank API v2
 
@@ -52,89 +115,54 @@
 
 | 경로 | 쓰는 곳 |
 |---|---|
-| `GET /runs` | 최신 완료 주차, 캐시 기준 |
+| `GET /runs` | 최신 완료 주차, 저장본 갱신 기준 |
 | `GET /categories` | 첫 화면의 카테고리와 상위 브랜드 |
-| `GET /categories/{key}/rankings` | 카테고리 대조표, 공표 0건 브랜드 |
-| `GET /categories/{key}/questions` | 카테고리별 질문, 사이트맵 |
-| `GET /questions/results` | 카테고리 질문 3개의 답변 원문 |
-| `GET /questions/{slug}/results` | 답변과 공표를 나란히 보는 화면 |
+| `GET /categories/{key}/rankings` | 카테고리 대조표, 붙여넣은 이름의 순위, 공표 미발견 브랜드 |
+| `GET /categories/{key}/questions` | 카테고리별 질문, 안전·신뢰 질문 찾기, 사이트맵 |
+| `GET /questions/results` | 카테고리 질문들의 답변 원문 |
+| `GET /questions/{slug}/results` | 도장 찍힌 답변, 답변과 공표를 나란히 보는 화면 |
 | `GET /entities/{slug}/overview` | 브랜드의 카테고리별 순위 |
-| `GET /entities/search` | 우리 표기와 GenRank 주소가 다를 때 |
+| `GET /entities/search` | 순위표에 없는 이름 찾기. 붙여넣기 한 번에 최대 5회 |
 
-시험용 응답은 공식 OpenAPI 3.1.0 파일의 스키마로 검사합니다(`tests/genrank.test.mjs`).
+시험용 응답은 공식 OpenAPI 3.1.0 파일의 스키마로 검사합니다(`tests/genrank.test.mjs`). 키가 없으면 `data/genrank-snapshot.json`을 보여 주고, 키가 있으면 새 주차를 읽어 저장합니다. API가 답하지 않을 때는 저장본으로 돌아가며, 오래된 값이면 화면에 저장 시각을 적습니다.
 
-키가 없으면 앱에 함께 실은 실측 자료(`data/genrank-snapshot.json`, 첫 화면 카테고리 6개)를 보여 줍니다. 키가 있으면 API에서 새 주차를 읽어 KV에 캐시하고, API가 답하지 않을 때만 실측 자료로 돌아갑니다. 어느 쪽이든 화면에 측정 주와 측정 방법 판을 적습니다.
+### 이 서비스의 주소
 
-## 실측 읽는 법
-
-| 카테고리 | 상위 20개 중 공표가 있는 브랜드의 것 | AI 답변 | 리콜을 말한 답변 |
-|---|---|---|---|
-| [충전기 및 보조배터리](https://www.genrank.com/ko-kr/c/products-electronics-power) | 9개 | 18건 | 0건 |
-| [유모차 및 카시트](https://www.genrank.com/ko-kr/c/products-baby-strollers) | 5개 | 18건 | 1건 |
-| [SUV 및 크로스오버](https://www.genrank.com/ko-kr/c/products-vehicles-suvs) | 20개 | 18건 | 0건 |
-| [비타민 및 영양제](https://www.genrank.com/ko-kr/c/products-health-vitamins) | 2개 | 18건 | 0건 |
-| [침구 및 타월](https://www.genrank.com/ko-kr/c/products-home-bedding) | 1개 | 18건 | 0건 |
-
-- 브랜드 단위로 이은 수치입니다. 순위에 오른 바로 그 제품명이 공표에 적힌 경우는 44개로 따로 셉니다.
-- 공표 266건 중 215건은 자동차·오토바이·이동수단 브랜드 14곳의 것입니다. 차종이 많은 업종이라 건수가 큽니다.
-- 답변 원문에 `리콜`, `회수`, `결함`, `판매 중지`, `행정처분` 가운데 하나라도 나온 답변은 6건입니다. 연료비 회수, 공간 회수처럼 뜻이 다른 답변을 빼면 2건이 남습니다. 발췌문은 보고서의 `keyword_hits`에 모두 있습니다.
-- AI 답변 화면 6종(Claude, Gemini, GPT, Google AI Overviews, 네이버 AI 탭, 네이버 AI 브리핑)의 답변을, 공표와 이어진 카테고리 38개에서 질문 3개씩 읽었습니다.
-- 수치를 보기 전에 정한 폐기 기준은 일치 브랜드 5곳 미만, 또는 AI 답변의 절반 이상이 이미 리콜을 말하는 경우였습니다. 둘 다 해당하지 않았습니다.
-
-다시 재려면 `GENRANK_API_KEY`를 환경 변수로 넣고 `npm run match`, `npm run snapshot`, `make og` 순서로 실행합니다. 분당 20회 이하로 천천히 부르고, 읽은 답은 `.cache/`에 남겨 같은 주에 다시 부르지 않습니다.
+| 주소 | 내용 |
+|---|---|
+| `POST /api/check-answer` | `{"text": "AI 답변"}`을 보내면 이름마다 판정, 공표, GenRank 순위를 돌려줌. 글은 저장하지 않음 |
+| `GET /api/check-answer?preset=stroller` | 실제 답변으로 해 본 결과 |
+| `GET /api/check-model?brand=앤커&model=A1642` | 모델명과 제조번호 대조 |
+| `GET /box?b=…`, `GET /box.ics?b=…` | 주소에 담긴 보관함 점검표와 매주 월요일 캘린더 알림 |
 
 ## 배포
 
-공개 주소 <https://recall-envelope.vercel.app>은 Vercel에서 돌아갑니다. `vercel.json`이 `scripts/build_vercel.mjs`를 실행해 `public/`은 정적 파일로, 나머지 주소는 함수 하나([`vercel/server.mjs`](vercel/server.mjs))로 내보냅니다. 화면과 다시 써도 되는 API 응답은 `s-maxage=21600, stale-while-revalidate=86400`으로 모든 방문자가 함께 쓰고, 문제가 표시된 화면은 저장하지 않습니다. GenRank 답은 Vercel Runtime Cache에 주차별로 남깁니다. 대표 주소는 `vercel/server.mjs`의 `PUBLIC_ORIGIN`입니다.
+공개 주소는 Vercel에서 돌아갑니다. `vercel.json`이 `scripts/build_vercel.mjs`를 실행해 `public/`은 정적 파일로, 나머지 주소는 함수 하나([`vercel/server.mjs`](vercel/server.mjs))로 내보냅니다. 화면과 다시 써도 되는 API 응답은 `s-maxage=21600, stale-while-revalidate=86400`으로 방문자가 함께 쓰고, 문제가 표시된 화면과 붙여넣은 결과는 저장하지 않습니다.
 
 ```bash
 vercel env add GENRANK_API_KEY production   # 키는 비밀값으로만 넣음
 vercel deploy --prod
-curl https://recall-envelope.vercel.app/api/diagnose
 node scripts/capture_responsive.mjs --base=https://recall-envelope.vercel.app   # 배포본을 두 너비에서 검사
 ```
 
-같은 코드가 Cloudflare Workers에서도 돌아갑니다. `npm run dev`는 Workers 실행기를 씁니다.
-
-```bash
-npx wrangler login                        # 처음 한 번
-npx wrangler deploy                       # KV 이름공간 GENRANK_CACHE도 이때 만들어짐
-npx wrangler secret put GENRANK_API_KEY   # 키는 비밀값으로만 넣음
-curl https://<배포 주소>/api/diagnose      # GenRank와 KV 연결 확인
-```
+같은 코드가 Cloudflare Workers에서도 돌아갑니다(`npx wrangler deploy`, `npx wrangler secret put GENRANK_API_KEY`).
 
 ## 정부 공표 수집
 
-`npm run collect`로 다시 수집합니다. 공개 화면을 연결 3개, 0.12초 간격으로 읽고 중간에 멈춰도 이어서 받습니다.
+공개 화면을 연결 3개, 0.12초 간격으로 읽고 중간에 멈춰도 이어서 받습니다. 칸 설명은 [`datasets/README.md`](datasets/README.md)에 있습니다.
 
-| 포털 | 상태 | 공표 | 범위 |
-|---|---|---|---|
-| 소비자24 | 직접 수집 | 2,480건 | 목록 3,193건 전부 확인. 국가기술표준원 공표 713건은 원 기관에서 읽어 중복 제외 |
-| 국가기술표준원 제품안전정보센터 | 직접 수집 | 713건 | 2024년 이후 국내 리콜 전부 |
-| 식품안전나라 | 직접 수집 | 314건 | 포털이 지금 공개하는 목록만. 내려간 과거 공표는 없음. 15건은 상세 화면이 열리지 않아 목록 주소로 연결 |
-| 의약품안전나라 | 수집 안 함 | 0건 | robots.txt가 수집기를 거절. 의약품·의약외품·화장품 회수는 소비자24 등록분으로 대신하고, 행정처분은 data.go.kr 무료 키 필요 |
-
-- 소비자24의 `기타`와 `회수권고`는 `administrative`로 분류하고 화면에 원문 표기를 함께 보여 줍니다.
-- 수입사 이름으로 올라온 자동차 공표는 차종으로 브랜드를 나눕니다(예: 에프엘오토의 Navigator는 링컨).
-- 개인 휴대전화 번호와 이메일은 저장하지 않습니다.
-- `data/recalls-kv-bulk.json`은 `wrangler kv bulk put`용입니다. KV에 더 새로운 수집본이 있으면 앱이 그것을 씁니다.
+| 포털 | 공표 | 범위 |
+|---|---|---|
+| 소비자24 | 2,480건 | 목록 3,193건 전부 확인. 국가기술표준원 공표 713건은 원 기관에서 읽어 중복 제외 |
+| 국가기술표준원 제품안전정보센터 | 713건 | 2024년 이후 국내 리콜 전부 |
+| 식품안전나라 | 314건 | 포털이 지금 공개하는 목록만. 15건은 상세 화면이 열리지 않아 목록 주소로 연결 |
+| 의약품안전나라 | 0건 | robots.txt가 수집기를 거절해 읽지 않음. 의약품·화장품 회수는 소비자24 등록분으로 대신함 |
 
 ## 한계
 
-- 0건은 "수집 범위에 공표가 없음"이며 안전하다는 뜻이 아닙니다.
-- 브랜드 표기는 `src/recalls/brands.ts`의 별칭표로 잇습니다. 표에 없는 별칭은 놓칠 수 있습니다.
-- 공유 이미지는 첫 화면, 카테고리, 주요 브랜드, 대표 공표에 전용 PNG가 있고 나머지는 공표 종류별 PNG를 씁니다. 새로 수집하면 `make og`로 다시 그려야 건수가 맞습니다.
+- 미발견은 "수집 범위와 별칭표에서 찾지 못함"이며 안전하다는 뜻이 아닙니다.
+- 제품 일치는 이름이 같다는 뜻입니다. 실제 대상인지는 라벨의 제조번호로 확인해야 합니다. 공표가 모델 번호만 적은 경우 같은 제품이어도 "다른 제품"으로 나올 수 있습니다.
+- 라벨 사진 읽기는 브라우저에 글자 인식 기능이 있을 때만 자동입니다. 없으면 사진을 보며 옮겨 적습니다. 사진은 기기 밖으로 나가지 않습니다.
 - 사이트맵에는 하루 호출 한도를 지키려고 앞쪽 카테고리와 상위 브랜드에 공표가 있는 카테고리만 넣습니다.
 
-## 명령
-
-| 명령 | 하는 일 |
-|---|---|
-| `make test` | 형 검사와 외부 통신 없는 시험 |
-| `make hygiene` | 추적 파일, 커밋 문구, 렌더링한 화면의 금지 문자열 검사 |
-| `make og` | 공유 이미지 PNG를 `public/og/`에 다시 그림 |
-| `make capture` | 두 너비에서 화면과 주요 동작 확인, 스크린샷 저장 (처음 한 번 `npx playwright install chromium-headless-shell`) |
-| `npm run match -- --dry-run` | 키 없이 시험용 순위와 실제 공표로 대조 과정 확인 |
-| `node scripts/record_demo.mjs` | 자막만 있는 무음 시연 영상을 `artifacts/`에 저장. `--base=주소`로 배포본을 찍음 (ffmpeg 필요) |
-
-코드는 MIT License입니다. GenRank 순위와 답변은 출처: GenRank.com이며, 정부 공표의 출처는 소비자24, 국가기술표준원, 식품안전나라입니다. 두 자료는 MIT 적용 대상이 아닙니다.
+코드는 MIT License입니다. GenRank 순위와 답변의 출처는 [GenRank.com](https://www.genrank.com/ko-kr), 정부 공표의 출처는 소비자24, 국가기술표준원, 식품안전나라이며 두 자료는 MIT 적용 대상이 아닙니다.

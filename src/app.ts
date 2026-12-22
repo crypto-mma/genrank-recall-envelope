@@ -8,11 +8,21 @@ import { ogFallback } from './og.ts';
 import { BRAND_GROUPS, brandLabel, entitySlug, isBrandItself } from './recalls/brands.ts';
 import { checkModel, findModel, matchBrand, recallCategoryOf, search, type BrandEntry, type RecallIndex } from './recalls/match.ts';
 import { CATEGORY_LABEL, TYPE_LABEL, type RecallCategory, type RecallRecord } from './recalls/types.ts';
-import { FRONT_KEYS, frontCategories, HEADLINE, home } from './views/home.ts';
+import { checkAnswer, MOST_TEXT, MOST_UPSTREAM, placeNames } from './answer-check.ts';
+import { boxCalendar, decodeBox, encodeBox, readLines } from './box.ts';
+import { FRONT_KEYS, NEIGHBOURS } from './categories.ts';
+import { genrankBrand } from './genrank/links.ts';
+import { ANSWER_PRESETS, type AnswerPreset } from './presets.ts';
+import { answerLines } from './views/answer.ts';
+import { boxPage, emptyBoxPage } from './views/box.ts';
+import { checkedSheet, checkPage, distinct, type AnswerSource, type Checked } from './views/check.ts';
+import { frontCategories, HEADLINE, home } from './views/home.ts';
+import { weekMeta, weekPage } from './views/week.ts';
+import { findWeek, latestWeek, weekFeed, WEEKS } from './weeks.ts';
 import type { Raw } from './views/html.ts';
 import { page, type Frame, type PageMeta } from './views/layout.ts';
-import { brandPage, categoryPage, kindPage, messagePage, questionPage, recallPage, verdictText, type OtherBrands, type RankedProduct } from './views/pages.ts';
-import { agencyOf, dotted, genrankNotice, holder, shorten, titleOf } from './views/parts.ts';
+import { brandCount, brandPage, categoryPage, kindPage, messagePage, questionPage, recallPage, verdictText, type OtherBrands, type RankedProduct } from './views/pages.ts';
+import { agencyOf, dotted, genrankNotice, holder, labelsOf, shorten, titleOf } from './views/parts.ts';
 
 export interface Env {
   ASSETS: Fetcher;
@@ -35,7 +45,7 @@ interface Context {
 
 const SECURITY = {
   'content-security-policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(self), microphone=(), geolocation=()',
@@ -48,14 +58,22 @@ const json = (value: unknown, status = 200, cache = 'no-store') =>
   send(JSON.stringify(value), 'application/json', status, cache);
 const REUSABLE = 'public, max-age=300';
 
-const show = (context: Context, meta: Omit<PageMeta, 'path'>, body: Raw, options: { status?: number; settled?: boolean } = {}) =>
-  send(
+const show = (context: Context, meta: Omit<PageMeta, 'path'>, body: Raw, options: { status?: number; settled?: boolean } = {}) => {
+  const response = send(
     page(context.frame, { ...meta, path: context.url.pathname }, body),
     'text/html',
     options.status ?? 200,
     // A page that shows a GenRank problem must not outlive the problem.
     options.settled === false ? 'no-store' : 'public, max-age=300',
   );
+  return meta.hidden ? unlisted(response) : response;
+};
+
+/** For pages a search engine should not keep: missing ones, ones that failed, thin ones and personal ones. */
+const unlisted = (response: Response) => {
+  response.headers.set('x-robots-tag', 'noindex');
+  return response;
+};
 
 /** Problems that mean there is no such page here, rather than that it cannot be shown right now. */
 const NO_PAGE = new Set<Problem>(['not_found', 'gone', 'no_key']);
@@ -67,7 +85,7 @@ const isKind = (key: string): key is RecallCategory => Object.hasOwn(CATEGORY_LA
 const missing = (context: Context, title: string, body: string, notice: Raw | null = null, status = 404) =>
   show(
     context,
-    { title: `${title} | 리콜 봉투`, description: body, og: '/og/page/home.png' },
+    { title: `${title} | 리콜 봉투`, description: body, og: '/og/page/home.png', hidden: true },
     messagePage(title, body, notice),
     { status, settled: false },
   );
@@ -75,17 +93,171 @@ const missing = (context: Context, title: string, body: string, notice: Raw | nu
 async function homeRoute(context: Context): Promise<Response> {
   const { index, genrank, url } = context;
   const query = (url.searchParams.get('q') ?? '').trim().slice(0, 80);
-  const categories = await genrank.categories();
+  const [categories, preview] = [await genrank.categories(), await checkPreset(context, ANSWER_PRESETS[0])];
   return show(
     context,
     {
-      title: '리콜 봉투: AI 추천 브랜드와 정부 리콜 공표 대조',
-      description: HEADLINE,
+      title: '리콜 봉투: AI 추천 제품과 정부 리콜 공표 대조',
+      description: `${HEADLINE}. ChatGPT, Claude, Gemini, 네이버 AI의 답변을 붙여넣으면 문장마다 정부 공표를 찾아 도장을 찍어 드려요.`,
       og: '/og/page/home.png',
     },
-    home({ index, categories, week: await genrank.currentWeek(), query, found: query ? search(index, query) : null }),
-    { settled: settled(categories) },
+    home({ index, categories, week: await genrank.currentWeek(), query, found: query ? search(index, query) : null, preview }),
+    { settled: settled(categories) && preview !== null },
   );
+}
+
+/** Checks one real answer of this week. Null when GenRank did not give it. */
+async function checkPreset({ index, genrank, frame }: Context, preset: AnswerPreset): Promise<(Checked & { source: AnswerSource; text: string }) | null> {
+  const question = await genrank.question(preset.question);
+  if (!question.ok) return null;
+  const said = usableAnswers(question.data).find((each) => each.model_id === preset.model) ?? usableAnswers(question.data)[0];
+  if (!said) return null;
+  const kind = question.data.question.categories.map((key) => recallCategoryOf({ key })).find(Boolean) ?? null;
+  const lines = answerLines(said.response_text);
+  const answer = await checkAnswer(index, genrank, lines, { keys: FRONT_KEYS, kind, names: said.entities });
+  return {
+    answer,
+    // As it would be copied off the screen, without markdown.
+    text: lines.join('\n').replaceAll('**', ''),
+    noticesAt: index.snapshot.to,
+    origin: frame.origin,
+    source: {
+      preset,
+      asked: question.data.question.text,
+      surface: question.data.models.find(({ model_id }) => model_id === said.model_id)?.name ?? said.model_id,
+      week: said.week_start,
+    },
+  };
+}
+
+/** GenRank requests this instance has spent on pasted text, so that strangers cannot use up the day for everyone. */
+const pasted = { hour: 0, spent: 0 };
+const MOST_AN_HOUR = 60;
+
+async function checkText({ index, genrank, frame }: Context, text: string): Promise<Checked> {
+  const hour = Math.floor(Date.now() / 3_600_000);
+  if (pasted.hour !== hour) Object.assign(pasted, { hour, spent: 0 });
+  const allowed = Math.max(0, Math.min(MOST_UPSTREAM, MOST_AN_HOUR - pasted.spent));
+  genrank.budget = allowed;
+  const answer = await checkAnswer(index, genrank, answerLines(text), { keys: FRONT_KEYS });
+  pasted.spent += allowed - Math.max(0, genrank.budget);
+  return { answer, source: null, noticesAt: index.snapshot.to, origin: frame.origin };
+}
+
+/** Text out of a JSON body or a plain form post. A string is the text, a number is the status to refuse with. */
+async function postedText(request: Request): Promise<string | 400 | 413> {
+  if (Number(request.headers.get('content-length')) > MOST_TEXT * 12) return 413;
+  const body = await request.text();
+  let text: unknown;
+  try {
+    text = /json/.test(request.headers.get('content-type') ?? '') ? (JSON.parse(body) as { text?: unknown } | null)?.text : new URLSearchParams(body).get('text');
+  } catch {
+    return 400;
+  }
+  if (typeof text !== 'string' || text.trim().length < 2) return 400;
+  return text.length > MOST_TEXT ? 413 : text;
+}
+
+const REFUSED = { 400: '대조할 글이 비어 있어요. AI 답변을 붙여넣어 주세요.', 413: `글이 너무 길어요. ${MOST_TEXT.toLocaleString('ko-KR')}자까지 나눠서 붙여넣어 주세요.` };
+const presetIn = (url: URL) => ANSWER_PRESETS.find(({ id }) => id === url.searchParams.get('preset')) ?? null;
+
+async function checkRoute(context: Context, request: Request): Promise<Response> {
+  const text = request.method === 'POST' ? await postedText(request) : null;
+  const preset = presetIn(context.url);
+  const example = !text && preset ? await checkPreset(context, preset) : null;
+  const checked = typeof text === 'string' ? await checkText(context, text) : example;
+  const problem = typeof text === 'number' ? REFUSED[text] : preset && !example ? '이 답변을 GenRank에서 지금 읽지 못했어요. 잠시 뒤 다시 열거나 가진 답변을 붙여넣어 주세요.' : null;
+  return show(
+    context,
+    {
+      title: 'AI 답변 붙여넣고 정부 리콜 공표와 대조하기 | 리콜 봉투',
+      description: 'ChatGPT, Claude, Gemini, 네이버 AI가 추천한 글을 붙여넣으면 제품 이름마다 정부 공표 일치, 같은 브랜드 다른 제품, 미발견을 표시해요.',
+      og: '/og/page/check.png',
+    },
+    checkPage({ notices: context.index.snapshot.records.length, checked, text: typeof text === 'string' ? text : (example?.text ?? ''), problem }),
+    { status: typeof text === 'number' ? text : problem ? 503 : 200, settled: request.method !== 'POST' && !problem && (checked?.answer.ranksComplete ?? true) },
+  );
+}
+
+const VERDICT = { same: 'same_product', brand: 'same_brand_other_product', clear: 'not_found_in_this_table' } as const;
+
+async function checkAnswerApi(context: Context, request: Request): Promise<Response> {
+  const { url, index } = context;
+  const preset = presetIn(url);
+  if (request.method !== 'POST' && !preset) {
+    return json({
+      use: 'POST {"text": "AI 답변"} 또는 GET ?preset=stroller',
+      presets: ANSWER_PRESETS.map(({ id, say }) => ({ id, say, url: `/api/check-answer?preset=${id}` })),
+      most_characters: MOST_TEXT,
+      stored: false,
+      notices: index.snapshot.records.length,
+    }, 200, REUSABLE);
+  }
+  const text = request.method === 'POST' ? await postedText(request) : null;
+  if (typeof text === 'number') return json({ error: REFUSED[text] }, text);
+  const example = text === null && preset ? await checkPreset(context, preset) : null;
+  const checked = text === null ? example : await checkText(context, text);
+  if (!checked) return json({ error: '이 답변을 GenRank에서 지금 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.' }, 503);
+  const { answer } = checked;
+  return json({
+    source: 'GenRank.com',
+    stored: false,
+    snapshot: index.snapshot.collected_at_kst,
+    kind: answer.kind,
+    ranks_complete: answer.ranksComplete,
+    ...(example ? { text: example.text, question: example.source.asked, surface: example.source.surface } : {}),
+    mentions: distinct(answer.mentions).map(({ name, match, place, slug }) => ({
+      name,
+      verdict: VERDICT[labelsOf(match)[0]?.tone ?? 'clear'],
+      labels: labelsOf(match).map((label) => label.text),
+      notices: [...match.sameProduct, ...match.notices.filter((record) => !match.sameProduct.includes(record)), ...match.elsewhere].slice(0, 5).map((record) => ({
+        id: record.id, product_name: record.product_name, published_date: record.published_date, names_this_product: match.sameProduct.includes(record), url: `/recall/${record.id}`, official_url: record.official_url,
+      })),
+      genrank: place ? { rank: place.rank, category: place.category, name: place.name, week_start: place.week, url: place.slug && genrankBrand(place.slug) } : slug ? { rank: null, url: genrankBrand(slug) } : null,
+    })),
+    html: String(checkedSheet(checked)),
+  }, 200, text === null && answer.ranksComplete ? REUSABLE : 'no-store');
+}
+
+async function boxRoute(context: Context): Promise<Response> {
+  const { url, index, genrank, frame } = context;
+  const given = url.searchParams.get('b');
+  const items = given ? decodeBox(given) : null;
+  if (!items) {
+    return show(context, {
+      title: '우리 집 제품 점검표와 매주 리콜 알림 | 리콜 봉투',
+      description: '집에 있는 제품을 넣으면 정부 리콜·회수 공표와 대조한 점검표 주소와 매주 월요일 캘린더 알림을 만들어요. 로그인과 서버 저장이 없어요.',
+      og: '/og/page/box.png',
+      hidden: given !== null,
+    }, emptyBoxPage(given !== null));
+  }
+  const lines = readLines(index, items);
+  const mentions = lines.map(({ name, match }) => ({ name, match, slug: null, place: null }));
+  genrank.budget = MOST_UPSTREAM;
+  const ranksComplete = await placeNames(index, genrank, mentions, FRONT_KEYS);
+  return show(
+    context,
+    { title: `우리 집 제품 ${lines.length}개 점검표 | 리콜 봉투`, description: `집에 있는 제품 ${lines.length}개를 정부 리콜·회수 공표와 대조한 점검표예요.`, og: '/og/page/box.png', hidden: true },
+    boxPage({ lines, mentions, ranksComplete, code: encodeBox(items), collectedAt: index.snapshot.collected_at_kst, origin: frame.origin }),
+    { settled: ranksComplete },
+  );
+}
+
+function boxCalendarRoute({ url, index, frame }: Context): Response {
+  const code = url.searchParams.get('b');
+  // Without a box the address still gives the weekly reminder, so it can be subscribed to before anything is kept.
+  const items = code ? decodeBox(code) : [];
+  if (!items) return json({ error: '보관함 주소가 잘렸어요. /box 에서 다시 만들어 주세요.' }, 400);
+  const body = boxCalendar({ lines: readLines(index, items), code: encodeBox(items), origin: frame.origin, collectedAt: index.snapshot.collected_at_kst, weekStart: latestWeek.week_start });
+  const response = unlisted(send(body, 'text/calendar'));
+  response.headers.set('content-disposition', 'inline; filename="recall-envelope.ics"');
+  return response;
+}
+
+function weekRoute(context: Context, id: string): Response {
+  const week = findWeek(id);
+  if (!week) return missing(context, '아직 기록하지 않은 주예요', `가장 최근 기록은 ${latestWeek.week}주예요. 위 메뉴의 주간 기록에서 볼 수 있어요.`);
+  return show(context, { ...weekMeta(week), og: '/og/page/week.png' }, weekPage(week));
 }
 
 async function categoryRoute(context: Context, key: string): Promise<Response> {
@@ -108,12 +280,11 @@ async function categoryRoute(context: Context, key: string): Promise<Response> {
     return missing(context, '이 카테고리의 AI 추천 순위를 보여 드릴 수 없어요', '정부 공표만 보려면 첫 화면에서 종류를 골라 주세요.', genrankNotice(rankings), status);
   }
   const audit = await auditCategory(genrank, index, rankings.data);
-  const count = audit.withNotices.length;
   return show(
     context,
     {
       title: `${audit.name} AI 추천 상위 ${audit.rows.length}개의 정부 리콜 공표 대조 | 리콜 봉투`,
-      description: `AI 추천 상위 ${audit.rows.length}개 중 ${count}개는 2024년 이후 정부 공표가 있는 브랜드예요. AI 답변 ${audit.answers}건 중 리콜을 말한 답변은 ${audit.answersWithRecallWords}건이에요.`,
+      description: `AI 추천 ${brandCount(audit)}, 공표에 제품 이름까지 있는 것은 ${audit.sameProduct.length}개예요. AI 답변 ${audit.answers}건 중 리콜을 말한 답변은 ${audit.answersWithRecallWords}건이에요.`,
       og: `/og/category/${encodeURIComponent(key)}.png`,
     },
     categoryPage(audit),
@@ -158,6 +329,8 @@ async function brandRoute(context: Context, slug: string): Promise<Response> {
         ? `${name} 관련 정부 공표 ${notices.length}건. 최근 공표 ${dotted(latest.published_date)} ${shorten(latest.product_name, 40)}. 모델명과 제조번호로 내 제품이 대상인지 대조해요.`
         : `${name} 이름으로 2024년 이후 스냅샷에 올라온 정부 공표가 없어요. 같은 카테고리 브랜드와 비교해 보세요.`,
       og: `/og/brand/${encodeURIComponent(slug)}.png`,
+      // Nothing on record and nothing ranked leaves a page with no answer on it. A rank not read yet is no reason to hide it.
+      hidden: !notices.length && !products.length && !homes.length && (entity.ok || entity.problem === 'not_found' || entity.problem === 'gone'),
     },
     brandPage({
       label: name,
@@ -171,21 +344,13 @@ async function brandRoute(context: Context, slug: string): Promise<Response> {
       week: context.frame.edition?.week ?? null,
       model,
       hit,
+      url: `${context.frame.origin}/brand/${encodeURIComponent(matched?.slug ?? slug)}`,
+      noticesAt: index.snapshot.to,
     }),
     { settled: entity.ok ? !entity.staleSince : entity.problem === 'not_found' || entity.problem === 'no_key' },
   );
 }
 
-/** GenRank category read beside a notice, one per kind so that thousands of notices share a few weekly calls. */
-export const NEIGHBOURS: Record<RecallCategory, string> = {
-  appliances: 'products-home-air',
-  baby: 'products-baby-strollers',
-  mobility: 'products-vehicles-suvs',
-  food: 'products-food',
-  cosmetics: 'products-beauty-skincare',
-  household: 'products-home',
-  other: 'products-health',
-};
 const neighbourOf = (record: RecallRecord) =>
   /배터리|충전|직류전원|어댑터/.test(record.product_name) && record.category === 'appliances' ? 'products-electronics-power' : NEIGHBOURS[record.category];
 
@@ -199,7 +364,8 @@ async function rankedProducts({ genrank, index }: Context, brand: BrandEntry): P
     const rankings = await genrank.rankings(key);
     if (!rankings.ok) continue;
     for (const rank of rankings.data.rankings) {
-      if (matchBrand(index, rank.name, [], scope).slug === brand.slug) found.push({ key, category: rankings.data.category.name_ko ?? key, rank, week: rankings.data.week_start });
+      const match = matchBrand(index, rank.name, [], scope);
+      if (match.slug === brand.slug) found.push({ key, category: rankings.data.category.name_ko ?? key, rank, match, week: rankings.data.week_start });
     }
   }
   return found.sort((a, b) => a.rank.rank - b.rank.rank).slice(0, 4);
@@ -246,12 +412,12 @@ async function questionRoute(context: Context, slug: string): Promise<Response> 
   // data.entities covers four weeks; the page speaks only of the answers it shows.
   const named = new Map(usableAnswers(data).flatMap((answer) => answer.entities).map((entity) => [entity.id, entity]));
   const brands = [...named.values()].map((entity) => ({ ...entity, match: matchBrand(index, entity.name, [], scope) }));
-  const found = brands.filter((brand) => brand.match.notices.length).length;
+  const makers = new Set(brands.filter(({ match }) => match.notices.length).map(({ match }) => match.slug)).size;
   return show(
     context,
     {
       title: `"${shorten(data.question.text, 40)}" AI 답변과 정부 공표 대조 | 리콜 봉투`,
-      description: `"${data.question.text}"에 AI가 추천한 ${brands.length}개 중 ${found}개는 정부 공표가 있는 브랜드예요. AI 답변 원문과 공표 원문을 나란히 봐요.`,
+      description: `"${data.question.text}"에 AI가 답한 이름 ${brands.length}개 중 정부 공표가 있는 브랜드는 ${makers}곳이에요. AI 답변 원문과 공표 원문을 나란히 봐요.`,
       og: `/og/question/${encodeURIComponent(slug)}.png`,
     },
     questionPage(data, result, brands),
@@ -274,7 +440,7 @@ async function recallRoute(context: Context, id: string): Promise<Response> {
       description: `${dotted(record.published_date)} ${agencyOf(record)} 공표, ${TYPE_LABEL[record.recall_type]}. ${shorten(record.hazard_summary || '사유는 공표 원문에 있어요.', 90)}`,
       og: `/og/recall/${record.id}.png`,
     },
-    recallPage(record, model, model ? checkModel(record, model) : null, related, brand, others),
+    recallPage(record, model, model ? checkModel(record, model) : null, related, brand, others, { url: context.frame.origin + url.pathname, noticesAt: index.snapshot.to }),
   );
 }
 
@@ -283,7 +449,7 @@ const loc = (origin: string, path: string, lastmod?: string) =>
 
 async function sitemap({ index, genrank, frame }: Context): Promise<Response> {
   const { origin } = frame;
-  const urls = [loc(origin, '/', index.snapshot.to)];
+  const urls = [loc(origin, '/', index.snapshot.to), loc(origin, '/check'), loc(origin, '/box'), ...WEEKS.map(({ week, recorded_at }) => loc(origin, `/week/${week}`, recorded_at.slice(0, 10)))];
   for (const kind of Object.keys(CATEGORY_LABEL)) urls.push(loc(origin, `/category/${kind}`, index.snapshot.to));
   const categories = await genrank.categories();
   if (categories.ok) {
@@ -383,7 +549,7 @@ async function diagnoseApi({ genrank, index, env }: Context): Promise<Response> 
   });
 }
 
-async function route(context: Context): Promise<Response> {
+async function route(context: Context, request: Request): Promise<Response> {
   const { url, index } = context;
   const [head = '', ...rest] = url.pathname.split('/').filter(Boolean).map(decodeSegment);
   const tail = rest.join('/');
@@ -394,11 +560,18 @@ async function route(context: Context): Promise<Response> {
   if (head === 'brand' && tail) return brandRoute(context, tail);
   if (head === 'question' && tail) return questionRoute(context, tail);
   if (head === 'recall' && tail) return recallRoute(context, tail);
+  if (url.pathname === '/check') return checkRoute(context, request);
+  if (url.pathname === '/box') return boxRoute(context);
+  if (url.pathname === '/box.ics') return boxCalendarRoute(context);
+  if (url.pathname === '/week') return new Response(null, { status: 302, headers: { location: `/week/${latestWeek.week}`, 'cache-control': 'no-store' } });
+  if (url.pathname === '/week/rss.xml') return send(weekFeed(context.frame.origin), 'application/rss+xml');
+  if (head === 'week' && tail) return weekRoute(context, tail);
   if (head === 'og' && rest.length >= 2 && tail.endsWith('.png')) return og(context, rest[0] ?? '', rest.slice(1).join('/').slice(0, -4));
   if (head === 'api') {
     if (tail === 'health') return json({ ok: true, notices: index.snapshot.records.length });
     if (tail === 'runs') return runsApi(context);
     if (tail === 'check-model') return checkModelApi(context);
+    if (tail === 'check-answer') return checkAnswerApi(context, request);
     if (tail === 'diagnose') return diagnoseApi(context);
     return json({ error: '없는 경로예요.' }, 404);
   }
@@ -417,8 +590,9 @@ const edgeCache = () => (typeof caches === 'undefined' ? undefined : caches.defa
 
 /** Answers one request. Tests hand in documented-shape GenRank answers; the deployed Worker never does. */
 export async function respond(request: Request, env: Env, fixtures?: (path: string) => unknown): Promise<Response> {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'GET만 받아요.' }, 405);
   const url = new URL(request.url);
+  const takesPosts = url.pathname === '/check' || url.pathname === '/api/check-answer';
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !(takesPosts && request.method === 'POST')) return json({ error: takesPosts ? 'GET과 POST만 받아요.' : 'GET만 받아요.' }, 405);
   try {
     const index = await loadRecalls(env.GENRANK_CACHE);
     const genrank = new GenRankClient({
@@ -432,11 +606,12 @@ export async function respond(request: Request, env: Env, fixtures?: (path: stri
       sample: genrank.mode === 'fixture',
       collectedAt: index.snapshot.collected_at_kst,
       // Machine routes and images carry no footer, so they skip this read.
-      edition: /^\/(?:api|og|robots|sitemap)/.test(url.pathname) ? null : await genrank.edition(),
+      edition: /^\/(?:api|og|robots|sitemap|box\.ics|week\/rss)/.test(url.pathname) ? null : await genrank.edition(),
     };
-    return await route({ url, env, index, genrank, frame });
+    const response = await route({ url, env, index, genrank, frame }, request);
+    return response.status >= 400 ? unlisted(response) : response;
   } catch (error) {
     console.error('request failed', url.pathname, error);
-    return send('<!doctype html><html lang="ko"><meta charset="utf-8"><title>잠시 열 수 없어요 | 리콜 봉투</title><h1>잠시 열 수 없어요</h1><p>조금 뒤 새로고침해 주세요.</p><p><a href="/">첫 화면으로</a></p></html>', 'text/html', 500, 'no-store');
+    return unlisted(send('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>잠시 열 수 없어요 | 리콜 봉투</title><h1>잠시 열 수 없어요</h1><p>조금 뒤 새로고침해 주세요.</p><p><a href="/">첫 화면으로</a></p></html>', 'text/html', 500, 'no-store'));
   }
 }

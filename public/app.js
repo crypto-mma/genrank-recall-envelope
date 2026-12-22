@@ -1,5 +1,7 @@
 // Pages work without this file: forms submit and links open. It answers in place, scans labels, copies and remembers.
 
+import { encodeBox, modelCodes } from './codes.js';
+
 const BOX_KEY = 'recall-envelope:box:v1';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -15,6 +17,103 @@ async function checkModel(params) {
   if (!response.ok && response.status !== 400) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
+
+/** Shows a short message on a button, then puts its own words back. */
+function tell(button, text, done = true) {
+  const label = $('[data-label]', button) ?? button;
+  button.dataset.words ??= label.textContent;
+  label.textContent = text;
+  button.toggleAttribute('data-done', done);
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => {
+    label.textContent = button.dataset.words;
+    button.removeAttribute('data-done');
+  }, 2500);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = element('textarea', { value: text, className: 'visually-hidden' });
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    return copied;
+  }
+}
+
+/* Pasted AI answer. The result is drawn on the server; this only puts it beside the form. */
+
+const checkForm = $('[data-check-form]');
+const checkResult = $('[data-check-result]');
+
+async function checkAnswer(address, options) {
+  const busy = $('.button-ink', checkForm);
+  const words = busy.textContent;
+  busy.textContent = '문장마다 대조하고 있어요';
+  busy.disabled = true;
+  checkResult.setAttribute('aria-busy', 'true');
+  try {
+    const response = await fetch(address, { ...options, signal: AbortSignal.timeout(30_000) });
+    const answer = await response.json();
+    if (!response.ok) throw new Error(answer.error);
+    if (answer.text) checkForm.text.value = answer.text;
+    checkResult.innerHTML = answer.html;
+  } catch (error) {
+    const slow = error.name === 'TimeoutError' || error.name === 'TypeError' || error.name === 'SyntaxError';
+    checkResult.replaceChildren(
+      element('div', { className: 'notice', role: 'alert' },
+        element('strong', { textContent: slow ? '연결이 끊겨 대조하지 못했어요' : error.message }),
+        element('p', { textContent: '붙여넣은 글은 그대로 있어요. 다시 누르면 이어서 대조해요.' })),
+    );
+  } finally {
+    busy.textContent = words;
+    busy.disabled = false;
+    checkResult.removeAttribute('aria-busy');
+    if (checkResult.getBoundingClientRect().top > innerHeight * 0.6) checkResult.scrollIntoView({ block: 'start' });
+  }
+}
+
+checkForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  checkAnswer('/api/check-answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: checkForm.text.value }) });
+});
+for (const preset of $$('[data-preset]')) {
+  preset.addEventListener('click', (event) => {
+    event.preventDefault();
+    checkAnswer(`/api/check-answer?preset=${preset.dataset.preset}`);
+  });
+}
+
+/* Sending on. Listened for on the document, because results arrive later. */
+
+document.addEventListener('click', async (event) => {
+  const share = event.target.closest('[data-share]');
+  const copy = event.target.closest('[data-copy-text]');
+  const open = event.target.closest('[data-open]');
+  if (open) document.getElementById(open.dataset.open).open = true;
+  if (copy) {
+    const copied = await copyText(copy.dataset.copyText);
+    tell(copy, copied ? '복사했어요' : '복사하지 못했어요', copied);
+  }
+  if (share) {
+    const { text, url } = share.dataset;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: '리콜 봉투', text, url });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    const copied = await copyText(`${text} ${url}`);
+    tell(share, copied ? '보낼 문구를 복사했어요' : '복사하지 못했어요', copied);
+  }
+});
+if (location.hash === '#baseline') document.getElementById('baseline')?.setAttribute('open', '');
 
 /* Model and lot checker */
 
@@ -115,16 +214,16 @@ const thisWeek = () => {
   return korea.toISOString().slice(0, 10);
 };
 
-async function keep({ brand, model, category, slug }) {
+async function keep({ brand, model, category, slug, recall = '' }) {
   const answer = await checkModel({ brand, model }).catch(() => null);
-  const item = { brand, model, category, slug: answer?.brand_slug ?? slug, checkedWeek: thisWeek(), notices: answer?.brand_notices ?? null };
+  const item = { brand, model, category, recall, slug: answer?.brand_slug ?? slug, checkedWeek: thisWeek(), notices: answer?.brand_notices ?? null };
   return writeBox([item, ...readBox().filter((other) => !sameItem(other, item))].slice(0, 50));
 }
 
 for (const button of $$('[data-keep]')) {
   button.addEventListener('click', async () => {
-    const { brand, model = '', category = '', slug = '' } = button.dataset;
-    const kept = await keep({ brand, model, category, slug });
+    const { brand, model = '', category = '', slug = '', recall = '' } = button.dataset;
+    const kept = await keep({ brand, model, category, slug, recall });
     $('[data-keep-label]', button).textContent = kept ? '보관함에 넣었어요' : '이 브라우저에서는 저장할 수 없어요';
     button.toggleAttribute('data-done', kept);
     drawBox();
@@ -137,6 +236,11 @@ async function drawBox() {
   const items = readBox();
   $('[data-box-count]').textContent = items.length ? `\u00a0(${items.length})` : '';
   if (!box) return;
+  const links = $('[data-box-links]');
+  links.hidden = !items.length;
+  const code = items.length ? encodeBox(items.map(({ brand, model = '', recall = '' }) => ({ brand, model, recall }))) : '';
+  $('[data-box-share]').href = `/box?b=${code}`;
+  $('[data-box-calendar]').href = `/box.ics?b=${code}`;
   box.replaceChildren(
     ...items.map((item) => {
       const status = element('p', { textContent: '새 공표가 있는지 대조하고 있어요.' });
@@ -166,8 +270,8 @@ async function recheck(item, status) {
       status.textContent = `${exact.published_date.replaceAll('-', '.')} 공표 대상 번호와 일치해요.`;
       status.className = 'found';
     } else if (fresh > 0) {
-      status.textContent = `${item.checkedWeek} 주 이후 새 공표 ${fresh}건이 올라왔어요.`;
-      status.className = 'found';
+      status.textContent = `${item.checkedWeek} 주 이후 이 브랜드의 새 공표 ${fresh}건이 올라왔어요. 내 모델인지 확인하세요.`;
+      status.className = 'fresh';
     } else {
       status.textContent = `새 공표 없음. 브랜드 공표 ${count}건, ${item.checkedWeek} 주에 넣었어요.`;
     }
@@ -185,11 +289,15 @@ $('[data-box-form]')?.addEventListener('submit', async (event) => {
 });
 drawBox();
 
-/* Label scanner */
+/* Label scanner: a live barcode where the browser can read one, or a photo of the label */
 
 const scanner = $('[data-scanner]');
 const message = $('[data-scanner-message]');
 const video = $('[data-scanner-video]');
+const photo = $('[data-label-photo]');
+const codes = $('[data-label-codes]');
+const typing = $('[data-label-typing]');
+const typed = $('#label-text');
 let stream = null;
 let target = null;
 
@@ -197,8 +305,17 @@ const stopCamera = () => {
   stream?.getTracks().forEach((track) => track.stop());
   stream = null;
 };
+const clearPhoto = () => {
+  if (photo.src) URL.revokeObjectURL(photo.src);
+  photo.removeAttribute('src');
+  photo.hidden = true;
+  typing.hidden = true;
+  typed.value = '';
+  codes.replaceChildren();
+};
 scanner?.addEventListener('close', () => {
   stopCamera();
+  clearPhoto();
   target?.focus();
 });
 $('[data-scanner-close]')?.addEventListener('click', () => scanner.close());
@@ -210,16 +327,77 @@ for (const button of $$('[data-scan]')) {
   });
 }
 
+const useCode = (code) => {
+  target.value = code;
+  scanner.close();
+  target.form.requestSubmit();
+};
+
+/** Candidates are only offered. The person holding the label taps the one that matches it, or corrects it first. */
+function offer(found) {
+  codes.replaceChildren(
+    ...found.map((code) => {
+      const pick = element('button', { type: 'button', className: 'code', textContent: code });
+      pick.addEventListener('click', () => useCode(code));
+      return element('li', {}, pick);
+    }),
+  );
+}
+typed?.addEventListener('input', () => {
+  const found = modelCodes(typed.value);
+  const plain = typed.value.trim();
+  offer(found.length || plain.length < 3 ? found : [plain]);
+});
+typed?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && typed.value.trim().length >= 3) useCode(modelCodes(typed.value)[0] ?? typed.value.trim());
+});
+
+$('[data-label-file]')?.addEventListener('change', async (event) => {
+  const [file] = event.currentTarget.files;
+  event.currentTarget.value = '';
+  if (!file) return;
+  stopCamera();
+  clearPhoto();
+  video.hidden = true;
+  photo.src = URL.createObjectURL(file);
+  photo.hidden = false;
+  typing.hidden = false;
+  message.textContent = '사진은 이 기기 안에서만 읽고 보내지 않아요.';
+  const found = await readLabel(file);
+  offer(found);
+  message.textContent = found.length
+    ? '라벨과 같은 번호를 누르세요. 다르면 아래에 고쳐 적으세요.'
+    : '사진을 보며 모델명을 옮겨 적으세요. 사진 속 글자를 길게 눌러 복사할 수 있는 휴대폰이면 그대로 붙여넣어도 돼요.';
+  if (!found.length) typed.focus();
+});
+
+/** Uses the text and barcode readers a browser already has; no reader is downloaded for the ones that have none. */
+async function readLabel(file) {
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) return [];
+  const read = async (name, field) => {
+    if (!(name in window)) return [];
+    try {
+      return (await new window[name]().detect(image)).map((each) => each[field]);
+    } catch {
+      return [];
+    }
+  };
+  const [bars, texts] = await Promise.all([read('BarcodeDetector', 'rawValue'), read('TextDetector', 'rawValue')]);
+  return [...new Set([...modelCodes(texts.join('\n')), ...bars.filter(Boolean)])].slice(0, 8);
+}
+
 async function scan() {
+  clearPhoto();
   message.textContent = '카메라를 준비하고 있어요.';
   video.hidden = false;
   scanner.showModal();
   const typeInstead = (reason) => {
     stopCamera();
     video.hidden = true;
-    message.textContent = `${reason} 라벨에 적힌 모델명이나 바코드 숫자를 직접 입력해 주세요.`;
+    message.textContent = `${reason} 라벨 사진으로 찾거나, 모델명과 바코드 숫자를 직접 입력해 주세요.`;
   };
-  if (!('BarcodeDetector' in window)) return typeInstead('이 브라우저는 바코드 읽기를 지원하지 않아요.');
+  if (!('BarcodeDetector' in window)) return typeInstead('이 브라우저는 바코드를 바로 읽지 못해요.');
   if (!navigator.mediaDevices?.getUserMedia) return typeInstead('이 화면에서는 카메라를 쓸 수 없어요.');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -229,16 +407,11 @@ async function scan() {
   if (!scanner.open) return stopCamera();
   video.srcObject = stream;
   await video.play();
-  message.textContent = '제품 상자나 라벨의 바코드를 비춰 주세요.';
+  message.textContent = '제품 상자나 라벨의 바코드를 비춰 주세요. 바코드가 없으면 라벨 사진으로 찾으세요.';
   const detector = new BarcodeDetector();
   while (scanner.open && stream) {
     const [code] = await detector.detect(video).catch(() => []);
-    if (code?.rawValue) {
-      target.value = code.rawValue;
-      scanner.close();
-      target.form.requestSubmit();
-      return;
-    }
+    if (code?.rawValue) return useCode(code.rawValue);
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
 }

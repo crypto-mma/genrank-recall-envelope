@@ -1,8 +1,9 @@
 import type { AuditRow, CategoryAudit } from '../audit.ts';
 import { answersAbout, usableAnswers } from '../audit.ts';
+import { outOf } from '../stats.ts';
 import type { Result } from '../genrank/client.ts';
 import { genrankBrand, genrankCategory, genrankQuestion } from '../genrank/links.ts';
-import type { EntityOverviewResponse, QuestionResultsResponse, RankingRow } from '../genrank/types.ts';
+import type { Answer, EntityOverviewResponse, QuestionResultsResponse, RankingRow } from '../genrank/types.ts';
 import {
   countByType,
   recallWordsIn,
@@ -18,16 +19,21 @@ import {
   agencyOf,
   disclaimer,
   dotted,
+  familyText,
   genrankBrandSource,
   genrankNotice,
   genrankSource,
   holder,
   icon,
+  inks,
   inquiry,
   keepButton,
   modelChecker,
   noticeRow,
+  shareRow,
+  shorten,
   stamp,
+  tradeText,
   typeTag,
   titleOf,
 } from './parts.ts';
@@ -58,16 +64,26 @@ export const verdictText = (check: ModelCheck, record: RecallRecord): Raw => {
 export const brandHref = (match: BrandMatch, slug: string | null, id: string) =>
   `/brand/${encodeURIComponent(match.slug ?? slug ?? id)}`;
 
+/** Several ranked rows can be one brand, so the number of brands is said first and the rows second, always both. */
+export const brandCount = ({ rows, brands }: Pick<CategoryAudit, 'rows' | 'brands'>) =>
+  brands.length ? `상위 ${rows.length}개 이름 중 정부 공표가 있는 브랜드는 ${brands.length}곳` : `상위 ${rows.length}개 이름에서 정부 공표를 찾지 못했어요`;
+
 export function categoryPage(audit: CategoryAudit): Raw {
-  const { name, key, rows, withNotices, withoutNotices, weekStart } = audit;
+  const { name, key, rows, withNotices, withoutNotices, sameProduct, brands, weekStart } = audit;
   const source = genrankSource(genrankCategory(key), `GenRank ${name}`, weekStart);
+  const others = withNotices.length - sameProduct.length;
   return html`
 <section class="sheet">
   <p class="crumb"><a href="/">대조하기</a> / 카테고리</p>
-  <h1>${name}: AI 추천 상위 ${withNotices.length ? html`<span class="whole">${rows.length}개 중 ${withNotices.length}개는</span> 정부 공표가 있는 브랜드예요` : html`${rows.length}개의 브랜드에서 정부 공표를 찾지 못했어요`}</h1>
+  <h1>${name}: AI 추천 ${brandCount(audit)}</h1>
+  <p class="lede">${
+    brands.length
+      ? html`${brands.slice(0, 6).join(', ')}${brands.length > 6 ? ` 외 ${brands.length - 6}곳` : ''}. 순위 ${rows.length}줄 가운데 ${withNotices.length}줄이 이 ${brands.length}곳의 이름이고, 공표에 <strong>제품 이름까지 있는 줄은 ${sameProduct.length}줄</strong>${others ? `, 나머지 ${others}줄은 같은 브랜드의 다른 제품이나 브랜드 이름이에요.` : '이에요.'}`
+      : '2024년 이후 공표에서 이 이름들의 브랜드를 찾지 못했어요. 안전하다는 보증은 아니에요.'
+  }</p>
   <dl class="versus">
-    <div><dt>AI 답변 원문 속 리콜 언급</dt><dd><strong class="num">${audit.answersWithRecallWords}</strong><span>답변 ${audit.answers}건 중</span></dd></div>
-    <div><dt>같은 브랜드의 정부 공표</dt><dd><strong class="num found">${audit.notices}</strong><span>브랜드 ${new Set(withNotices.map((row) => row.match.slug)).size}곳, 겹치는 공표는 한 번만</span></dd></div>
+    <div><dt>리콜을 말한 AI 답변</dt><dd><strong class="num">${audit.answersWithRecallWords}</strong><span>${outOf(audit.answersWithRecallWords, audit.answers)}</span></dd></div>
+    <div><dt>브랜드 ${brands.length}곳의 정부 공표</dt><dd><strong class="num">${audit.notices}</strong><span>같은 공표는 한 번만 셌어요</span></dd></div>
   </dl>
   <p>${source}</p>
   ${audit.answersResult ? genrankNotice(audit.answersResult) : null}
@@ -75,16 +91,17 @@ export function categoryPage(audit: CategoryAudit): Raw {
 </section>
 <section aria-labelledby="ranked-title">
   <h2 id="ranked-title">추천 순위대로 대조한 표</h2>
+  <p>붉은 도장은 공표에 그 제품 이름이 있을 때만 찍어요. 같은 브랜드의 다른 제품에 나온 공표는 회색으로 품목을 적어요.</p>
   <div class="table-wrap"><table class="ledger audit">
-    <thead><tr><th scope="col">AI 추천</th><th scope="col">브랜드·제품</th><th scope="col">브랜드의 정부 공표</th><th scope="col">AI 답변의 리콜 언급</th><th scope="col">출처·측정 주</th></tr></thead>
+    <thead><tr><th scope="col">AI 추천</th><th scope="col">브랜드·제품</th><th scope="col">정부 공표</th><th scope="col">AI 답변의 리콜 언급</th><th scope="col">출처·측정 주</th></tr></thead>
     <tbody>${rows.map((row) => auditRow(row, weekStart))}</tbody>
   </table></div>
 </section>
 ${
   withoutNotices.length
     ? html`<section aria-labelledby="clear-title">
-  <h2 id="clear-title">공표 이력 0건인 같은 카테고리 브랜드</h2>
-  <p>AI 추천 상위 브랜드 가운데 2024년 이후 스냅샷에 공표가 없는 곳이에요. 안전 보증이 아니라 비교를 시작할 목록이에요.</p>
+  <h2 id="clear-title">이 표에서 공표를 찾지 못한 같은 카테고리 브랜드</h2>
+  <p>2024년 이후 공표와 이름을 맞춰 봐도 나오지 않은 곳이에요. 안전 보증이 아니라 비교를 시작할 목록이에요.</p>
   ${alternatives(withoutNotices, weekStart)}
 </section>`
     : null
@@ -104,18 +121,12 @@ ${
 }`;
 }
 
-/** GenRank often ranks a single product, while a brand's notices cover all of its products. */
-const sameProductNote = (match: BrandMatch): Raw | null =>
-  match.sameProduct[0]
-    ? html`<span class="aside">이 중 ${match.product} 이름이 적힌 공표 ${match.sameProduct.length}건, 최근 <a href="/recall/${match.sameProduct[0].id}">${dotted(match.sameProduct[0].published_date)}</a></span>`
-    : null;
-
 function auditRow({ rank, match, naming, warning }: AuditRow, week: string | null): Raw {
-  const count = match.notices.length;
+  const latest = match.sameProduct[0] ?? match.notices[0] ?? match.elsewhere[0];
   return html`<tr>
     <td class="num rank" data-label="AI 추천">${rank.rank}위</td>
     <th scope="row"><a href="${brandHref(match, rank.slug, rank.id)}">${rank.name}</a></th>
-    <td data-label="브랜드의 정부 공표"><span class="num ${count ? 'found' : 'clear'}">${count}건</span>${count ? html`<span class="aside">${typeSummary(match.notices)}</span>` : null}${sameProductNote(match)}${match.elsewhere.length ? html`<span class="aside">다른 품목 공표 ${match.elsewhere.length}건</span>` : null}${match.mentions.length ? html`<span class="aside">제품명에만 이름이 나온 ${match.mentions.length}건은 뺐어요</span>` : null}</td>
+    <td data-label="정부 공표">${inks(match)}${latest ? html`<span class="aside">${match.sameProduct.length ? '최근 일치' : '최근'} <a href="/recall/${latest.id}">${dotted(latest.published_date)} ${shorten(latest.product_name, 26)}</a></span>` : null}</td>
     <td class="num" data-label="AI 답변의 리콜 언급">${naming.length ? `${naming.length}건 중 ${warning.length}건` : '답변에 없음'}</td>
     <td data-label="출처">${genrankBrandSource(rank.slug, rank.name, week)}</td>
   </tr>`;
@@ -125,7 +136,7 @@ export const alternatives = (rows: AuditRow[], week: string | null) => html`
   <ul class="alternatives">${rows.slice(0, 6).map(
     ({ rank, match }) => html`<li>
       <a class="alt-name" href="${brandHref(match, rank.slug, rank.id)}">${rank.name}</a>
-      <span class="clear num">공표 0건</span>
+      <span class="clear">이 표에서 찾지 못함</span>
       <span class="num">AI 추천 ${rank.rank}위</span>
       ${genrankBrandSource(rank.slug, rank.name, week)}</li>`,
   )}</ul>`;
@@ -133,8 +144,8 @@ export const alternatives = (rows: AuditRow[], week: string | null) => html`
 export const otherBrands = (others: OtherBrands | null): Raw | null =>
   others?.rows.length
     ? html`<section aria-labelledby="others-title">
-  <h2 id="others-title">${others.categoryName}에서 공표 이력 0건인 브랜드</h2>
-  <p>같은 카테고리에서 AI가 추천한 브랜드 중 스냅샷에 공표가 없는 곳이에요.</p>
+  <h2 id="others-title">${others.categoryName}에서 공표를 찾지 못한 브랜드</h2>
+  <p>같은 카테고리에서 AI가 추천했고, 2024년 이후 공표와 이름을 맞춰 봐도 나오지 않은 곳이에요. 안전 보증은 아니에요.</p>
   ${alternatives(others.rows, others.week)}
 </section>`
     : null;
@@ -172,6 +183,7 @@ export interface RankedProduct {
   key: string;
   category: string;
   rank: RankingRow;
+  match: BrandMatch;
   week: string | null;
 }
 
@@ -189,10 +201,13 @@ export interface BrandView {
   week: string | null;
   model: string;
   hit: { record: RecallRecord; check: ModelCheck } | null;
+  /** Public address of this page and the day the notices were collected, for the sentences people send on. */
+  url: string;
+  noticesAt: string;
 }
 
 export function brandPage(view: BrandView): Raw {
-  const { label, slug, entry, entity, homes, products, others, week, model, hit } = view;
+  const { label, slug, entry, entity, homes, products, others, week, model, hit, url, noticesAt } = view;
   const notices = entry?.notices ?? [];
   const mentions = entry?.mentions ?? [];
   const overview = entity?.ok ? entity.data : null;
@@ -204,7 +219,7 @@ export function brandPage(view: BrandView): Raw {
   <p class="crumb"><a href="/">대조하기</a> / 브랜드</p>
   <div class="sheet-head">
     <h1>${label} 정부 공표 ${notices.length}건</h1>
-    ${stamp(notices.length)}
+    ${hit?.check.verdict === 'exact' ? stamp('same', '제품·모델', '번호 일치') : notices.length ? stamp('brand', '브랜드 공표', `${notices.length}건`) : stamp('clear', '이 표에서', '미발견')}
   </div>
   <p>${
     notices.length
@@ -216,7 +231,7 @@ export function brandPage(view: BrandView): Raw {
   ${
     products.length || homes.length
       ? html`<ul class="ranks">${products.map(
-          ({ key, category: name, rank, week: measured }) => html`<li><a href="/category/${key}">${name}</a> <strong class="num">AI 추천 ${rank.rank}위</strong> ${rank.name}${genrankBrandSource(rank.slug, rank.name, measured)}</li>`,
+          ({ key, category: name, rank, match, week: measured }) => html`<li><a href="/category/${key}">${name}</a> <strong class="num">AI 추천 ${rank.rank}위</strong> ${rank.name} ${inks(match)}${genrankBrandSource(rank.slug, rank.name, measured)}</li>`,
         )}${homes.filter(({ key }) => !products.some((product) => product.key === key)).slice(0, 4 - products.length).map(
           (ranked) => html`<li>${ranked.name_ko ?? ranked.key} <strong class="num">AI 추천 ${ranked.rank}위</strong>${genrankSource(genrankCategory(ranked.key), `GenRank ${ranked.name_ko ?? ranked.key}`, week)}</li>`,
         )}</ul>`
@@ -244,6 +259,13 @@ ${
     : null
 }
 <section class="keep-row"><p>${label} 제품이 집에 있나요? 넣어 두면 새 공표가 나왔는지 다음에 바로 알 수 있어요.</p>${keepButton({ brand: label, slug, model, category })}</section>
+<section aria-label="보내기">
+  ${shareRow({
+    url: model ? `${url}?model=${encodeURIComponent(model)}` : url,
+    share: familyText(label),
+    trade: tradeText([label, model].filter(Boolean).join(' '), { sameProduct: hit?.check.verdict === 'exact' ? [hit.record] : [], notices, elsewhere: [], wholeBrand: !model }, noticesAt),
+  })}
+</section>
 ${lead ? inquiry(lead, model) : null}
 ${
   mentions.length
@@ -257,7 +279,7 @@ ${
 ${otherBrands(others)}`;
 }
 
-export function recallPage(record: RecallRecord, model: string, check: ModelCheck | null, related: RecallRecord[], brand: BrandEntry | undefined, others: OtherBrands | null): Raw {
+export function recallPage(record: RecallRecord, model: string, check: ModelCheck | null, related: RecallRecord[], brand: BrandEntry | undefined, others: OtherBrands | null, sending: { url: string; noticesAt: string }): Raw {
   const who = holder(record);
   const fields: [string, Raw | string][] = [
     ['브랜드', record.brand_raw || '공표문에 표기 없음'],
@@ -273,7 +295,7 @@ export function recallPage(record: RecallRecord, model: string, check: ModelChec
   <p class="crumb"><a href="/">대조하기</a> / <a href="/category/${record.category}">${CATEGORY_LABEL[record.category]}</a></p>
   <div class="sheet-head">
     <h1>${titleOf(record)}</h1>
-    ${stamp(1)}
+    ${check?.verdict === 'exact' ? stamp('same', '제품·모델', '번호 일치') : stamp('same', '정부 공표', '이 제품')}
   </div>
   <dl class="fields">${fields.map(([key, value]) => html`<div><dt>${key}</dt><dd>${value}</dd></div>`)}</dl>
   <p><a class="button button-line" href="${record.official_url}" target="_blank" rel="noopener">${agencyOf(record)} 원문 열기${icon.out}</a></p>
@@ -293,7 +315,16 @@ export function recallPage(record: RecallRecord, model: string, check: ModelChec
     <ul class="codes">${[...record.model_numbers, ...record.barcodes].map((number) => html`<li class="code">${number}</li>`)}</ul>
   </details>
 </section>
-<section class="keep-row"><p>이 제품을 쓰고 있다면 보관함에 넣어 두세요.</p>${keepButton({ brand: who, slug: brand?.slug ?? '', model, category: record.category })}</section>
+<section class="keep-row"><p>이 제품을 쓰고 있다면 보관함에 넣어 두세요.</p>${keepButton({ brand: who, slug: brand?.slug ?? '', model, category: record.category, recall: record.id })}</section>
+<section aria-label="보내기">
+  ${shareRow({
+    url: model ? `${sending.url}?model=${encodeURIComponent(model)}` : sending.url,
+    share: familyText(titleOf(record, 30)),
+    trade: check && check.verdict !== 'too_short'
+      ? `${titleOf(record, 30)} ${model}, ${sending.noticesAt} 기준 ${check.verdict === 'none' ? '이 공표의 번호 목록에서 미발견' : '정부 공표 대상 번호와 일치, 제조번호 확인 필요'}(당일 기준 참고용 · 안전 보증 아님)`
+      : `${titleOf(record, 30)}, ${sending.noticesAt} 기준 정부 공표가 나온 제품, 라벨 번호 대조 필요(당일 기준 참고용 · 안전 보증 아님)`,
+  })}
+</section>
 ${inquiry(record, model)}
 ${
   brand
@@ -318,20 +349,38 @@ function makerRow(data: QuestionResultsResponse, products: Named[]): Raw {
   const [first] = products as [Named, ...Named[]];
   const { notices, brand } = first.match;
   // A notice on a model the answers name says more than a newer one on another model.
-  const exact = products.flatMap((product) => product.match.sameProduct);
+  const exact = [...new Set(products.flatMap((product) => product.match.sameProduct))];
   const shown = [...new Set([...exact, ...notices])].slice(0, 4);
   const about = products.map((product) => answersAbout([data], product, product.match));
   const naming = new Set(about.flatMap((each) => each.naming)).size;
   const warning = new Set(about.flatMap((each) => each.warning)).size;
-  const rest = products.length - 3;
   return html`<li>
-    <p class="gov-brand"><a href="${brandHref(first.match, first.slug, first.id)}">${brand}</a> <span class="num found">브랜드 공표 ${notices.length}건</span></p>
+    <p class="gov-brand"><a href="${brandHref(first.match, first.slug, first.id)}">${brand}</a> <span class="num">공표 ${notices.length}건</span></p>
+    <ul class="answer-stamps">${products.slice(0, 4).map((product) => html`<li><span class="stamp-for">${product.name}</span>${inks(product.match)}</li>`)}</ul>
     <ul class="gov-notices">${shown.map((record) => html`<li>${dotted(record.published_date)} <a href="/recall/${record.id}">${record.product_name}</a> ${typeTag(record)}
       <a class="record-link" href="${record.official_url}" target="_blank" rel="noopener">${agencyOf(record)} 원문${icon.out}</a></li>`)}</ul>
-    <p class="aside">답변 속 제품: ${products.slice(0, 3).map((product) => product.name).join(', ')}${rest > 0 ? ` 외 ${rest}개` : ''}</p>
+    ${products.length > 4 ? html`<p class="aside">답변 속 제품 ${products.length - 4}개가 더 있어요.</p>` : null}
     <p class="aside">이 브랜드를 말한 답변 ${naming}건 중 리콜 언급 ${warning}건</p>
     ${genrankBrandSource(first.slug, first.name, data.week_start)}
   </li>`;
+}
+
+/** On a phone the notices for an answer come right under it, before the next answer. */
+function underAnswer(answer: Answer, brands: Named[]): Raw {
+  const ids = new Set(answer.entities.map(({ id }) => id));
+  const named = brands.filter(({ id }) => ids.has(id));
+  const tied = named.filter(({ match }) => match.notices.length).sort((a, b) => b.match.sameProduct.length - a.match.sameProduct.length);
+  const rest = named.length - tied.length;
+  return html`<div class="under-answer">
+    <h4>이 답변에 나온 이름의 정부 공표</h4>
+    ${tied.length ? html`<ul class="answer-stamps">${tied.slice(0, 5).map(({ name, match }) => {
+      const notice = match.sameProduct[0] ?? match.notices[0];
+      return html`<li><span class="stamp-for">${name}</span>${inks(match)}${notice ? html`<a class="aside" href="/recall/${notice.id}">${dotted(notice.published_date)} ${shorten(notice.product_name, 30)}</a>` : null}</li>`;
+    })}</ul>` : null}
+    ${tied.length > 5 ? html`<p class="aside">공표가 있는 이름 ${tied.length - 5}개는 아래 기록에 모았어요.</p>` : null}
+    ${rest ? html`<p class="aside">${tied.length ? `나머지 ${rest}개 이름은` : `이름 ${rest}개 모두`} 이 표에서 공표 미발견</p>` : null}
+    ${named.length ? null : html`<p class="aside">이 답변에서는 제품이나 브랜드 이름을 찾지 못했어요.</p>`}
+  </div>`;
 }
 
 export function questionPage(data: QuestionResultsResponse, result: Result<unknown>, brands: Named[]): Raw {
@@ -348,7 +397,7 @@ export function questionPage(data: QuestionResultsResponse, result: Result<unkno
 <section class="sheet">
   <p class="crumb"><a href="/">대조하기</a> / ${categoryKey ? html`<a href="/category/${categoryKey}">카테고리</a>` : 'AI 답변'}</p>
   <h1>"${data.question.text}"</h1>
-  <p class="lede">AI 답변 ${answers.length}건 중 리콜을 말한 답변은 <strong class="num">${warned}건</strong>, 답변에 나온 ${brands.length}개 중 정부 공표가 있는 브랜드의 것은 <strong class="num found">${withNotices.length}개</strong>${makers.length ? `(${makers.length}개 브랜드)` : ''}예요.</p>
+  <p class="lede">AI 답변 중 리콜을 말한 답변은 <strong class="num">${outOf(warned, answers.length)}</strong>. ${makers.length ? html`답변에 나온 이름 ${brands.length}개 가운데 정부 공표가 있는 브랜드는 ${makers.length}곳(이름 ${withNotices.length}개)이고, 공표에 제품 이름까지 있는 것은 <strong>${withNotices.filter(({ match }) => match.sameProduct.length).length}개</strong>예요.` : `답변에 나온 이름 ${brands.length}개의 공표는 찾지 못했어요.`}</p>
   <p>${source}</p>
   ${data.question.status === 'retired' ? html`<div class="notice" role="status"><strong>GenRank가 측정을 마친 질문이에요</strong><p>마지막으로 측정한 답변을 보여 드려요.${data.question.replaced_by ? html` <a href="/question/${encodeURIComponent(data.question.replaced_by)}">이어서 측정하는 질문 보기</a>` : null}</p></div>` : null}
   ${genrankNotice(result)}
@@ -362,13 +411,14 @@ export function questionPage(data: QuestionResultsResponse, result: Result<unkno
       ${answerBody(answer.response_text)}
       <p class="aside">${recallWordsIn(answer.response_text).length ? `리콜 관련 표현: ${recallWordsIn(answer.response_text).join(', ')}` : '리콜 관련 표현 없음'}</p>
       ${genrankSource(genrankQuestion(data.question.slug), 'GenRank 답변 원문', answer.week_start)}
+      ${underAnswer(answer, brands)}
     </article>`) : html`<p>이번 주에 받은 답변이 없어요. GenRank 질문 원문에서 지난 측정을 확인하세요.</p>`}
   </section>
   <section aria-labelledby="gov-title">
     <h2 id="gov-title">정부가 공표한 기록</h2>
     ${makers.length ? html`<ul class="gov">${makers.map((products) => makerRow(data, products))}</ul>` : html`<p>답변에 나온 브랜드 가운데 2024년 이후 스냅샷에 공표가 있는 곳은 없어요.</p>`}
     ${without.length ? html`<h3 class="gov-rest">공표와 이어지지 않은 이름 ${without.length}개</h3>
-    <p class="aside">2024년 이후 스냅샷에서 같은 브랜드의 공표를 찾지 못했어요. 브랜드 없이 모델명만 적힌 이름은 눌러서 직접 대조하세요.</p>
+    <p class="aside">이 표에서 같은 브랜드의 공표를 찾지 못했어요. 브랜드 없이 모델명만 적힌 이름은 눌러서 직접 대조하세요.</p>
     <p class="aside">${without.map((brand, at) => html`${at ? ' · ' : ''}<a href="${brandHref(brand.match, brand.slug, brand.id)}">${brand.name}</a>`)}</p>` : null}
   </section>
 </div>`;

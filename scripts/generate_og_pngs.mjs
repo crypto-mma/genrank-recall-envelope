@@ -12,7 +12,10 @@ import { measured, snapshot } from '../src/genrank/snapshot.ts';
 import { BRAND_GROUPS } from '../src/recalls/brands.ts';
 import { buildIndex, recallWordsIn } from '../src/recalls/match.ts';
 import { CATEGORY_LABEL } from '../src/recalls/types.ts';
-import { FRONT_KEYS, PRESETS } from '../src/views/home.ts';
+import { FRONT_KEYS } from '../src/categories.ts';
+import { outOf } from '../src/stats.ts';
+import { PRESETS } from '../src/views/home.ts';
+import { latestWeek } from '../src/weeks.ts';
 import { escape } from '../src/views/html.ts';
 import { agencyOf, dotted, shorten } from '../src/views/parts.ts';
 
@@ -24,8 +27,10 @@ const count = (number) => `${number.toLocaleString('ko-KR')}건`;
 const total = count(records.length);
 const until = `${dotted(to)} 수집 기준`;
 const STAMP_TYPE = { voluntary: '자발적 시정', mandatory: '강제 회수', administrative: '행정처분' };
+// Red is for a recalled product. A brand that merely has notices gets the gray stamp, as on the site.
 const found = (big, small = '공표 확인') => ({ tone: 'found', small, big });
-const clear = { tone: 'clear', small: '공표 이력', big: '0건' };
+const brandOnly = (big, small = '브랜드 공표') => ({ tone: 'brand', small, big });
+const clear = { tone: 'clear', small: '이 표에서', big: '미발견' };
 const plain = { tone: 'plain', small: '정부 공표', big: total };
 
 const report = JSON.parse(await readFile(path.join(ROOT, 'bench', 'recall-match-report.json'), 'utf8'));
@@ -34,19 +39,23 @@ const client = new GenRankClient({
   store: { get: async () => null, put: async () => {} },
   snapshot: { read: measured, readAt: snapshot.read_at, outdated: () => false },
 });
+const { naming_a_brand_with_notices: naming } = report.recommendation_questions;
 const week = `GenRank ${dotted(snapshot.week_start)} 주`;
 const audits = [];
 for (const key of FRONT_KEYS) audits.push(await auditCategory(client, index, (await client.rankings(key)).data));
 
 const card = (file, title, evidence, stamp) => ({ file, title, evidence, stamp });
 const cards = [
-  card('page/home', ['결제 전, AI가 추천한 브랜드의', '정부 리콜·회수 기록 대조'], `AI 추천 브랜드 ${report.matched_brands}곳에서 공표 확인`, plain),
+  card('page/home', ['AI가 추천한 물건,', '정부 리콜 공표와 대조'], `공표 짚은 답변 ${outOf(naming.warned, naming.answers)}`, plain),
+  card('page/check', ['AI 답변 붙여넣으면', '문장마다 공표 도장'], '제품 일치 · 브랜드만 일치 · 미발견', plain),
+  card('page/box', ['우리 집 제품 점검표', '매주 월요일 다시 대조'], '로그인 없이 주소 하나로 가족과 함께', plain),
+  card('page/week', ['AI 추천과 정부 공표', '주간 대조 기록'], `${week} · 새 공표 ${latestWeek.new_notices.count}건`, plain),
   ...Object.entries(CATEGORY_LABEL).map(([key, label]) =>
-    card(`category/${key}`, [label, '정부 리콜·회수 공표'], `2024년부터 ${dotted(to)}까지`, found(count(records.filter((record) => record.category === key).length), '정부 공표')),
+    card(`category/${key}`, [label, '정부 리콜·회수 공표'], `2024년부터 ${dotted(to)}까지`, { ...plain, big: count(records.filter((record) => record.category === key).length) }),
   ),
   // Rankings change every week, so these cards say which week they count.
   ...audits.map((audit) =>
-    card(`category/${audit.key}`, [audit.name, 'AI 추천과 정부 공표'], `${week} · 상위 ${audit.rows.length}개 중 ${audit.withNotices.length}개`, audit.notices ? found(count(audit.notices), '브랜드 공표') : clear),
+    card(`category/${audit.key}`, [audit.name, 'AI 추천과 정부 공표'], `${week} · 공표 있는 브랜드 ${audit.brands.length}곳`, audit.sameProduct.length ? found(`${audit.sameProduct.length}개`, '제품 일치') : audit.notices ? brandOnly(count(audit.notices)) : clear),
   ),
   ...audits.flatMap((audit) => audit.questions).map((result) => {
     const answers = usableAnswers(result);
@@ -60,12 +69,12 @@ const cards = [
   ...BRAND_GROUPS.flatMap(({ key, label }) => {
     const notices = index.brands.get(key)?.notices ?? [];
     if (!notices.length) return [];
-    return card(`brand/${key}`, [label, '정부 리콜·회수 공표'], `최근 공표 ${dotted(notices[0].published_date)} · ${until}`, found(count(notices.length)));
+    return card(`brand/${key}`, [label, '정부 리콜·회수 공표'], `최근 공표 ${dotted(notices[0].published_date)} · ${until}`, brandOnly(count(notices.length)));
   }),
   ...Object.entries(STAMP_TYPE).map(([type, label]) =>
     card(`fallback/recall-${type}`, ['내 제품도 대상일까?', '모델명·제조번호 대조'], '공표 원문과 대상 번호를 함께 확인', found(label)),
   ),
-  card('fallback/brand-found', ['이 브랜드의', '정부 리콜·회수 공표'], '대상 모델과 제조번호를 원문과 함께 확인', found('공표 있음', '정부 공표')),
+  card('fallback/brand-found', ['이 브랜드의', '정부 리콜·회수 공표'], '대상 모델과 제조번호를 원문과 함께 확인', brandOnly('공표 있음', '정부 공표')),
   card('fallback/brand-clear', ['이 브랜드의', '정부 리콜·회수 이력'], `2024년 이후 공표 · ${until}`, clear),
   card('fallback/category', ['AI 추천 브랜드와', '정부 공표 대조'], `정부 공표 ${total}과 대조`, plain),
   card('fallback/question', ['AI가 한 말과', '정부 공표를 나란히'], `정부 공표 ${total}과 대조`, plain),
@@ -89,6 +98,7 @@ h1 span { display: block; width: max-content; }
 #stamp small { font-size: 32px; font-weight: 700; line-height: 1.2; }
 #stamp strong { font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
 .found { color: #B93824; background: #FDF2F0; }
+.brand { color: #57534E; background: #F4F1EA; }
 .clear { color: #1E6B47; background: #EFF7F2; }
 .plain { color: #18181B; background: #F7F4EC; }
 .bar { position: absolute; inset: auto 0 0; height: 82px; padding: 0 50px; display: flex; align-items: center; justify-content: space-between; border-top: 2px solid #18181B; font-size: 25px; font-weight: 600; color: #3F3A34; }

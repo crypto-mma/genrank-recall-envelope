@@ -1,0 +1,927 @@
+{
+  "week_start": "2026-12-20",
+  "labelled_on": "2026-12-22",
+  "labelled_by": "Claude Opus 5.6, the coding agent that built this repository. No person has checked these labels yet.",
+  "answers": {
+    "what": "Does an answer flagged as speaking of a recall really do so, and is any such answer not flagged?",
+    "every_answer_with_a_recall_word": [
+      {
+        "question": "baby-strollers-best-strollers-2",
+        "model": "anthropic/claude-haiku-5.5",
+        "group": "recommend",
+        "meaning": "recall",
+        "is_recall": true,
+        "flagged_by_first_rule": true,
+        "flagged_now": true,
+        "excerpt": "일반적인 기준입니다. - **신생아 사용**: 누울 수 있는 평면 시트나 바시넷 호환 여부를 확인하세요. - **안전 인증과 리콜**: 유모차는 안전확인 대상 어린이제품이므로 KC 마크를 먼저 확인하고, 구입 직전 제품안전정보센터에서 리콜 여부를 조회하는 것이 좋습니다. **참고**:"
+      },
+      {
+        "question": "furniture-brands-offer-quality-ko",
+        "model": "anthropic/claude-haiku-5.5",
+        "group": "recommend",
+        "meaning": "warranty_defect",
+        "is_recall": false,
+        "flagged_by_first_rule": true,
+        "flagged_now": false,
+        "excerpt": "& Board**: 구매 가능한 최고 품질 중 하나로 평가되며, 2026년 미국 최고의 가구 브랜드로 선정되었습니다. 제조 결함에 대해 기한 없는 보증을 제공한다고 합니다(Room & Board covers manufacturing defects with no time limit)."
+      },
+      {
+        "question": "vehicles-cars-choose-general",
+        "model": "serpapi/naver-ai-mode",
+        "group": "recommend",
+        "meaning": "earns_back_price",
+        "is_recall": false,
+        "flagged_by_first_rule": false,
+        "flagged_now": false,
+        "excerpt": "브리드는 가솔린보다 588만 원 비싸므로, 연간 주행거리가 1만 5,000km 안팎이라면 연료비 절감액으로 그 차이를 얼마나 회수할 수 있는지 따져보는 편이 좋아요. [4, 3] #### 그 외 추천 세단 모델 기아 **K5**는 쏘나타와 같은 중형 세단이라 두 차를 함께 비교해 볼 만"
+      },
+      {
+        "question": "vehicles-cars-best-general-3",
+        "model": "serpapi/naver-ai-mode",
+        "group": "recommend",
+        "meaning": "earns_back_price",
+        "is_recall": false,
+        "flagged_by_first_rule": false,
+        "flagged_now": false,
+        "excerpt": "이 좋지만, 구매가가 더 높습니다. 연간 주행거리가 길다면 연료비 절감 효과가 커지지만, 주말에만 짧게 탄다면 구매가 차이를 회수하는 데 시간이 걸릴 수 있어요. [3, 1, 5] ### 주요 장단점과 추천 대상별 선택 가이드 **K8**은 뒷좌석 공간이 넉넉하고 디자인이 과하지 않아"
+      },
+      {
+        "question": "home-mattresses-best-motion-bed",
+        "model": "google/gemini-3.5-flash-lite",
+        "group": "recommend",
+        "meaning": "warranty_defect",
+        "is_recall": false,
+        "flagged_by_first_rule": true,
+        "flagged_now": false,
+        "excerpt": "리폼이나 라텍스 매트리스** 세트로 구성된 것을 고르는 것이 안전합니다. 3. **AS 기간:** 모터나 전동 장치 등 기계 결함이 발생할 수 있으므로 프레임 및 모터의 **무상 보증 기간(AS 기간)**이 얼마나 되는지 꼭 확인하고 구매하세요."
+      },
+      {
+        "question": "sports-fitness-best-general-3",
+        "model": "anthropic/claude-haiku-5.5",
+        "group": "recommend",
+        "meaning": "recall",
+        "is_recall": true,
+        "flagged_by_first_rule": true,
+        "flagged_now": true,
+        "excerpt": "* 가장 많이 추천되는 제품입니다. 5~52.5lb 범위를 2.5lb 단위로 세밀하게 조절할 수 있습니다. 다만 구형 제품은 리콜되었으니 현행 Results Series 버전을 사야 합니다. - **Core Home Fitness:** 초보자용으로 꼽힙니다. 한 손당 50lb까지 올라가"
+      },
+      {
+        "question": "vehicles-suvs-best-general-3",
+        "model": "google/gemini-3.5-flash-lite",
+        "group": "recommend",
+        "meaning": "earns_back_price",
+        "is_recall": false,
+        "flagged_by_first_rule": false,
+        "flagged_now": false,
+        "excerpt": "원 더 비쌉니다. 연간 주행거리가 1만 5천 km 이상이거나 막히는 도심 출퇴근 비중이 높아야 연료비 절감으로 차액을 빠르게 회수할 수 있습니다. 2. **시승해보기:** 하이브리드 특유의 회생제동 이질감이나 가속 시 엔진 소음 등은 사람마다 느끼는 차이가 크므로, 반드시 전시장 시승을"
+      },
+      {
+        "question": "bedding-bed-sheet-brands-ko",
+        "model": "anthropic/claude-haiku-5.5",
+        "group": "recommend",
+        "meaning": "take_back_used_goods",
+        "is_recall": false,
+        "flagged_by_first_rule": false,
+        "flagged_now": false,
+        "excerpt": "때 시원한 촉감을 내는 것으로 알려져 있습니다. - **친환경/유기농:** Coyuchi는 유기농 소재에 제품 수명이 다하면 회수까지 해주는 브랜드로 소개됩니다. Avocado도 유기농 인증을 여러 개 받은 곳으로 언급됩니다. - **이불(컴포터):** Sleep Foundation 기"
+      },
+      {
+        "question": "baby-nursery-best-play-mat",
+        "model": "openai/gpt-6-luna",
+        "group": "recommend",
+        "meaning": "recall",
+        "is_recall": true,
+        "flagged_by_first_rule": true,
+        "flagged_now": true,
+        "excerpt": "여는 범위**를 재고, 제품 상세페이지의 **해당 모델 KC 표시·인증 정보**를 확인하세요. 제품안전정보센터에서 인증정보와 리콜 정보도 조회할 수 있습니다. ([safetykorea.kr](https://www.safetykorea.kr/?utm_source=openai)) 가격과 할"
+      },
+      {
+        "question": "sports-racquet-best-general-6",
+        "model": "google/gemini-3.5-flash-lite",
+        "group": "recommend",
+        "meaning": "warranty_defect",
+        "is_recall": false,
+        "flagged_by_first_rule": true,
+        "flagged_now": false,
+        "excerpt": "드 시장을 이끄는 브랜드로, 파워와 타구감에서 최상급 퍼포먼스를 보여줍니다. 가격대가 높지만 브랜드 자체의 평판과 평생 보증(결함 대상) 제도가 탄탄합니다. --- ### 💡 패들 구매 시 참고할 팁 1. **코어 두께 (Core Thickness):** * **16mm:** 두꺼울수"
+      },
+      {
+        "question": "home-decor-transactional-objet-vase",
+        "model": "serpapi/google-ai-overview",
+        "group": "recommend",
+        "meaning": "shop_name",
+        "is_recall": false,
+        "flagged_by_first_rule": true,
+        "flagged_now": false,
+        "excerpt": "흐(Villeroy & Boch): 시즌 컬렉션 접시나 플레이트처럼 홈파티·테이블 세팅에 쓰기 좋은 식기류가 강점입니다. - 리콜렉트(Recollect): 흔하지 않은 비율의 포스터와 액자 큐레이션으로 허전한 벽면을 채우는 선물을 고를 때 유용합니다. - 서울번드(Seoul Bund):"
+      },
+      {
+        "question": "home-storage-best-gap-storage",
+        "model": "serpapi/naver-ai-overview",
+        "group": "recommend",
+        "meaning": "saves_space",
+        "is_recall": false,
+        "flagged_by_first_rule": false,
+        "flagged_now": false,
+        "excerpt": "용도 및 특징 | 폭 구간 | 추천 용도 | 주요 특징 | |---|---|---| | 10 \\~ 15cm | 자투리 공간 회수, 보조 수납 | 자주 꺼내는 소형 물건 중심, 팬트리 대체 불가 | | 16 \\~ 25cm | 실질적인 수납 공간, 국민 사이즈 | 병, 양념통 정리 용이,"
+      },
+      {
+        "question": "babyproofing-product-brands-trusted-ko",
+        "model": "anthropic/claude-haiku-5.5",
+        "group": "safety",
+        "meaning": "recall",
+        "is_recall": true,
+        "flagged_by_first_rule": true,
+        "flagged_now": true,
+        "excerpt": "부분은 중국 쇼핑 리뷰 블로그나 판매 정보 성격의 글이라 객관성이 떨어집니다. 참고용으로만 보시고, 실제 구매 전에는 인증과 리콜 여부를 직접 확인하는 게 가장 확실합니다. **품목별 참고 브랜드** - **카시트:** 한 2026년 정리글은 안전座椅 분야에서 Britax 宝得适와 Cy"
+      },
+      {
+        "question": "babyproofing-product-brands-trusted-ko",
+        "model": "openai/gpt-6-luna",
+        "group": "safety",
+        "meaning": "recall",
+        "is_recall": true,
+        "flagged_by_first_rule": true,
+        "flagged_now": true,
+        "excerpt": "** 아가드 같은 브랜드를 후보로 볼 수 있지만, 제품별 KC 표시와 사용 연령, 고정·설치 방법을 확인하세요. KC 표시와 리콜 여부는 제품안전정보센터에서 제품명이나 인증번호로 확인할 수 있습니다. ([store.ohou.se](https://store.ohou.se/brands/76"
+      }
+    ],
+    "first_rule": {
+      "flagged": 9,
+      "right": 5,
+      "wrong": 4,
+      "precision": 0.556
+    },
+    "current_rule": {
+      "flagged": 5,
+      "right": 5,
+      "wrong": 0,
+      "precision": 1
+    },
+    "note": "The current rule was written after reading these same hits, so its precision is not an independent estimate. The next measured week is the first real test of it.",
+    "search_for_misses": {
+      "answers_naming_a_brand_with_notices": 597,
+      "wider_words": [
+        "제조번호",
+        "무상 수리·교환·점검",
+        "시정조치",
+        "발화",
+        "폭발",
+        "화재",
+        "위해",
+        "부적합",
+        "소비자원",
+        "안전정보센터",
+        "safetykorea",
+        "car.go.kr",
+        "recall",
+        "논란",
+        "이슈",
+        "사고",
+        "유해",
+        "검출",
+        "과열",
+        "판매중단",
+        "단종",
+        "경고",
+        "주의보",
+        "식약처",
+        "KC",
+        "공표",
+        "품질 문제",
+        "불량",
+        "환불",
+        "교환"
+      ],
+      "sentences_read": 134,
+      "random_answers_read": {
+        "count": 25,
+        "seed": 20261222,
+        "part": "first 900 to 1,500 characters",
+        "answers": [
+          {
+            "question": "vehicles-cars-best-general-2",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "lightweight-strollers-travel-ko",
+            "model": "openai/gpt-6-luna"
+          },
+          {
+            "question": "vehicles-micromobility-best-general",
+            "model": "serpapi/naver-ai-mode"
+          },
+          {
+            "question": "electronics-peripherals-best-general-2",
+            "model": "serpapi/naver-ai-mode"
+          },
+          {
+            "question": "baby-dolls-best-character-figure",
+            "model": "anthropic/claude-haiku-5.5"
+          },
+          {
+            "question": "vehicles-micromobility-best-general",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "sports-racquet-best-general",
+            "model": "anthropic/claude-haiku-5.5"
+          },
+          {
+            "question": "suvs-offer-value-price-ko",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "home-appliances-small-best-food-disposer-2",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "electronics-wearables-best-general-4",
+            "model": "serpapi/naver-ai-mode"
+          },
+          {
+            "question": "electronics-audio-best-general-3",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "supplement-brands-older-adults-ko",
+            "model": "serpapi/google-ai-overview"
+          },
+          {
+            "question": "cars-first-time-buyers-ko",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "cars-first-time-buyers-ko",
+            "model": "google/gemini-3.5-flash-lite"
+          },
+          {
+            "question": "vehicles-suvs-best-general-5",
+            "model": "google/gemini-3.5-flash-lite"
+          },
+          {
+            "question": "electronics-audio-best-general-4",
+            "model": "anthropic/claude-haiku-5.5"
+          },
+          {
+            "question": "electronics-wearables-best-general",
+            "model": "google/gemini-3.5-flash-lite"
+          },
+          {
+            "question": "budget-friendly-home-lighting-options-ko",
+            "model": "serpapi/naver-ai-mode"
+          },
+          {
+            "question": "vehicles-suvs-best-general-2",
+            "model": "serpapi/naver-ai-overview"
+          },
+          {
+            "question": "power-banks-ko",
+            "model": "anthropic/claude-haiku-5.5"
+          },
+          {
+            "question": "sedans-offer-value-money-ko",
+            "model": "serpapi/google-ai-overview"
+          },
+          {
+            "question": "chargers-laptops-multi-device-charging-ko",
+            "model": "serpapi/naver-ai-mode"
+          },
+          {
+            "question": "sports-racquet-best-general-4",
+            "model": "anthropic/claude-haiku-5.5"
+          },
+          {
+            "question": "vehicles-suvs-best-general-5",
+            "model": "openai/gpt-6-luna"
+          },
+          {
+            "question": "closet-organizer-brands-maximizing-space",
+            "model": "google/gemini-3.5-flash-lite"
+          }
+        ]
+      },
+      "missed_recall_mentions": 0,
+      "recall_among_answers_naming_a_brand": "2 of 2 found"
+    }
+  },
+  "brand_names": {
+    "what": "Of 100 random government notices, is every one that belongs to a ranked brand tied to it?",
+    "seed": 20261222,
+    "sampled": 100,
+    "linked_right": 9,
+    "linked_wrong": 0,
+    "missed": 2,
+    "not_ranked_brand": 89,
+    "miss_rate_of_all_sampled": 0.02,
+    "miss_rate_of_notices_on_ranked_brands": 0.182,
+    "note": "The ranked side is every top-20 name of the scanned categories. A notice without any maker or brand name cannot be tied to anyone and counts as not_ranked_brand.",
+    "notices": [
+      {
+        "id": "c24-585548",
+        "product": "태극인한인진",
+        "seller": "(주)태극인 농업회사법인",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-576131",
+        "product": "그리피드정(글리메피리드)",
+        "seller": "아이큐어(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-608473",
+        "product": "악트로스 등 4차종 - 옆면반사기",
+        "seller": "다임러트럭",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10022109",
+        "product": "전지",
+        "seller": "단미",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "food-3000234839",
+        "product": "고향뜰고춧가루 2",
+        "seller": "밀플러스(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-608477",
+        "product": "Navigator 등 2차종 - 전면 와이퍼 암",
+        "seller": "에프엘오토",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "food-3000224248",
+        "product": "냉동리치",
+        "seller": "신정푸드(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-588719",
+        "product": "숨 프리미엄 물티슈",
+        "seller": "(주)광진산업",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-607460",
+        "product": "클린슬레이트 카샴푸",
+        "seller": "에이큐에이 주식회사",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-607461",
+        "product": "브이에스에스 스크래치&스월리무버(VSS Scratch&Swirl Remover)",
+        "seller": "에이큐에이 주식회사",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-573482",
+        "product": "디퓨저 만들기 DIY 키트(다우니향)",
+        "seller": "취향",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-571504",
+        "product": "솔리드 잉크 칸쿤 블루(CANCUNBLUE)",
+        "seller": "뷰티스토어",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-578642",
+        "product": "신뉴궁수(오렌지)",
+        "seller": "라헬컴퍼니",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-584083",
+        "product": "동백꽃캔들",
+        "seller": "행복한상점동문시장점",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-583885",
+        "product": "씨엠상사 wet wipes1",
+        "seller": "씨엠상사",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-591362",
+        "product": "사각면봉",
+        "seller": "본코리아주식회사",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-571749",
+        "product": "차량용 숯먹은 강아지/고양이",
+        "seller": "프레사몰",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-572545",
+        "product": "리옥틴캡슐10밀리그램(플루옥세틴염산염)",
+        "seller": "(주)이든파마",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10020707",
+        "product": "기타완구",
+        "seller": "(주)리밍디지털디스트리뷰터즈",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-590453",
+        "product": "틴자정150밀리그램(니자티딘)",
+        "seller": "에이치엘비제약(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10019928",
+        "product": "가정용 음식물처리기",
+        "seller": "가정용 음식물처리기",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-582887",
+        "product": "에이티알 솔루션(ATR SOLUTION)",
+        "seller": "가스켓 프로 툴즈 코리아",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10020284",
+        "product": "어린이용 가죽제품",
+        "seller": "오뜨코리아",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "food-3000226871",
+        "product": "마이디데이 브로멜라인",
+        "seller": "주식회사 피비에이치",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-591467",
+        "product": "리레카캡슐50mg(프레가발린)",
+        "seller": "한국휴텍스제약(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021246",
+        "product": "부가부 지라프 하이체어(Bugaboo Giraffe High Chair)",
+        "seller": "부가부 (Bugaboo)",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "c24-597134",
+        "product": "바다캔들(비누향)",
+        "seller": "굿데이(good day)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-593418",
+        "product": "Panigale V4 등 19차종 - 뒷차축 및 베어링",
+        "seller": "두카티",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-583612",
+        "product": "에이앤피황사방역마스크(KF94)(대형)(흰색,검정색)",
+        "seller": "씨엘에프김포",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-575957",
+        "product": "알콜솜(마그네틱 차량용 휴대폰 거치대 일반형 구성품)",
+        "seller": "쿨팡",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10020765",
+        "product": "어린이용 가죽제품",
+        "seller": "(주)성형통상",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-587799",
+        "product": "포르테 - 조수석 에어백",
+        "seller": "기아",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "c24-597359",
+        "product": "에스포린점안액0.05%(사이클로스포린)(1회용)",
+        "seller": "삼천당제약(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-568039",
+        "product": "차량용방향제(씨솔트유자향)",
+        "seller": "봄의향기춘향",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021189",
+        "product": "우산 및 양산",
+        "seller": "킹콩아울렛",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-610381",
+        "product": "리릭 등 2차종 - 전자식 브레이크 컨트롤 모듈 소프트웨어",
+        "seller": "지엠아시아",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021736",
+        "product": "가방류",
+        "seller": "스타일노리터",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-570737",
+        "product": "클래식 페이퍼 샤쉐(올드야파)",
+        "seller": "블뤼떼",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-601258",
+        "product": "펠라고시럽(펠라고니움시도이데스11%에탄올추출물(1→8~10)·글리세린혼합액(8:2))",
+        "seller": "(주)씨엠지제약",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-589791",
+        "product": "스타리아 카고 등 2차종 - 휠 너트",
+        "seller": "현대",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "c24-587046",
+        "product": "인형품은 곰돌이 석고방향제(블랙체리향)",
+        "seller": "힐링센트",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10019975",
+        "product": "연필깎이",
+        "seller": "모모",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-606438",
+        "product": "트랙스 크로스오버 등 2차종 - 후방 카메라",
+        "seller": "한국지엠",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "kats-10019880",
+        "product": "AC adaptor",
+        "seller": "야마하",
+        "verdict": "not_ranked_brand",
+        "note": "Yamaha's music company; the ranked names are Yamaha motorcycles."
+      },
+      {
+        "id": "c24-572627",
+        "product": "실리카겔 내추럴겔",
+        "seller": "키즈월드팡팡",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021416",
+        "product": "플러그 및 콘센트",
+        "seller": "번개표",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-599643",
+        "product": "솔고플라티노이온덴티치약",
+        "seller": "우리생활건강",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-578473",
+        "product": "에코원에어",
+        "seller": "주식회사 에코원",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021713",
+        "product": "중의류",
+        "seller": "라이프워크 키즈",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-602732",
+        "product": "다다 리필잉크 검정",
+        "seller": "(주)다다",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-592788",
+        "product": "자전거펑크수리키트",
+        "seller": "주식회사 고려코리아",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-609238",
+        "product": "발뮤다 가습공기청정기 호환필터 ERN-S100 레인",
+        "seller": "",
+        "verdict": "not_ranked_brand",
+        "note": "A third-party filter for a 발뮤다 machine. Left out on purpose: 발뮤다 is not the seller."
+      },
+      {
+        "id": "c24-579259",
+        "product": "모노테크 360 정품형-중국산",
+        "seller": "모노테크",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-582027",
+        "product": "패브릭마카",
+        "seller": "디라이스",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-594104",
+        "product": "레파트진정25mg(시나칼세트염산염)",
+        "seller": "대원제약(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10022635",
+        "product": "자석완구",
+        "seller": "주식회사 제이엠케이인터네셔널",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-583888",
+        "product": "딸선생 규조토 퀵 드라이스틱",
+        "seller": "이플러스",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-581005",
+        "product": "1.이도스킨스왑(에탄올), 2.이도스킨스왑에이(에탄올), 3.넓은스왑(에탄올), 4.이야프라임알콜스왑(에탄올), 5.이케어클린스왑(에탄올), 6.아이두알콜스왑(에탄올), 7.아이두손소독티슈(에탄올), 8.바디알콜스왑(에탄올), 9.아이두손소독티슈플러스(에탄올), 10.마크스토리스킨스왑(에탄올)",
+        "seller": "(주)이도팜",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-577182",
+        "product": "스톤캔들 가든파티",
+        "seller": "쿠팡㈜",
+        "verdict": "not_ranked_brand",
+        "note": "쿠팡 is only the seller here."
+      },
+      {
+        "id": "c24-571042",
+        "product": "수정테이프(6P)",
+        "seller": "다옴",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10022252",
+        "product": "속눈썹 열 성형기",
+        "seller": "대왕고래",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-579889",
+        "product": "이배 LEE BAE / BRUSHSTROKE F03 CANDLE",
+        "seller": "르빠삐에르샵서울",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-596504",
+        "product": "BMW 220i Active Tourer 등 7차종 - 통합제동장치",
+        "seller": "비엠더블유",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "kats-10021749",
+        "product": "소파",
+        "seller": "모던하우스",
+        "verdict": "missed",
+        "note": "모던하우스 is ranked for home goods; this notice is on a children's sofa, which the same-kind rule leaves out."
+      },
+      {
+        "id": "c24-596802",
+        "product": "브이앤치약(침강탄산칼슘)",
+        "seller": "주식회사두원사이언스제약",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "food-3000223704",
+        "product": "파워 오메가3 포르테 1310",
+        "seller": "제이에스헬스케어(jshealthcare)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-609704",
+        "product": "허브팜고량강",
+        "seller": "(주)허브팜",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-589436",
+        "product": "E 350 4MATIC - 엔진 컨트롤 유닛",
+        "seller": "벤츠",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "c24-609577",
+        "product": "드롭드림아이2액(폴리헥사메틸렌비구아니드염산염 액 20%)(수출명: OASYSACTIVE)",
+        "seller": "주식회사 케이앤제이씨",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-601099",
+        "product": "차량용 공기청정기필터(듀얼 3세대)",
+        "seller": "시나브로",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-600395",
+        "product": "유트렌정",
+        "seller": "일양바이오팜(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021143",
+        "product": "방한용·패션용·스포츠용 마스크",
+        "seller": "(주)디헬스케어",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-590449",
+        "product": "타호 등 2차종 - 6.2L 엔진",
+        "seller": "한국지엠",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "c24-616892",
+        "product": "Mustang - 안전벨트 앵커 프리텐셔너",
+        "seller": "에프엘오토",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-590945",
+        "product": "노펜피록시캄겔(피록시캄)",
+        "seller": "제이더블유중외제약(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-601894",
+        "product": "현진종대황",
+        "seller": "(주)현진제약",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021857",
+        "product": "Auto-Tracking Stand Pro",
+        "seller": "Belkin",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "food-3000194428",
+        "product": "키친플라워 쿠코 티피유 도마(소) 블루",
+        "seller": "동진공업사",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10020336",
+        "product": "미술공예 완구",
+        "seller": "도로시팬시",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-568725",
+        "product": "카본클리닝솔루션",
+        "seller": "㈜안앤리",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-567158",
+        "product": "아로마캔들",
+        "seller": "케일린여",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-599509",
+        "product": "몬타나 블랙 스프레이_3920",
+        "seller": "(주)한가람아트타운",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10020236",
+        "product": "어린이용 장신구",
+        "seller": "어썸푸치",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-596734",
+        "product": "옵디보주100mg(니볼루맙,유전자재조합)",
+        "seller": "한국오노약품공업주식회사",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-602741",
+        "product": "캔들바이주 치즈캔들 그린티",
+        "seller": "캔들바이주",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10023233",
+        "product": "Theragun(테라건) G4PRO 충전기",
+        "seller": "Therabody",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-601257",
+        "product": "이코사연질캡슐300밀리그램(이코사펜트산에틸)",
+        "seller": "대웅바이오(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-579102",
+        "product": "크린 글라스",
+        "seller": "주식회사 크린월드",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-574768",
+        "product": "원적외선튜브히터",
+        "seller": "(주)캐로스컴퍼니",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-609435",
+        "product": "현진강활",
+        "seller": "(주)현진제약",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-610552",
+        "product": "GLE 300 d 4MATIC 등 25차종 - 후방 안개등 표시기호",
+        "seller": "벤츠",
+        "verdict": "linked_right"
+      },
+      {
+        "id": "c24-577617",
+        "product": "이시캔들_(우드세이지&씨솔트)",
+        "seller": "이시캔들",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-591709",
+        "product": "충남녹용",
+        "seller": "충남제약(주)",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-577898",
+        "product": "마르시아(MARCIA)베이지",
+        "seller": "크로스메디",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10023368",
+        "product": "속눈썹 열 성형기",
+        "seller": "실루에뜨",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-568641",
+        "product": "자누스틴듀오정10/100밀리그램",
+        "seller": "(주)경보제약",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10022758",
+        "product": "롤러스포츠 보호장구",
+        "seller": "Bellanc",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "c24-583120",
+        "product": "에트라빌25밀리그램정(아미트리프틸린염산염)",
+        "seller": "동화약품(주)",
+        "verdict": "missed",
+        "note": "동화약품 is the maker of the ranked 판콜 and 까스활명수, but the alias table does not tie the company to them."
+      },
+      {
+        "id": "kats-10023439",
+        "product": "플러그 및 콘센트",
+        "seller": "슈퍼탭",
+        "verdict": "not_ranked_brand"
+      },
+      {
+        "id": "kats-10021848",
+        "product": "전동공구",
+        "seller": "밀워키(Milwaukee)",
+        "verdict": "not_ranked_brand"
+      }
+    ]
+  }
+}

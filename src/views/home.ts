@@ -4,9 +4,15 @@ import type { CategoriesResponse, Category } from '../genrank/types.ts';
 import { matchBrand, recallCategoryOf, type RecallIndex, type SearchResult } from '../recalls/match.ts';
 import { CATEGORY_LABEL, type RecallCategory } from '../recalls/types.ts';
 import { html, type Raw } from './html.ts';
-import { DISCLAIMER, dotted, genrankNotice, genrankSource, icon, noticeRow, typeTag } from './parts.ts';
+import { latestWeek } from '../weeks.ts';
+import { FRONT_KEYS } from '../categories.ts';
+import { boxSection } from './box.ts';
+import { pasteForm, previewCard, type AnswerSource, type Checked } from './check.ts';
+import { evidenceStrip, methodSection } from './evidence.ts';
+import { DISCLAIMER, dotted, genrankNotice, genrankSource, icon, ink, inks, itemsOf, NOT_FOUND, noticeRow, typeTag } from './parts.ts';
 
-export const HEADLINE = '결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하세요.';
+export const HEADLINE = 'AI가 추천한 물건, 정부 리콜·회수 공표와 대조하세요';
+export const MOMENT = 'AI 추천을 받은 직후 · 집에 있거나 중고로 들인 물건의 번호 대조';
 
 /** Kept on one line in the headline; browsers would otherwise break at the dot. */
 const UNBROKEN = '리콜·회수';
@@ -18,16 +24,6 @@ export const PRESETS = [
   { id: 'kats-10021263', model: 'A1642', shown: 'A1642', name: '앤커 보조배터리', say: '가방 속 앤커 보조배터리' },
   { id: 'kats-10020829', model: 'YOYO3', shown: 'YOYO3', name: '스토케 요요3 유모차', say: '중고로 들인 스토케 유모차' },
   { id: 'food-3000204999', model: '2026-12-25', shown: '소비기한 2026.12.25', name: '메타그린 슬림업', say: '찬장 속 메타그린 슬림업' },
-];
-
-/** Shopping categories shown first, in the order people tend to check before paying. */
-export const FRONT_KEYS = [
-  'products-electronics-power',
-  'products-baby-strollers',
-  'products-vehicles-suvs',
-  'products-health-vitamins',
-  'products-home-bedding',
-  'products-beauty-suncare',
 ];
 
 export function frontCategories(categories: Category[]): Category[] {
@@ -46,8 +42,10 @@ export function home(options: {
   week: string | null;
   query: string;
   found: SearchResult | null;
+  /** One real answer, already checked, so the first HTML shows what the site does. */
+  preview: (Checked & { source: AnswerSource }) | null;
 }): Raw {
-  const { index, categories, week, query, found } = options;
+  const { index, categories, week, query, found, preview } = options;
   const { snapshot } = index;
   const presets = PRESETS.flatMap((preset) => {
     const record = index.byId.get(preset.id);
@@ -62,23 +60,31 @@ export function home(options: {
   );
   return html`
 <section class="desk">
-  <div class="desk-search">
-  <h1>${before}<span class="whole">${UNBROKEN}</span>${after}</h1>
-  <form class="envelope" action="/" method="get" role="search">
-    <svg class="flap" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 300 66 600 0" vector-effect="non-scaling-stroke"/></svg>
-    <p class="seal"><span>정부 공표</span><strong>${snapshot.records.length.toLocaleString('ko-KR')}건</strong></p>
+  <div class="desk-top">
+    <h1>${before}<span class="whole">${UNBROKEN}</span>${after}</h1>
+    <p class="moment">${MOMENT}</p>
+    ${evidenceStrip(latestWeek)}
+  </div>
+  ${found ? results(query, found) : null}
+  <div class="desk-search">${pasteForm(snapshot.records.length)}</div>
+  <div class="desk-side" data-check-result aria-live="polite">${preview ? previewCard(preview) : null}</div>
+</section>
+
+<section id="number" class="lookup" aria-labelledby="number-title">
+  <div>
+  <h2 id="number-title">라벨 번호로 바로 대조</h2>
+  <form class="checker" action="/" method="get" role="search">
     <label for="q">브랜드나 라벨의 모델명</label>
     <div class="field-row">
-      <input id="q" name="q" type="search" value="${query}" placeholder="예: 앤커, A1642" autocomplete="off" required minlength="2">
+      <input id="q" name="q" type="search" value="${query}" placeholder="앤커, A1642" autocomplete="off" required minlength="2">
       <button class="button button-ink" type="submit">대조하기</button>
       <button class="button button-line" type="button" data-scan="q">${icon.scan}라벨 스캔</button>
     </div>
     <p class="envelope-note">특정 모델·제조번호 공표 이력 확인 · 브랜드 전체 평가 아님</p>
   </form>
   </div>
-  ${found ? results(query, found) : null}
-  <div class="desk-presets">
-  <h2 class="presets-title">실제 공표로 바로 대조</h2>
+  <div>
+  <h2 class="presets-title">실제 공표로 해 보기</h2>
   <ol class="presets">
     ${presets.map(
       ({ record, model, shown, say }) => html`<li><a href="/recall/${record.id}?model=${encodeURIComponent(model)}">
@@ -99,7 +105,7 @@ export function home(options: {
   ${
     categories.ok
       ? html`<div class="table-wrap"><table class="ledger">
-    <thead><tr><th scope="col">카테고리</th><th scope="col">AI 추천 상위 3개와 그 브랜드의 공표</th><th scope="col">출처·측정 주</th></tr></thead>
+    <thead><tr><th scope="col">카테고리</th><th scope="col">AI 추천 상위 3개와 정부 공표</th><th scope="col">출처·측정 주</th></tr></thead>
     <tbody>${frontCategories(categories.data.categories).map((category) => categoryRow(index, category, week))}</tbody>
   </table></div>`
       : null
@@ -112,18 +118,9 @@ export function home(options: {
   </ul>
 </section>
 
-<section id="box" class="box" aria-labelledby="box-title">
-  <h2 id="box-title">내 집 보관함</h2>
-  <p>집에 있는 제품을 넣어 두면, 다시 열 때마다 새로 나온 공표가 있는지 대조해요. 이 브라우저에만 저장돼요.</p>
-  <ul class="kept" data-box></ul>
-  <form class="field-row" data-box-form>
-    <label class="visually-hidden" for="box-brand">브랜드</label>
-    <input id="box-brand" name="brand" type="text" placeholder="브랜드" required minlength="2" autocomplete="off">
-    <label class="visually-hidden" for="box-model">모델명</label>
-    <input id="box-model" name="model" type="text" placeholder="모델명 (선택)" autocomplete="off">
-    <button class="button button-line" type="submit">${icon.keep}넣기</button>
-  </form>
-</section>
+${methodSection(latestWeek)}
+
+${boxSection()}
 
 <section aria-labelledby="recent-title">
   <h2 id="recent-title">최근 올라온 소비재 공표</h2>
@@ -152,7 +149,7 @@ function categoryRow(index: RecallIndex, category: Category, week: string | null
     <td><ul class="leaders">${category.leaders.map((leader, at) => {
       const match = matchBrand(index, leader.name, [], scope);
       const href = match.slug ? `/brand/${match.slug}` : `/brand/${encodeURIComponent(leader.slug ?? leader.id)}`;
-      return html`<li><span class="num rank">${at + 1}</span><a href="${href}">${leader.name}</a> <span class="num ${match.notices.length ? 'found' : 'clear'}">${match.notices.length}건</span>${match.sameProduct.length ? html` <span class="aside">이 제품명 ${match.sameProduct.length}건</span>` : null}${match.elsewhere.length ? html` <span class="aside">다른 품목 ${match.elsewhere.length}건</span>` : null}${leader.slug ? html`<a class="mini" href="${genrankBrand(leader.slug)}" target="_blank" rel="noopener" aria-label="GenRank에서 ${leader.name} 보기">${icon.out}</a>` : null}</li>`;
+      return html`<li><span class="num rank">${at + 1}</span><span class="leader-name"><a href="${href}">${leader.name}</a>${leader.slug ? html`<a class="mini" href="${genrankBrand(leader.slug)}" target="_blank" rel="noopener" aria-label="GenRank에서 ${leader.name} 보기">${icon.out}</a>` : null}</span>${inks(match)}</li>`;
     })}</ul></td>
     <td data-label="출처">${genrankSource(genrankCategory(category.key), `GenRank ${name}`, week)}</td>
   </tr>`;
@@ -179,7 +176,7 @@ function results(query: string, found: SearchResult): Raw {
     ${
       found.brands.length
         ? html`<ul class="brand-hits">${found.brands.map(
-            (brand) => html`<li><a href="/brand/${encodeURIComponent(brand.slug)}">${brand.label}</a> <span class="num ${brand.notices.length ? 'found' : 'clear'}">공표 ${brand.notices.length}건</span>${brand.mentions.length ? html` <span class="aside">제품명에만 이름이 나온 공표 ${brand.mentions.length}건</span>` : null}</li>`,
+            (brand) => html`<li><a href="/brand/${encodeURIComponent(brand.slug)}">${brand.label}</a> ${ink(brand.notices.length ? { tone: 'brand', text: `이 브랜드 공표 ${brand.notices.length}건 (${itemsOf(brand.notices)})` } : { tone: 'clear', text: NOT_FOUND })}${brand.mentions.length ? html` <span class="aside">제품명에만 이름이 나온 공표 ${brand.mentions.length}건</span>` : null}</li>`,
           )}</ul>`
         : null
     }

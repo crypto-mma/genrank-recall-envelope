@@ -1,4 +1,4 @@
-.PHONY: test typecheck unit hygiene og capture dev
+.PHONY: test typecheck unit bench hygiene og capture dev
 
 test: typecheck unit
 
@@ -7,6 +7,9 @@ typecheck:
 
 unit:
 	npm test
+
+bench:
+	npm run --silent bench
 
 hygiene:
 	npm run hygiene

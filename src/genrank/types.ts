@@ -53,6 +53,7 @@ export interface CategoryRankingsResponse {
 export interface CategoryQuestion {
   slug: string;
   text: string;
+  topic?: string | null;
   status: 'active' | 'retired';
   replaced_by: string | null;
 }

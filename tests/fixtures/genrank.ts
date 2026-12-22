@@ -309,6 +309,13 @@ export function genrankFixture(path: string): unknown {
     };
   }
   if (resource === 'categories') {
+    // Every question below the product tree, page by page.
+    if (id === 'products' && leaf === 'questions') {
+      const all = SAMPLES.flatMap((each) => questions(each).questions);
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      const [first] = SAMPLES as [Sample, ...Sample[]];
+      return { ...questions(first), questions: all.slice(offset, offset + limit), total: all.length };
+    }
     const sample = SAMPLES.find(({ key }) => key === id);
     if (sample && leaf === 'rankings') return rankings(sample, limit);
     if (sample && leaf === 'questions') return questions(sample);

@@ -9,7 +9,7 @@ import { DISCLAIMER } from '../src/views/parts.ts';
 const pngSize = (bytes) => (bytes.subarray(1, 4).toString() === 'PNG' ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] : null);
 const MEASURED = '/category/products-electronics-power';
 const SAMPLES = '/category/products-electronics';
-const HEADLINE = '결제 전, AI가 추천한 브랜드의 정부 리콜·회수 기록을 10초 만에 대조하세요.';
+const HEADLINE = 'AI가 추천한 물건, 정부 리콜·회수 공표와 대조하세요';
 const COMMON = [
   '/',
   '/category/appliances',
@@ -18,6 +18,9 @@ const COMMON = [
   '/brand/winix',
   '/recall/kats-10021263',
   '/recall/kats-10022122',
+  '/check',
+  '/box',
+  '/week/2026-52',
 ];
 const PAGES = {
   fixture: [...COMMON, '/question/sample-electronics-best'],
@@ -62,7 +65,7 @@ describe.each(['fixture', 'measured'])('server-rendered pages, GenRank %s', (mod
 
   it('shows the disclaimer inside the page body and blocks no crawler', () => {
     for (const [path, { text, headers }] of seen) {
-      expect(tag(text, /<main id="main">([\s\S]+)<\/main>/), path).toContain(DISCLAIMER);
+      if (path !== '/check') expect(tag(text, /<main id="main">([\s\S]+)<\/main>/), path).toContain(DISCLAIMER);
       expect(text, path).not.toMatch(/noindex/i);
       expect(headers.get('x-robots-tag'), path).toBeNull();
     }
@@ -108,7 +111,7 @@ describe('what a shopper can do', () => {
   ])('%s %s lists same-category brands without notices', async (mode, path, clear) => {
     const { text } = await render(path, mode);
     const list = tag(text, /<ul class="alternatives">([\s\S]+?)<\/ul>/);
-    expect(list).toContain('공표 0건');
+    expect(list).toContain('이 표에서 찾지 못함');
     expect(list).toContain(clear);
     expect(list).not.toContain('벨킨');
   });
@@ -140,7 +143,11 @@ describe('what a shopper can do', () => {
     const published = report.categories.find(({ key }) => key === 'products-electronics-power');
     const { text } = await render(MEASURED);
     expect(report.week_start).toBe('2026-12-20');
-    expect(text.match(/<span class="num found">/g)).toHaveLength(published.with_notices);
+    const rows = tag(text, /<table class="ledger audit">([\s\S]+?)<\/table>/).split('<tr>').slice(2);
+    expect(rows).toHaveLength(20);
+    expect(rows.filter((row) => /ink-(?:same|brand)/.test(row))).toHaveLength(published.rows_of_matched_brands);
+    expect(rows.filter((row) => row.includes('ink-same'))).toHaveLength(published.rows_naming_a_recalled_product);
+    expect(text).toContain(`정부 공표가 있는 브랜드는 ${published.matched_brands}곳`);
   });
 
   it('names a brand once on its notice', async () => {
@@ -151,10 +158,13 @@ describe('what a shopper can do', () => {
   });
 
   it('answers unknown addresses with 404 and a way back', async () => {
-    for (const path of ['/nope', '/recall/none', '/brand/zzzzzz', '/category/nope']) {
-      const { status, text } = await render(path);
+    for (const path of ['/nope', '/recall/none', '/brand/zzzzzz', '/category/nope', '/week/2027-01']) {
+      const { status, text, headers } = await render(path);
       expect(status, path).toBe(404);
       expect(text, path).toContain('href="/"');
+      expect(headers.get('x-robots-tag'), path).toBe('noindex');
+      expect(text, path).toContain('<meta name="robots" content="noindex, nofollow">');
+      expect(text, path).not.toContain('rel="canonical"');
     }
   });
 });
