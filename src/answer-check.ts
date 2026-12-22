@@ -148,6 +148,13 @@ export async function checkAnswer(
   const byStart = new Map<string, string[]>();
   for (const name of [...known.keys()].sort((a, b) => b.length - a.length)) byStart.set(name.slice(0, 2), [...(byStart.get(name.slice(0, 2)) ?? []), name]);
 
+  /** A text about power banks may name a stroller too. Only a notice on that very product counts outside the text's own kind of goods. */
+  const matched = (name: string) => {
+    const match = matchBrand(index, name, [], scope);
+    if (!scope || options.kind || match.sameProduct.length) return match;
+    const anywhere = matchBrand(index, name);
+    return anywhere.sameProduct.length ? anywhere : match;
+  };
   const mentions: Mention[] = [];
   const at = new Map<string, number>();
   const spans: Span[] = [];
@@ -157,7 +164,7 @@ export async function checkAnswer(
     if (before && /^\s*[^()·|,]{0,14}\($/.test((lines[line] ?? '').slice(before.end, start))) {
       // 줄즈 에어플러스 (Joolz Aer+) is one product said twice; the spelling that ties to more is the one that counts.
       const told = mentions[before.mention] as Mention;
-      const other = matchBrand(index, name, [], scope);
+      const other = matched(name);
       told.slug ??= slug;
       if (told.match.slug === other.slug) {
         if (tierOf(other) < tierOf(told.match) || (told.match.wholeBrand && !other.wholeBrand)) told.match = other;
@@ -167,7 +174,7 @@ export async function checkAnswer(
     }
     if (!at.has(id)) {
       at.set(id, mentions.length);
-      mentions.push({ name, match: matchBrand(index, name, [], scope), slug, place: null });
+      mentions.push({ name, match: matched(name), slug, place: null });
     }
     spans.push({ line, start, end, mention: at.get(id) as number });
   };
@@ -191,7 +198,7 @@ export async function checkAnswer(
       let full = line.slice(from, end);
       if (entry?.brand) {
         const stop = nextName(line, end, name);
-        const longer = stop === null ? (asTitle(line, from, end) ?? withModel(index, line, end, full, scope)) : withModel(index, line.slice(0, stop), end, full, scope);
+        const longer = stop === null ? (asTitle(line, from, end) ?? withModel(matched, line, end, full)) : withModel(matched, line.slice(0, stop), end, full);
         if (longer) [end, full] = longer;
       }
       add(full, known.get(full.toLowerCase())?.slug ?? null, row, from, end);
@@ -254,14 +261,22 @@ async function findPlaces(index: RecallIndex, client: GenRankClient, lists: List
       complete = false;
       continue;
     }
-    const answer = await client.entity(mention.slug ?? entitySlug(brandLabel(mention.match.slug ?? '') ?? mention.name));
+    let answer = await client.entity(mention.slug ?? entitySlug(brandLabel(mention.match.slug ?? '') ?? mention.name));
+    if (!answer.ok && answer.problem === 'not_found' && mention.match.sameProduct.length && client.budget > 0) {
+      // 스토케 요요3 is Stokke Yoyo³ there. The search knows both spellings, and the notice both are on confirms it.
+      const found = await client.searchEntities(mention.name);
+      const alike = found.ok ? found.data.entities.filter(({ name }) => matchBrand(index, name).sameProduct.some((record) => mention.match.sameProduct.includes(record))) : [];
+      const same = alike.find(({ name, aliases }) => [name, ...aliases].some((each) => squash(each) === squash(mention.name))) ?? alike[0];
+      if (same && client.budget > 0) answer = await client.entity(same.slug ?? same.id);
+    }
     if (!answer.ok) {
       if (answer.problem !== 'not_found' && answer.problem !== 'gone') complete = false;
       continue;
     }
     const { entity, categories, meta } = answer.data;
     mention.slug ??= entity.slug;
-    const home = categories.filter((category) => (scope ? recallCategoryOf(category) === scope : recallCategoryOf(category))).sort((a, b) => a.rank - b.rank)[0];
+    const own = mention.match.sameProduct[0]?.category;
+    const home = categories.filter((category) => (own ? recallCategoryOf(category) === own : scope ? recallCategoryOf(category) === scope : recallCategoryOf(category))).sort((a, b) => a.rank - b.rank)[0];
     if (home) mention.place = { rank: home.rank, category: home.name_ko ?? home.key, key: home.key, name: entity.name, slug: entity.slug, week: meta.week_start };
   }
   return complete;
@@ -298,14 +313,14 @@ function asTitle(line: string, from: number, end: number): [number, string] | nu
 }
 
 /** 기아 스포티지는 is read as 기아 스포티지, 앤커 보조배터리 as 앤커: more words are taken only when they tell a model. */
-function withModel(index: RecallIndex, line: string, end: number, brand: string, scope: RecallCategory | undefined): [number, string] | null {
+function withModel(matched: (name: string) => BrandMatch, line: string, end: number, brand: string): [number, string] | null {
   const ahead = /^(?:[ \t]+[^\s,.:;·|()*"'!?/]+){1,4}/.exec(line.slice(end))?.[0] ?? '';
   const words = [...ahead.matchAll(/[ \t]+([^\s]+)/g)].map((match) => ({ word: match[1] ?? '', until: (match.index ?? 0) + match[0].length }));
   for (let count = words.length; count >= 1; count--) {
     const last = words[count - 1] as { word: string; until: number };
     for (const word of new Set([last.word, last.word.replace(TRAILING, '')])) {
       const name = [brand, ...words.slice(0, count - 1).map((each) => each.word), word].join(' ');
-      if (matchBrand(index, name, [], scope).sameProduct.length) return [end + last.until - (last.word.length - word.length), name];
+      if (matched(name).sameProduct.length) return [end + last.until - (last.word.length - word.length), name];
     }
   }
   const coded = words.slice(0, 3).findLastIndex(({ word }) => /[A-Za-z0-9]/.test(word) && !SIZE.test(word));

@@ -213,6 +213,7 @@ describe('names in running text', () => {
     ['부가부 폭스5 리뉴와 스토케 요요3를 추천해요.', [['부가부 폭스5', 'same_brand_other_product'], ['스토케 요요3', 'same_product']]],
     ['유모차는 스토케 요요3 그리고 부가부 버터플라이가 좋아요.', [['스토케 요요3', 'same_product'], ['부가부', 'same_brand_other_product']]],
     ['SUV는 현대 투싼과 기아 스포티지, 기아 쏘렌토가 무난해요.', [['현대 투싼', 'same_product'], ['기아 스포티지', 'same_product'], ['기아 쏘렌토', 'same_product']]],
+    ['앤커 보조배터리와 스토케 요요3를 추천해요. 보조배터리는 가벼워요.', [['앤커', 'same_brand_other_product'], ['스토케 요요3', 'same_product']]],
     ['Strollers: Bugaboo Fox 5 and Stokke YOYO3 유모차', [['Bugaboo Fox', 'same_brand_other_product'], ['Stokke YOYO3', 'same_product']]],
   ])('keeps products joined in one sentence apart: %s', async (text, expected) => {
     expect(await read(text)).toEqual(expected);

@@ -60,7 +60,7 @@ class Scene {
       bar.append(field);
       document.body.append(bar);
       document.documentElement.style.paddingTop = `${height}px`;
-    }, { height: BAR, host: new URL(BASE).host, path: target === '/' ? '' : target });
+    }, { height: BAR, host: new URL(BASE).host, path: target === '/' ? '' : target.replace(/(?<=b=.{12}).+/, '…') });
   }
   /** Adds the caption bar and the pointer on top of the page; neither moves its layout. */
   async dress() {
@@ -215,18 +215,19 @@ const scenes = {
     await scene.page.locator('[data-verdict] .found').waitFor();
     await scene.outline('[data-verdict]');
     await scene.say('공표된 번호인지 바로 알려 드려요');
-    await scene.until(8);
+    await scene.until(7.6);
+    await scene.say('교환·환불 문의 문구도 한 번에 복사');
     await scene.scrollTo('[data-copy=inquiry]', 0.9, 400);
     await scene.point('[data-copy=inquiry]', 0.5);
     await scene.page.click('[data-copy=inquiry]');
     await scene.page.locator('[data-copy][data-done]').waitFor();
-    await scene.say('교환·환불 문의 문구도 한 번에 복사');
     await scene.until(12);
   },
   async box(scene) {
     await scene.open(`/box?b=${box}`);
     await scene.say('우리 집 점검표는 로그인 없이 주소 하나로 가족과 공유');
     await scene.until(4.4);
+    await scene.scrollTo('.verdicts', 0.8, 60);
     await scene.point('a[href^="/box.ics"]', 0.6);
     await scene.outline('a[href^="/box.ics"]');
     await scene.say('매주 월요일, 캘린더가 새 공표 대조를 알려 줘요');
