@@ -236,11 +236,17 @@ const scenes = {
   async phone(scene, browser) {
     const context = await browser.newContext({ viewport: { width: 375, height: 640 }, deviceScaleFactor: 2, locale: 'ko-KR', isMobile: true, hasTouch: true });
     const shots = [];
+    /** A 375px page drawn 334px wide. */
+    const SCALE = 334 / 375;
     for (const target of ['/check?preset=stroller', '/question/lightweight-strollers-travel-ko', `${RECALL}?model=YOYO3`]) {
       const page = await context.newPage();
       await page.goto(BASE + target, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
-      shots.push((await page.screenshot({ type: 'jpeg', quality: 95, clip: { x: 0, y: 0, width: 375, height: 1500 }, fullPage: true })).toString('base64'));
+      // Each phone ends on the part the caption is about; the question page on the first answer with a red stamp under it.
+      const stamped = page.locator('.under-answer:has(.ink-same)').first();
+      const to = (await stamped.count()) ? await stamped.evaluate((node) => node.getBoundingClientRect().top + scrollY - 260) : 470;
+      const image = await page.screenshot({ type: 'jpeg', quality: 95, clip: { x: 0, y: 0, width: 375, height: to + 660 }, fullPage: true });
+      shots.push({ image: image.toString('base64'), from: Math.max(0, to - 470), to });
     }
     await context.close();
     await scene.page.setContent(`<!doctype html><html lang="ko"><link rel="stylesheet" href="${FONT}"><style>
@@ -253,15 +259,15 @@ const scenes = {
       h1{margin:0;font-size:66px;font-weight:800;letter-spacing:-.03em}
       .card p{margin:16px 0 0;font-size:27px;font-weight:600;line-height:1.5}
       .url{color:#B93824}
-    </style><div class="phones">${shots.map((shot) => `<div class="phone"><img src="data:image/jpeg;base64,${shot}"></div>`).join('')}</div>
+    </style><div class="phones">${shots.map((shot) => `<div class="phone"><img src="data:image/jpeg;base64,${shot.image}" style="transform:translateY(${-shot.from * SCALE}px)"></div>`).join('')}</div>
     <div class="end"><div class="card"><h1>리콜 봉투</h1><p>AI가 추천한 물건, 정부 리콜 공표와 대조</p><p class="url">${LIVE_LABEL}</p>
     <p><b>GenRank.com</b> 데이터 · <b>GenRank API v2</b>로 제작<br>정부 공표: 소비자24 · 국가기술표준원 · 식품안전나라</p></div></div></html>`, { waitUntil: 'load' });
     scene.cursor = { x: -60, y: -60 };
     await scene.dress();
     await scene.say('휴대폰에서는 답변 바로 아래에 공표가 붙어요');
     await scene.until(1.8);
-    await scene.animate(3, (t) => scene.page.evaluate((y) => document.querySelectorAll('.phone img').forEach((image) => (image.style.transform = `translateY(${-y}px)`)), 420 * t));
-    await scene.until(6);
+    await scene.animate(3, (t) => scene.page.evaluate((tops) => document.querySelectorAll('.phone img').forEach((image, at) => (image.style.transform = `translateY(${-tops[at]}px)`)), shots.map(({ from, to }) => (from + (to - from) * t) * SCALE)));
+    await scene.until(7.5);
     await scene.page.evaluate(() => {
       document.querySelector('.phones').style.display = 'none';
       document.querySelector('.end').style.display = 'flex';

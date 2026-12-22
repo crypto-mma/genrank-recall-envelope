@@ -275,8 +275,9 @@ async function findPlaces(index: RecallIndex, client: GenRankClient, lists: List
     }
     const { entity, categories, meta } = answer.data;
     mention.slug ??= entity.slug;
-    const own = mention.match.sameProduct[0]?.category;
-    const home = categories.filter((category) => (own ? recallCategoryOf(category) === own : scope ? recallCategoryOf(category) === scope : recallCategoryOf(category))).sort((a, b) => a.rank - b.rank)[0];
+    const wanted = mention.match.sameProduct[0]?.category ?? scope;
+    const homes = categories.filter((category) => recallCategoryOf(category)).sort((a, b) => a.rank - b.rank);
+    const home = homes.find((category) => recallCategoryOf(category) === wanted) ?? homes[0];
     if (home) mention.place = { rank: home.rank, category: home.name_ko ?? home.key, key: home.key, name: entity.name, slug: entity.slug, week: meta.week_start };
   }
   return complete;
