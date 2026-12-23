@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Draws docs/screenshots/edge-states.png: the real app with nothing found, with numbers it could not refresh, and with GenRank not answering.
+// Draws docs/screenshots/edge-states.png: the real app with nothing found, with an empty box, with numbers it could not refresh, and with GenRank not answering.
 // The failures are made here, by handing the app a connection that breaks; the pages it then shows are its own.
 
 import { readFile } from 'node:fs/promises';
@@ -29,6 +29,7 @@ const readBefore = {
 };
 const STATES = [
   { title: '빈 결과', about: '없는 번호를 찾았을 때', target: '/?q=ZX-90817', env: {}, show: '.results' },
+  { title: '빈 보관함', about: '아직 넣은 제품이 없을 때', target: '/box', env: {}, show: '#box' },
   { title: '지난 측정값', about: '새 측정값을 읽지 못해 저장본을 쓸 때', target: '/category/products-baby-strollers', env: { GENRANK_API_KEY: 'none', STORE: readBefore }, show: '.notice', status: 200 },
   { title: '느린 응답·API 오류', about: 'GenRank가 6초 안에 답하지 않을 때', target: '/category/products-home-lighting', env: { GENRANK_API_KEY: 'none', STORE: nothingKept }, show: '.notice', status: 503 },
 ];
@@ -64,7 +65,7 @@ try {
     await context.close();
     return shot;
   }));
-  const page = await browser.newPage({ viewport: { width: 1280, height: 880 } });
+  const page = await browser.newPage({ viewport: { width: 1700, height: 880 } });
   await page.setContent(`<!doctype html><html lang="ko"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>
     body{margin:0;padding:24px 20px;display:flex;gap:20px;background:#F2F4F6;color:#191F28;font-family:"Pretendard Variable",sans-serif}
     figure{margin:0;width:400px}figcaption{height:64px;font-size:16px;line-height:1.5;color:#4E5968}strong{display:block;font-size:20px;color:#191F28}

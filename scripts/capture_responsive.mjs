@@ -9,8 +9,8 @@ import { startWorker } from './local_worker.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VIEWS = [
-  { name: 'mobile-375', width: 375, height: 812 },
-  { name: 'desktop-1280', width: 1280, height: 800 },
+  { name: 'mobile-home', width: 375, height: 812 },
+  { name: 'desktop-home', width: 1280, height: 800 },
 ];
 const PATHS = ['/', '/?q=A1642', '/recall/kats-10021263?model=A1642', '/brand/anker?model=A1642', '/category/products-electronics-power',
   '/category/products-baby-strollers', '/category/appliances', '/question/power-banks-ko', '/question/lightweight-strollers-travel-ko',
@@ -79,7 +79,7 @@ try {
         const { top, bottom, height } = node.getBoundingClientRect();
         return height > 0 && top >= 0 && bottom <= innerHeight;
       });
-      for (const [what, selector] of [['the paste field', '#answer'], ['the button', '[data-check-form] .button-ink'], ['a real answer to try', '[data-preset=stroller]'], ['the red result', '.checked .ink-same']]) {
+      for (const [what, selector] of [['the paste field', '#answer'], ['the button', '[data-check-form] .button-ink'], ['a real answer to try', '[data-preset=stroller]'], ['the red stamp', '.checked .stamp-same']]) {
         check(`${what} is on the first screen`, await inView(selector));
       }
       check('everything folded starts closed', await page.locator('details[open]').count() === 0);
@@ -106,6 +106,20 @@ try {
       check(`the pills are ${pills}`, pills.join() === '일치 1건,다른 제품 1건,공표 없음');
       await rows.first().locator('summary').click();
       check('a row opens on the notice', await rows.first().locator('.record-link').isVisible());
+      const link = await page.locator('.send [data-copy-text]').getAttribute('data-copy-text');
+      await page.click('.send [data-copy-text]');
+      check('the envelope link is copied', (await page.evaluate(() => navigator.clipboard.readText())) === link && link.includes('/box?b='));
+      const envelope = await context.request.get(BASE + new URL(link).pathname + new URL(link).search);
+      check('the copied envelope opens with the same names', /스토케 요요3[\s\S]*부가부 버터플라이/.test(await envelope.text()));
+      const calendar = await context.request.get(BASE + (await page.locator('.send a[href^="/box.ics"]').getAttribute('href')));
+      check('the envelope has a weekly reminder', (await calendar.text()).includes('RRULE:FREQ=WEEKLY;BYDAY=MO'));
+      if (view.width === 375) {
+        await rows.first().locator('summary').click();
+        await page.locator('[data-check-result]').evaluate((node) => scrollTo({ top: node.getBoundingClientRect().top + scrollY - 12, behavior: 'instant' }));
+        await page.locator('.send [data-copy-text]:not([data-done])').waitFor();
+        await shoot(page, 'mobile-result');
+        await rows.first().locator('summary').click();
+      }
       if (view.width === 1280) {
         await page.evaluate(() => scrollTo(0, 0));
         await shoot(page, 'ai-paste-desktop', { fullPage: true, clip: { x: 0, y: 0, width: 1280, height: 1200 } });
@@ -124,6 +138,10 @@ try {
       const under = await page.locator('.under-answer').evaluateAll((items) => items.filter((item) => item.checkVisibility()).length);
       check(`${under} answers carry their own notices`, view.width < 900 ? under >= 5 : under === 0);
 
+      for (const [where, target, selector] of [['an unknown number', '/?q=ZX-90817', '.results .empty'], ['an empty home box', '/box', '[data-box-empty] .empty']]) {
+        await page.goto(BASE + target, { waitUntil: 'load' });
+        check(`${where} says what to do next`, await page.isVisible(selector) && await page.locator(`${selector} .button`).count() >= 2);
+      }
       await page.goto(`${BASE}/recall/kats-10021263`, { waitUntil: 'load' });
       await page.fill('#model', 'a1642');
       await page.click('.checker button[type=submit]');
@@ -154,8 +172,8 @@ try {
       const address = await page.locator('[data-box-share]').getAttribute('href');
       await page.goto(BASE + address, { waitUntil: 'load' });
       check('the shared box shows the match', /a1642.*일치/is.test(await page.locator('main').textContent()));
-      const calendar = await context.request.get(BASE + address.replace('/box?', '/box.ics?'));
-      check('the calendar holds a weekly reminder', (await calendar.text()).includes('RRULE:FREQ=WEEKLY'));
+      const boxCalendar = await context.request.get(BASE + address.replace('/box?', '/box.ics?'));
+      check('the calendar holds a weekly reminder', (await boxCalendar.text()).includes('RRULE:FREQ=WEEKLY'));
       await page.close();
     };
     await Promise.all([sweep(), sweep(), sweep(), shop()]);
@@ -172,4 +190,4 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log(`saved mobile-375, desktop-1280, ai-paste-desktop, recall-detail-desktop and question-compare-desktop in ${path.relative(ROOT, SHOTS)}`);
+console.log(`saved mobile-home, mobile-result, desktop-home, ai-paste-desktop, recall-detail-desktop and question-compare-desktop in ${path.relative(ROOT, SHOTS)}`);

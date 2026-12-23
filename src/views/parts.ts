@@ -14,7 +14,8 @@ const svg = (body: string, size = 20, box = 20, width = 1.5) =>
     `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`,
   );
 export const icon = {
-  envelope: svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7 8.4 6.4L20.4 7"/>', 21, 24, 2),
+  /** The site's own mark: an envelope with an inspection stamp struck over its corner. */
+  mark: svg('<path d="M12.5 19H5.2A2.2 2.2 0 0 1 3 16.8V7.2A2.2 2.2 0 0 1 5.2 5h13.6A2.2 2.2 0 0 1 21 7.2V9.5"/><path d="m3.6 6.8 8.4 6 5-3.6"/><circle cx="18" cy="17" r="4"/><path d="m16.3 17.1 1.2 1.2 2.2-2.5"/>', 23, 24, 1.8),
   scan: svg('<path d="M3 7V3.5h3.5M13.5 3.5H17V7M17 13v3.5h-3.5M6.5 16.5H3V13"/><path d="M6.5 7v6M9 7v6M11.5 7v6M13.8 7v6"/>'),
   out: svg('<path d="M8 7h9v9M17 7 7 17"/>', 13, 24, 2),
   copy: svg('<path d="M7 7h9.5v9.5H7z"/><path d="M13 7V3.5H3.5V13H7"/>'),
@@ -23,6 +24,8 @@ export const icon = {
   calendar: svg('<path d="M3 5h14v12H3zM3 9h14M7 3v4M13 3v4"/>'),
   keep: svg('<path d="M3 8.5 10 3l7 5.5V17H3z"/><path d="M10 8.5v5M7.5 11h5"/>'),
 };
+/** The open flap along the top of an envelope card. It stretches with the card; its line keeps one weight. */
+export const flap = new Raw('<svg class="flap" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 50 9.5 100 0" vector-effect="non-scaling-stroke"/></svg>');
 export const chevron = new Raw('<svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');
 
 /** What a list row is about, drawn in one line weight and one colour. */
@@ -71,6 +74,24 @@ export function labelsOf(match: Pick<BrandMatch, 'sameProduct' | 'notices' | 'el
 /** The whole label, as it stands inside an opened row. */
 export const ink = ({ tone, text }: { tone: Tone; text: string }) => html`<span class="ink ink-${tone}">${text}</span>`;
 
+/** The label struck beside a sentence, with the day of the notice or the goods it is on under it. */
+export function stamp(match: Parameters<typeof labelsOf>[0]): Raw {
+  const [label] = labelsOf(match);
+  const { tone, text } = label as { tone: Tone; text: string };
+  const notice = match.sameProduct[0] ?? match.notices[0] ?? match.elsewhere[0];
+  const under = !notice ? '2024년 이후' : tone === 'same' ? dotted(notice.published_date) : shorten(itemOf(notice), 9);
+  const body = html`<b>${pillText({ tone, text })}</b><span>${under}</span>`;
+  return notice ? html`<a class="stamp stamp-${tone}" href="/recall/${notice.id}" title="${text}">${body}</a>` : html`<span class="stamp stamp-${tone}" title="${text}">${body}</span>`;
+}
+
+/** Nothing to show is still an answer: what happened, what to try, and a button that does it. */
+export const emptyState = (title: string, body: string | Raw, actions: Raw, heading: 'h2' | 'p' = 'h2') => html`<div class="empty" data-empty>
+  <span class="empty-mark">${icon.mark}</span>
+  ${heading === 'h2' ? html`<h2>${title}</h2>` : html`<p class="answer">${title}</p>`}
+  <p>${body}</p>
+  <div class="actions">${actions}</div>
+</div>`;
+
 /** The same label in two words for the end of a list row. 공표 없음 means nothing was found in this table. */
 export const pillText = ({ tone, text }: { tone: Tone; text: string }) => {
   const count = /\d+건/.exec(text)?.[0] ?? '';
@@ -106,7 +127,7 @@ export const weekBadge = (weekStart: string | null | undefined) =>
 
 /** A GenRank figure never appears without its page and its week beside it. */
 export const genrankSource = (href: string, label: string, weekStart: string | null | undefined, about = '') =>
-  html`<span class="source"><a href="${href}" target="_blank" rel="noopener"${about ? html` aria-label="${label}, ${about}"` : null}>${label}${icon.out}</a>${weekBadge(weekStart)}</span>`;
+  html`<span class="source"><a href="${href}" target="_blank" rel="noopener noreferrer"${about ? html` aria-label="${label}, ${about}"` : null}>${label}${icon.out}</a>${weekBadge(weekStart)}</span>`;
 
 export const genrankBrandSource = (slug: string | null, name: string, weekStart: string | null | undefined) =>
   slug ? genrankSource(genrankBrand(slug), 'GenRank 순위', weekStart, name) : weekBadge(weekStart);

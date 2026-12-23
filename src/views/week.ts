@@ -3,7 +3,7 @@ import { outOf } from '../stats.ts';
 import { weekBefore, WEEKS, type WeekRecord } from '../weeks.ts';
 import { baselineDrawer, discovery, evidenceTable, num } from './evidence.ts';
 import { html, type Raw } from './html.ts';
-import { disclaimer, dotted, folded, genrankBrandSource, genrankSource, icon, pills } from './parts.ts';
+import { disclaimer, dotted, folded, genrankBrandSource, genrankSource, pills } from './parts.ts';
 
 const change = (now: number, before: number | undefined) => {
   if (before === undefined) return '첫 기록';
@@ -71,7 +71,7 @@ export function weekPage(week: WeekRecord, weeks: WeekRecord[] = WEEKS): Raw {
       <td class="whole cell-moved" data-label="지난주 대비">${moved(row.rank, row.previous_rank)}</td>
       <td data-label="출처">${genrankBrandSource(row.slug, row.name, week.week_start)}</td></tr>`)}</tbody>
   </table></div>
-  <p class="table-more"><a href="/category/${key}">지금 순위 20위까지 보기</a> · <a href="${genrankCategory(key)}" target="_blank" rel="noopener">GenRank ${name}${icon.out}</a></p>`)}
+  <p class="table-more"><a href="/category/${key}">지금 순위 20위까지 보기</a> · ${genrankSource(genrankCategory(key), `GenRank ${name}`, week.week_start)}</p>`)}
 </section>
 <section class="card" aria-labelledby="count-title">
   <h2 id="count-title">세부 기록</h2>

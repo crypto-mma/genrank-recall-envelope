@@ -177,6 +177,29 @@ describe('what a shopper can do', () => {
 });
 
 describe('crawlers and machines', () => {
+  it('gives listed pages of every kind their own title, description and share image', async () => {
+    const { text } = await render('/sitemap.xml');
+    const paths = [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+    for (const kind of ['/brand/', '/category/', '/question/', '/recall/']) {
+      const listed = paths.filter((path) => path.startsWith(kind));
+      const sample = listed.filter((_, at) => at % Math.ceil(listed.length / 40) === 0);
+      const heads = await Promise.all(sample.map(async (path) => (await render(path)).text));
+      for (const pattern of [/<title>([^<]+)</, /<meta name="description" content="([^"]+)"/, /<meta property="og:image" content="([^"]+)"/]) {
+        const values = heads.map((head) => tag(head, pattern));
+        expect(values.every(Boolean), kind).toBe(true);
+        expect(new Set(values).size, `${kind} ${pattern}`).toBe(sample.length);
+      }
+    }
+  });
+
+  it('links pages of every kind from the front page', async () => {
+    const { text } = await render('/');
+    const ways = tag(text, /<nav class="card ways"[^>]*>([\s\S]+?)<\/nav>/);
+    const links = [...ways.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+    for (const kind of ['/question/', '/category/', '/recall/', '/brand/', '/week/']) expect(links.some((href) => href.startsWith(kind)), kind).toBe(true);
+    for (const href of links) expect((await render(href)).status, href).toBe(200);
+  });
+
   it('robots.txt allows everything and names the sitemap', async () => {
     const { text } = await render('/robots.txt');
     expect(text).toBe('User-agent: *\nAllow: /\n\nSitemap: https://recall.example/sitemap.xml\n');

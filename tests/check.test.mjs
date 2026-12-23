@@ -111,6 +111,9 @@ describe('a pasted answer', () => {
     const answer = JSON.parse((await post('/api/check-answer', JSON.stringify({ text: '오늘은 날씨가 좋네요.' }))).text);
     expect(answer.mentions).toEqual([]);
     expect(answer.html).toContain('이름을 찾지 못했어요');
+    expect(answer.html).toContain('data-empty');
+    expect(answer.html).toContain('data-open="number"');
+    expect(answer.html).not.toContain('/box?b=');
   });
 
   it('asks GenRank at most five times', async () => {
@@ -147,6 +150,49 @@ describe('the front page', () => {
     expect(text.match(/<details class="drawer" id="baseline">[\s\S]+?<\/details>/)[0]).toContain('Claude Haiku 5.5');
     expect(text).toContain('안전·신뢰 질문 대조군');
   });
+});
+
+describe('the stamped envelope', () => {
+  it('strikes the answer\'s own sentences on the first HTML, outside anything folded', async () => {
+    const { text } = await render('/');
+    const front = text.match(/<ol class="struck">([\s\S]+?)<\/ol>/)[1];
+    expect(front).toMatch(/named-same">스토케 요요3<\/span>/);
+    expect(front).toMatch(/stamp-same" href="\/recall\/kats-10020829"[^>]*><b>일치 1건<\/b><span>2024\.10\.28/);
+    expect(front).toMatch(/named-brand">부가부 버터플라이<\/span>/);
+    expect(front).toMatch(/stamp-brand" [^>]*><b>다른 제품 1건<\/b><span>하이체어/);
+    expect(front.match(/https:\/\/www\.genrank\.com\/ko-kr\/e\//g)).toHaveLength(2);
+    expect(text.slice(0, text.indexOf('<ol class="struck">')).match(/<details/g)).toBeNull();
+  });
+
+  it('hands over a link that opens the same names, and a reminder for them', async () => {
+    const { text } = await render('/');
+    const send = text.match(/<div class="send">([\s\S]+?)<\/div>/)[1];
+    const link = new URL(send.match(/data-copy-text="([^"]+)"/)[1]);
+    const names = decodeBox(link.searchParams.get('b')).map(({ brand }) => brand);
+    expect(names).toEqual(['스토케 요요3', '줄즈 에어플러스', '부가부 버터플라이', '잉글레시나 퀴드3', '조이로 JR2']);
+    const shared = await render(link.pathname + link.search);
+    expect(shared.text).toContain('제품 5개 중 1개는 공표가 나온 제품이에요');
+    expect(shared.text.match(/<details class="tx-row">/g)).toHaveLength(5);
+    expect(shared.text.match(/ink ink-same" title/g)).toHaveLength(1);
+    const calendar = await render(send.match(/href="(\/box\.ics\?b=[^"]+)"/)[1]);
+    expect(calendar.text.replaceAll('\r\n ', '')).toContain('스토케 요요3: 공표가 나온 제품');
+    expect(send).toContain('webcal://recall.example/box.ics?b=');
+  });
+
+  it('shows the week\'s finding without opening anything', async () => {
+    const { text } = await render('/');
+    const card = text.match(/id="evidence"[\s\S]+?<details/)[0];
+    for (const words of ['1,500건', '597건', '>0건<', '0.6%', '1,362건', '12건', '/week/2026-52', '/tree/main/bench']) expect(card, words).toContain(words);
+  });
+});
+
+it.each([
+  ['/?q=ZX-90817', '등록된 공표를 찾지 못했어요', 'data-scan="q"'],
+  ['/box', '보관함이 비어 있어요', 'data-focus="box-brand"'],
+])('%s says it is empty and offers the next step', async (path, words, action) => {
+  const block = (await render(path)).text.match(/data-empty>([\s\S]+?<div class="actions">[\s\S]+?)<\/div>/)[1];
+  expect(block).toContain(words);
+  expect(block).toContain(action);
 });
 
 const panel = (text, name) => text.match(new RegExp(`<div id="${name}" role="tabpanel"[^>]*>`))[0];

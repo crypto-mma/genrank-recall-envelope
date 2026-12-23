@@ -1,10 +1,11 @@
 import type { CheckedAnswer, Mention } from '../answer-check.ts';
 import { MOST_TEXT } from '../answer-check.ts';
+import { encodeBox } from '../box.ts';
 import { genrankBrand, genrankQuestion } from '../genrank/links.ts';
 import type { AnswerPreset } from '../presets.ts';
 import { ANSWER_PRESETS } from '../presets.ts';
 import { html, Raw } from './html.ts';
-import { agencyOf, dotted, familyText, folded, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, shareRow, shorten, tradeText, txRow, type Tone } from './parts.ts';
+import { agencyOf, dotted, emptyState, flap, folded, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, shorten, stamp, tradeText, txRow, type Tone } from './parts.ts';
 
 /** Where a checked answer came from. Absent for text someone pasted in. */
 export interface AnswerSource {
@@ -68,9 +69,24 @@ function excerpt(answer: CheckedAnswer, mention: Mention): Raw | null {
   return html`<div class="quote"><p>${marked(answer, row)}</p>${about ? html`<p>${shorten(plain(about).replace(/^·\s*/, ''), 90)}</p>` : null}</div>`;
 }
 
+/** The sentence that names a product, cut out of a long line, with the name underlined. */
+function sentence(answer: CheckedAnswer, mention: Mention): Raw | null {
+  const span = answer.spans.find((each) => answer.mentions[each.mention] === mention);
+  if (!span) return null;
+  const line = answer.lines[span.line] ?? '';
+  const start = Math.max(0, ...[...line.slice(0, span.start).matchAll(/[.!?]\s+/g)].map((stop) => stop.index + stop[0].length));
+  const before = plain(line.slice(start, span.start)).replace(/^\s*·\s*/, '');
+  const after = plain(line.slice(span.end)).split(/(?<=[.!?])\s/)[0] ?? '';
+  // A line that only names the product is followed by what the answer says about it.
+  const more = line.length < 60
+    ? answer.lines.slice(span.line + 1, span.line + 3).filter((_, at) => !answer.spans.some((each) => each.line === span.line + 1 + at)).sort((a, b) => b.length - a.length)[0]
+    : undefined;
+  return html`<p>${before.length > 34 ? `…${before.slice(-33)}` : before}<span class="named named-${toneOf(mention)}">${plain(line.slice(span.start, span.end))}</span>${shorten(after, 46)}</p>${more ? html`<p class="more">${shorten(plain(more).replace(/^·\s*(?:특징:\s*)?/, '').split(/(?<=[.!?])\s/)[0] ?? '', 60)}</p>` : null}`;
+}
+
 const rankOf = ({ place, slug, name }: Mention, complete: boolean) => {
   if (!place) {
-    return html`${complete ? '이번 주 GenRank 상위 20위에 없음' : 'GenRank 순위를 다 읽지 못했어요'}${slug ? html` <a href="${genrankBrand(slug)}" target="_blank" rel="noopener" aria-label="GenRank에서 ${name} 보기">GenRank${icon.out}</a>` : null}`;
+    return html`${complete ? '이번 주 GenRank 상위 20위에 없음' : 'GenRank 순위를 다 읽지 못했어요'}${slug ? html` <a href="${genrankBrand(slug)}" target="_blank" rel="noopener noreferrer" aria-label="GenRank에서 ${name} 보기">GenRank${icon.out}</a>` : null}`;
   }
   const about = place.name === name ? '' : `${place.name} `;
   return html`${place.category} <strong class="num">${about}${place.rank}위</strong> ${place.slug ? genrankSource(genrankBrand(place.slug), 'GenRank', place.week, place.name) : null}`;
@@ -111,26 +127,51 @@ const counted = (answer: CheckedAnswer) => {
   return { same: count('same'), brand: count('brand') };
 };
 
-/** The result card. The front page shows a real answer in the same card, under its own heading. */
+/** Up to two sentences for the front of the envelope: the worst finding of each kind, the name AI ranks highest first. */
+function struck(answer: CheckedAnswer): Mention[] {
+  const sorted = byTone(answer);
+  const first = (tone: Tone) => sorted.filter((mention) => toneOf(mention) === tone).sort((a, b) => (a.place?.rank ?? 999) - (b.place?.rank ?? 999))[0];
+  const found = [first('same'), first('brand')].filter((mention) => mention !== undefined);
+  return found.length ? found : sorted.slice(0, 1);
+}
+
+/** The names in this answer as an address, so that whoever gets the link sees the same envelope. */
+const boxCode = (answer: CheckedAnswer) => encodeBox(byTone(answer).map(({ name, match }) => ({ brand: name, model: '', recall: match.sameProduct[0]?.id ?? '' })));
+
+/** The result: an envelope with the answer's own sentences, each stamped with what the government record says. */
 export function checkedSheet(checked: Checked, heading = ''): Raw {
   const { answer, source, origin } = checked;
   const { same, brand } = counted(answer);
-  const [first] = byTone(answer);
-  if (!first) {
-    return html`<div class="checked"><h2>제품이나 브랜드 이름을 찾지 못했어요</h2>
-      <p>이름이 적힌 문장까지 함께 붙여넣어 주세요. 라벨 번호가 있다면 <a href="/#number" data-open="number">번호로 바로 대조</a>할 수 있어요.</p></div>`;
+  const names = byTone(answer);
+  if (!names.length) {
+    return html`<div class="checked">${emptyState('제품이나 브랜드 이름을 찾지 못했어요', '이름이 적힌 문장까지 함께 붙여넣거나, 라벨에 적힌 번호로 찾아보세요.', html`
+      <a class="button button-ink" href="/#number" data-open="number">모델·바코드로 대조하기</a>
+      <a class="button button-line" href="/check?preset=${ANSWER_PRESETS[0].id}" data-preset="${ANSWER_PRESETS[0].id}">실제 답변으로 해 보기</a>`)}</div>`;
   }
   const other = heading && source ? ANSWER_PRESETS.find(({ id }) => id !== source.preset.id) : null;
+  const address = `/box?b=${boxCode(answer)}`;
+  const calendar = address.replace('/box?', '/box.ics?');
   return html`<div class="checked">
+    ${flap}
     <div class="card-head">
       <h2>${heading || (same ? `제품 일치 ${same}건이 있어요` : brand ? '같은 브랜드 공표가 있어요' : '이 표에서 공표를 못 찾았어요')}</h2>
       ${source ? genrankSource(genrankQuestion(source.preset.question), '출처: GenRank.com 원문', source.week) : null}
     </div>
     ${source ? html`<p class="card-meta">${source.surface} · "${source.asked}"</p>` : null}
-    ${rows(checked)}
+    <ol class="struck">${struck(answer).map((mention) => html`<li>
+      <blockquote class="quote">${sentence(answer, mention)}</blockquote>
+      ${stamp(mention.match)}
+      ${mention.place?.slug ? genrankSource(genrankBrand(mention.place.slug), `GenRank ${mention.place.name} ${mention.place.rank}위`, mention.place.week) : null}
+    </li>`)}</ol>
+    ${heading ? folded(`답변 속 제품 ${names.length}개 모두 보기`, rows(checked), { kind: 'drawer all-names' }) : rows(checked)}
     ${folded('답변 전문 보기', stampedLines(answer), { kind: 'drawer whole-answer' })}
     <p class="aside">${same + brand ? '이름이 같아도 공표된 제조번호만 대상이에요.' : '공표를 찾지 못했다는 뜻이지 안전 보증은 아니에요.'}</p>
-    <div class="card-foot">${other ? html`<a class="chip" href="/check?preset=${other.id}" data-preset="${other.id}">${other.say}</a>` : null}${shareRow({ url: pageOf(first, origin), share: familyText(first.name) })}</div>
+    <div class="send">
+      <button class="button button-ink" type="button" data-copy-text="${origin}${address}">${icon.copy}<span data-label>이 봉투 링크 복사</span></button>
+      <a class="button button-line" href="${calendar}">${icon.calendar}매주 월요일 새 공표 알림 (.ics)</a>
+      <p class="fine">중고거래 상대나 가족이 열면 <a href="${address}">같은 봉투</a>가 보여요. 주소에는 제품 이름만 담겨요. <a href="${origin.replace(/^https?/, 'webcal')}${calendar}">캘린더 앱으로 구독</a></p>
+    </div>
+    ${other ? html`<div class="card-foot"><a class="chip" href="/check?preset=${other.id}" data-preset="${other.id}">${other.say}</a></div>` : null}
   </div>`;
 }
 

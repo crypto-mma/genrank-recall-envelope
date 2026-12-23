@@ -2,10 +2,13 @@ import type { Mention } from '../answer-check.ts';
 import type { BoxLine } from '../box.ts';
 import { genrankBrand } from '../genrank/links.ts';
 import { html, type Raw } from './html.ts';
-import { disclaimer, dotted, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, txRow, type Tone } from './parts.ts';
+import { disclaimer, dotted, emptyState, flap, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, txRow, type Tone } from './parts.ts';
 
 /** The box kept in this browser. app.js fills the list and the two addresses made from it. */
 export const boxBody = (): Raw => html`
+  <div data-box-empty>${emptyState('보관함이 비어 있어요', '집에 있는 제품을 하나 넣으면 매주 새 공표와 다시 대조해요.', html`
+    <button class="button button-line" type="button" data-focus="box-brand">첫 제품 적기</button>
+    <a class="button button-line" href="/recall/kats-10020829">유모차 공표에서 담아 보기</a>`, 'p')}</div>
   <ul class="kept" data-box></ul>
   <form class="box-form" data-box-form>
     <label class="visually-hidden" for="box-brand">브랜드</label>
@@ -29,7 +32,7 @@ ${broken ? html`<div class="notice" role="status"><strong>점검표 주소가 �
 /** What is known about a kept product, long for the opened row and short for its pill. */
 function statusOf({ match, hit, kept }: BoxLine): { labels: { tone: Tone; text: string }[]; short: Raw; note: string | Raw } {
   if (hit) return { labels: [{ tone: 'same', text: '공표된 번호와 일치' }], short: html`<span class="ink ink-same">번호 일치</span>`, note: `${dotted(hit.published_date)} 공표 대상` };
-  if (kept) return { labels: [{ tone: 'brand', text: '공표가 나온 제품, 라벨 번호 확인 필요' }], short: html`<span class="ink ink-brand">번호 확인 필요</span>`, note: `${dotted(kept.published_date)} 공표가 나온 제품` };
+  if (kept && !match.sameProduct.length) return { labels: [{ tone: 'brand', text: '공표가 나온 제품, 라벨 번호 확인 필요' }], short: html`<span class="ink ink-brand">번호 확인 필요</span>`, note: `${dotted(kept.published_date)} 공표가 나온 제품` };
   const labels = labelsOf(match);
   return { labels, short: pill(labels[0] as { tone: Tone; text: string }), note: noteOf(match) };
 }
@@ -37,11 +40,13 @@ function statusOf({ match, hit, kept }: BoxLine): { labels: { tone: Tone; text: 
 export function boxPage(options: { lines: BoxLine[]; mentions: Mention[]; ranksComplete: boolean; code: string; collectedAt: string; origin: string }): Raw {
   const { lines, mentions, ranksComplete, code, collectedAt, origin } = options;
   const hits = lines.filter(({ hit }) => hit).length;
+  const named = lines.filter(({ match, kept }) => kept || match.sameProduct.length).length;
   const url = `${origin}/box?b=${code}`;
   return html`
-<section class="card">
+<section class="card envelope">
+  ${flap}
   <p class="crumb"><a href="/">대조하기</a> / 집 점검표</p>
-  <h1>${hits ? `제품 ${lines.length}개 중 ${hits}개가 공표된 번호와 일치해요` : `제품 ${lines.length}개에서 공표된 번호를 찾지 못했어요`}</h1>
+  <h1>${hits ? `제품 ${lines.length}개 중 ${hits}개가 공표된 번호와 일치해요` : named ? `제품 ${lines.length}개 중 ${named}개는 공표가 나온 제품이에요. 라벨 번호를 대조하세요` : `제품 ${lines.length}개에서 공표된 번호를 찾지 못했어요`}</h1>
   <p class="card-meta">정부 공표 ${dotted(collectedAt.slice(0, 10))} 수집 기준. 다시 열면 새로 대조해요.</p>
   <div class="tx-list">${lines.map((line, at) => {
     const { item, name, match, hit, kept } = line;

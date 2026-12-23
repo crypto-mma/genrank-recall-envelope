@@ -9,7 +9,7 @@ import { FRONT_KEYS } from '../categories.ts';
 import { boxBody } from './box.ts';
 import { checkedSheet, pasteForm, resultCard, type AnswerSource, type Checked } from './check.ts';
 import { evidenceCard } from './evidence.ts';
-import { DISCLAIMER, dotted, folded, genrankNotice, genrankSource, icon, ink, inks, itemsOf, noticeRow, pill, NOT_FOUND } from './parts.ts';
+import { DISCLAIMER, dotted, emptyState, folded, genrankNotice, genrankSource, icon, ink, inks, itemsOf, noticeRow, pill, NOT_FOUND } from './parts.ts';
 
 export const HEADLINE = 'AI가 추천한 물건, 정부 리콜·회수 공표와 대조하세요';
 export const MOMENT = 'AI 추천을 받은 직후 · 집에 있거나 중고로 들인 물건의 번호 대조';
@@ -59,13 +59,14 @@ export function home(options: {
     (sum, record) => ({ ...sum, [record.category]: (sum[record.category] ?? 0) + 1 }),
     {},
   );
+  const naming = latestWeek.recommendation_questions.naming_a_brand_with_notices;
   const looking = query !== '';
   const tab = (name: string, chosen: boolean, words: string) => html`<button type="button" role="tab" id="tab-${name}" aria-controls="${name}" aria-selected="${chosen ? 'true' : 'false'}" data-tab="${name}">${words}</button>`;
   const closed = (shut: boolean) => (shut ? new Raw(' hidden') : null);
   return html`
 <section class="hero">
   <h1>${headline}</h1>
-  <p class="hero-meta">정부 공표 ${snapshot.records.length.toLocaleString('ko-KR')}건 · GenRank ${latestWeek.week}주</p>
+  <p class="hero-meta">정부 공표 ${snapshot.records.length.toLocaleString('ko-KR')}건과 대조 · 그 공표를 짚은 AI 답변 <a class="whole" href="#evidence">${naming.answers}건 중 ${naming.warned}건</a></p>
 </section>
 
 <div class="desk">
@@ -87,7 +88,7 @@ export function home(options: {
   </div>
 </section>
 ${found ? results(query, found) : null}
-${resultCard(preview && !found ? checkedSheet(preview, '실제 AI 답변 대조 결과') : null, Boolean(found))}
+${resultCard(preview && !found ? checkedSheet(preview, 'AI 답변에 찍힌 리콜 도장') : null, Boolean(found))}
 ${evidenceCard(latestWeek)}
 </div>
 
@@ -113,8 +114,20 @@ ${evidenceCard(latestWeek)}
           <td data-label="범위">${source.note}</td></tr>`,
       )}</tbody>
     </table></div>`, { id: 'sources-drawer' })}
-</section>`;
+</section>
+
+<nav class="card ways" aria-labelledby="ways-title">
+  <h2 id="ways-title">바로 가기</h2>
+  <ul>
+    ${way('질문', [['/question/lightweight-strollers-travel-ko', '여행용 경량 유모차'], ['/question/suvs-offer-value-price-ko', '가성비 좋은 SUV']])}
+    ${way('카테고리', [['/category/products-baby-strollers', '유모차'], ['/category/products-electronics-power', '보조배터리'], ['/category/products-vehicles-suvs', 'SUV']])}
+    ${way('제품', [['/recall/kats-10020829', '스토케 요요3'], ['/recall/kats-10021263', '앤커 A1642'], ['/brand/bugaboo', '부가부']])}
+    ${way('기록', [[`/week/${latestWeek.week}`, `${latestWeek.week}주`], ['/week/rss.xml', 'RSS']])}
+  </ul>
+</nav>`;
 }
+
+const way = (kind: string, links: [string, string][]) => html`<li><span>${kind}</span>${links.map(([href, words]) => html`<a href="${href}">${words}</a>`)}</li>`;
 
 /** One category: its page, its GenRank source and the three names AI gives most often. */
 function shelf(index: RecallIndex, category: Category, week: string | null): Raw {
@@ -125,7 +138,7 @@ function shelf(index: RecallIndex, category: Category, week: string | null): Raw
     <ul class="leaders">${category.leaders.map((leader, at) => {
       const match = matchBrand(index, leader.name, [], scope);
       const href = match.slug ? `/brand/${match.slug}` : `/brand/${encodeURIComponent(leader.slug ?? leader.id)}`;
-      return html`<li><span class="num rank">${at + 1}</span><span class="leader-name"><a href="${href}">${leader.name}</a>${leader.slug ? html`<a class="mini" href="${genrankBrand(leader.slug)}" target="_blank" rel="noopener" aria-label="GenRank에서 ${leader.name} 보기">${icon.out}</a>` : null}</span>${inks(match)}</li>`;
+      return html`<li><span class="num rank">${at + 1}</span><span class="leader-name"><a href="${href}">${leader.name}</a>${leader.slug ? html`<a class="mini" href="${genrankBrand(leader.slug)}" target="_blank" rel="noopener noreferrer" aria-label="GenRank에서 ${leader.name} 보기">GenRank${icon.out}</a>` : null}</span>${inks(match)}</li>`;
     })}</ul>
   </li>`;
 }
@@ -137,10 +150,9 @@ function results(query: string, found: SearchResult): Raw {
     <h2>"${query}" 대조 결과</h2>
     ${
       nothing
-        ? html`<div class="empty">${pill({ tone: 'clear', text: NOT_FOUND })}
-          <p class="answer">등록된 공표를 찾지 못했어요</p>
-          <p>띄어쓰기나 앞자리만으로 다시 찾아보세요. 안전하다는 보증은 아니에요.</p>
-          <button class="button button-line" type="button" data-keep data-brand="${query}" data-slug="" data-model="" data-category="">${icon.keep}<span data-keep-label>내 집 보관함에 넣기</span></button></div>`
+        ? emptyState('등록된 공표를 찾지 못했어요', '띄어쓰기를 빼거나 앞자리만으로 다시 찾아보세요. 안전하다는 보증은 아니에요.', html`
+          <button class="button button-line" type="button" data-scan="q">${icon.scan}라벨 다시 읽기</button>
+          <button class="button button-line" type="button" data-keep data-brand="${query}" data-slug="" data-model="" data-category="">${icon.keep}<span data-keep-label>내 집 보관함에 넣기</span></button>`, 'p')
         : null
     }
     ${

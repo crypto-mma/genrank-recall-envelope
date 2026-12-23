@@ -261,6 +261,8 @@ for (const button of $$('[data-keep]')) {
   });
 }
 
+$('[data-focus]')?.addEventListener('click', (event) => document.getElementById(event.currentTarget.dataset.focus).focus());
+
 const box = $('[data-box]');
 
 /** Draws the list, and unfolds it on the front page when there is something in it. */
@@ -270,6 +272,7 @@ function drawBox(unfold = false) {
   if (!box) return;
   const drawer = box.closest('details');
   if (drawer && unfold && items.length) drawer.open = true;
+  $('[data-box-empty]').hidden = items.length > 0;
   const links = $('[data-box-links]');
   links.hidden = !items.length;
   const code = items.length ? encodeBox(items.map(({ brand, model = '', recall = '' }) => ({ brand, model, recall }))) : '';
