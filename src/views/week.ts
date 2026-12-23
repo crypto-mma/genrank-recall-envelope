@@ -37,7 +37,7 @@ export function weekPage(week: WeekRecord, weeks: WeekRecord[] = WEEKS): Raw {
   <p class="crumb"><a href="/">대조하기</a> / 주간 기록</p>
   <h1>${week.week}주 대조 기록</h1>
   <p class="lede">${discovery(week)}</p>
-  <p class="card-meta">${genrankSource(genrankHome, 'GenRank.com', week.week_start)}</p>
+  <p class="card-meta">${genrankSource(genrankHome, '출처: GenRank.com', week.week_start)}</p>
   ${disclaimer()}
 </section>
 <section class="card" aria-labelledby="change-title">

@@ -124,7 +124,7 @@ export function checkedSheet(checked: Checked, heading = ''): Raw {
   return html`<div class="checked">
     <div class="card-head">
       <h2>${heading || (same ? `제품 일치 ${same}건이 있어요` : brand ? '같은 브랜드 공표가 있어요' : '이 표에서 공표를 못 찾았어요')}</h2>
-      ${source ? genrankSource(genrankQuestion(source.preset.question), 'GenRank.com 원문', source.week) : null}
+      ${source ? genrankSource(genrankQuestion(source.preset.question), '출처: GenRank.com 원문', source.week) : null}
     </div>
     ${source ? html`<p class="card-meta">${source.surface} · "${source.asked}"</p>` : null}
     ${rows(checked)}

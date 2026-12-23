@@ -130,7 +130,7 @@ describe('a pasted answer', () => {
   it.each(['stroller', 'suv'])('the %s button answers with a real measured answer', async (preset) => {
     const answer = JSON.parse((await render(`/api/check-answer?preset=${preset}`)).text);
     expect(answer.mentions.some(({ verdict }) => verdict === 'same_product')).toBe(true);
-    expect(answer.html).toContain('GenRank.com 원문');
+    expect(answer.html).toContain('출처: GenRank.com 원문');
   });
 });
 

@@ -71,7 +71,7 @@ ${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</stron
 ${body}
 </main>
 <footer>
-  <p>출처 <a href="${genrankHome}" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.consumer.go.kr/" target="_blank" rel="noopener">소비자24</a> · <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">국가기술표준원</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식품안전나라</a></p>
+  <p><a href="${genrankHome}" target="_blank" rel="noopener">출처: GenRank.com</a> · <a href="https://www.consumer.go.kr/" target="_blank" rel="noopener">소비자24</a> · <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">국가기술표준원</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식품안전나라</a></p>
   ${folded('측정 주와 읽는 법', html`
     <p>${DISCLAIMER}</p>
     <p>GenRank 순위는 AI 답변에 이름이 나온 빈도이고, 품질이나 판매 순위가 아니에요.</p>

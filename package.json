@@ -2,7 +2,7 @@
   "name": "recall-envelope",
   "version": "0.1.0",
   "private": true,
-  "description": "AI 추천 브랜드와 한국 정부 리콜 공표를 대조하는 Cloudflare Workers SSR 앱",
+  "description": "AI 추천 브랜드와 한국 정부 리콜 공표를 대조하는 서버 렌더링 웹 앱",
   "license": "MIT",
   "type": "module",
   "engines": {

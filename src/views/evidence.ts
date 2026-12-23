@@ -18,7 +18,7 @@ export function evidenceCard(week: WeekRecord): Raw {
   const { same, brand, clear } = tierTotals(group);
   const naming = group.naming_a_brand_with_notices;
   return html`<section class="card stat" aria-label="이번 주 실측">
-  <div class="card-head"><p class="stat-label">AI 추천 답변 ${num(group.answers)}건 실측</p><span class="source source-all"><a href="${genrankHome}" target="_blank" rel="noopener">GenRank.com${icon.out}</a><a class="week" href="/week/${week.week}">${weekLabel(week.week_start)}</a></span></div>
+  <div class="card-head"><p class="stat-label">AI 추천 답변 ${num(group.answers)}건 실측</p><span class="source source-all"><a href="${genrankHome}" target="_blank" rel="noopener">출처: GenRank.com${icon.out}</a><a class="week" href="/week/${week.week}">${weekLabel(week.week_start)}</a></span></div>
   <p class="stat-hero"><strong>${naming.warned}건</strong><span>/ ${num(naming.answers)}건</span></p>
   <p class="stat-sub">공표 있는 브랜드를 권하며 그 리콜을 짚은 답변</p>
   ${folded('검증 근거 자세히 보기', html`
@@ -36,7 +36,7 @@ export const baselineDrawer = ({ baseline_answers: answers }: WeekRecord): Raw =
       ({ question, text, surface, group, excerpt }) => html`<li>
         <p><strong>${surface}</strong> <span class="aside-inline">${group === 'safety' ? '안전·신뢰 질문' : '추천 질문'} "${text}"</span></p>
         <blockquote class="quote">${excerpt}</blockquote>
-        <p><a href="/question/${encodeURIComponent(question)}">이 답변의 대조 화면</a> · <a href="${genrankQuestion(question)}" target="_blank" rel="noopener">GenRank.com 원문${icon.out}</a></p></li>`,
+        <p><a href="/question/${encodeURIComponent(question)}">이 답변의 대조 화면</a> · <a href="${genrankQuestion(question)}" target="_blank" rel="noopener">출처: GenRank.com 원문${icon.out}</a></p></li>`,
     )}</ul>`, { id: 'baseline' })}`;
 
 export function evidenceTable({ recommendation_questions: plain, safety_questions: safety }: WeekRecord): Raw {

@@ -70,6 +70,12 @@ describe.each(['fixture', 'measured'])('server-rendered pages, GenRank %s', (mod
       expect(headers.get('x-robots-tag'), path).toBeNull();
     }
   });
+
+  it('names the GenRank source in one linked piece on every page', () => {
+    for (const [path, { text }] of seen) {
+      expect(tag(text, /<footer>([\s\S]+)<\/footer>/), path).toMatch(/<a href="https:\/\/www\.genrank\.com[^>]*>출처: GenRank\.com<\/a>/);
+    }
+  });
 });
 
 describe('what a shopper can do', () => {
