@@ -152,7 +152,9 @@ export const holder = (record: RecallRecord) => record.brand_raw || displayName(
 /** Brand and product, without saying the brand twice when the notice already starts with it. */
 export const titleOf = (record: RecallRecord, limit = Infinity) => {
   const [who, product] = [holder(record), shorten(record.product_name, limit)];
-  return product.toLowerCase().startsWith(who.toLowerCase()) ? product : `${who} ${product}`;
+  // 스토케 (Stokke) and 스토케 요요3 name the brand in two spellings.
+  const bare = who.replace(/\s*\([^)]*\)$/, '');
+  return product.toLowerCase().startsWith((bare || who).toLowerCase()) ? product : `${who} ${product}`;
 };
 
 export const noticeRow = (record: RecallRecord) => html`

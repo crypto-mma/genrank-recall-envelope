@@ -155,6 +155,7 @@ describe('what a shopper can do', () => {
     expect(text).toContain('<h1>Joolz Aer2 카시트 어댑터</h1>');
     expect(text).not.toContain('Joolz Joolz');
     expect((await render('/recall/kats-10021263')).text).toContain('<h1>앤커 보조배터리</h1>');
+    expect((await render('/recall/kats-10020829')).text).toContain('<h1>스토케 요요3 (Stokke YoYo3) 유모차</h1>');
   });
 
   it('answers unknown addresses with 404 and a way back', async () => {
