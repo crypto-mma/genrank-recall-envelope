@@ -98,7 +98,7 @@ async function homeRoute(context: Context): Promise<Response> {
     context,
     {
       title: '리콜 봉투: AI 추천 제품과 정부 리콜 공표 대조',
-      description: `${HEADLINE}. ChatGPT, Claude, Gemini, 네이버 AI의 답변을 붙여넣으면 문장마다 정부 공표를 찾아 도장을 찍어 드려요.`,
+      description: `${HEADLINE}. ChatGPT, Claude, Gemini, 네이버 AI의 답변을 붙여넣으면 제품마다 정부 공표 일치, 같은 브랜드의 다른 제품, 공표 없음을 나눠 알려 드려요.`,
       og: '/og/page/home.png',
     },
     home({ index, categories, week: await genrank.currentWeek(), query, found: query ? search(index, query) : null, preview }),

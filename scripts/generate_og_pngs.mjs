@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Draws the 1200x630 share cards into public/og. Run it again after collecting new notices.
-// Fails when a font is missing, a title is not two lines, or text would touch the stamp.
+// Fails when a font is missing or a line would run past the card's padding.
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,7 +17,7 @@ import { outOf } from '../src/stats.ts';
 import { PRESETS } from '../src/views/home.ts';
 import { latestWeek } from '../src/weeks.ts';
 import { escape } from '../src/views/html.ts';
-import { agencyOf, dotted, shorten } from '../src/views/parts.ts';
+import { agencyOf, dotted, icon, shorten } from '../src/views/parts.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'og');
@@ -26,9 +26,9 @@ const { records, to } = index.snapshot;
 const count = (number) => `${number.toLocaleString('ko-KR')}건`;
 const total = count(records.length);
 const until = `${dotted(to)} 수집 기준`;
-const STAMP_TYPE = { voluntary: '자발적 시정', mandatory: '강제 회수', administrative: '행정처분' };
-// Red is for a recalled product. A brand that merely has notices gets the gray stamp, as on the site.
-const found = (big, small = '공표 확인') => ({ tone: 'found', small, big });
+const TYPE = { voluntary: '자발적 시정', mandatory: '강제 회수', administrative: '행정처분' };
+// Red is for a recalled product. A brand that merely has notices gets the gray pill, as on the site.
+const found = (small, big = '공표') => ({ tone: 'found', small, big });
 const brandOnly = (big, small = '브랜드 공표') => ({ tone: 'brand', small, big });
 const clear = { tone: 'clear', small: '이 표에서', big: '미발견' };
 const plain = { tone: 'plain', small: '정부 공표', big: total };
@@ -44,10 +44,10 @@ const week = `GenRank ${dotted(snapshot.week_start)} 주`;
 const audits = [];
 for (const key of FRONT_KEYS) audits.push(await auditCategory(client, index, (await client.rankings(key)).data));
 
-const card = (file, title, evidence, stamp) => ({ file, title, evidence, stamp });
+const card = (file, title, evidence, pill) => ({ file, title, evidence, pill });
 const cards = [
   card('page/home', ['AI가 추천한 물건,', '정부 리콜 공표와 대조'], `공표 짚은 답변 ${outOf(naming.warned, naming.answers)}`, plain),
-  card('page/check', ['AI 답변 붙여넣으면', '문장마다 공표 도장'], '제품 일치 · 브랜드만 일치 · 미발견', plain),
+  card('page/check', ['AI 답변 붙여넣으면', '제품마다 공표 대조'], '일치 · 같은 브랜드 다른 제품 · 공표 없음', plain),
   card('page/box', ['우리 집 제품 점검표', '매주 월요일 다시 대조'], '로그인 없이 주소 하나로 가족과 함께', plain),
   card('page/week', ['AI 추천과 정부 공표', '주간 대조 기록'], `${week} · 새 공표 ${latestWeek.new_notices.count}건`, plain),
   ...Object.entries(CATEGORY_LABEL).map(([key, label]) =>
@@ -55,7 +55,7 @@ const cards = [
   ),
   // Rankings change every week, so these cards say which week they count.
   ...audits.map((audit) =>
-    card(`category/${audit.key}`, [audit.name, 'AI 추천과 정부 공표'], `${week} · 공표 있는 브랜드 ${audit.brands.length}곳`, audit.sameProduct.length ? found(`${audit.sameProduct.length}개`, '제품 일치') : audit.notices ? brandOnly(count(audit.notices)) : clear),
+    card(`category/${audit.key}`, [audit.name, 'AI 추천과 정부 공표'], `${week} · 공표 있는 브랜드 ${audit.brands.length}곳`, audit.sameProduct.length ? found('제품 일치', `${audit.sameProduct.length}개`) : audit.notices ? brandOnly(count(audit.notices)) : clear),
   ),
   ...audits.flatMap((audit) => audit.questions).map((result) => {
     const answers = usableAnswers(result);
@@ -64,14 +64,14 @@ const cards = [
   }),
   ...PRESETS.map(({ id, name, shown }) => {
     const record = index.byId.get(id);
-    return card(`recall/${id}`, [name, '정부 리콜·회수 공표'], `${dotted(record.published_date)} ${agencyOf(record)} · ${shown}`, found(STAMP_TYPE[record.recall_type]));
+    return card(`recall/${id}`, [name, '정부 리콜·회수 공표'], `${dotted(record.published_date)} ${agencyOf(record)} · ${shown}`, found(TYPE[record.recall_type]));
   }),
   ...BRAND_GROUPS.flatMap(({ key, label }) => {
     const notices = index.brands.get(key)?.notices ?? [];
     if (!notices.length) return [];
     return card(`brand/${key}`, [label, '정부 리콜·회수 공표'], `최근 공표 ${dotted(notices[0].published_date)} · ${until}`, brandOnly(count(notices.length)));
   }),
-  ...Object.entries(STAMP_TYPE).map(([type, label]) =>
+  ...Object.entries(TYPE).map(([type, label]) =>
     card(`fallback/recall-${type}`, ['내 제품도 대상일까?', '모델명·제조번호 대조'], '공표 원문과 대상 번호를 함께 확인', found(label)),
   ),
   card('fallback/brand-found', ['이 브랜드의', '정부 리콜·회수 공표'], '대상 모델과 제조번호를 원문과 함께 확인', brandOnly('공표 있음', '정부 공표')),
@@ -84,68 +84,53 @@ const CDN = 'https://cdn.jsdelivr.net';
 const html = `<!doctype html><html lang="ko"><meta charset="utf-8">
 <link rel="stylesheet" href="${CDN}/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
-@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("${CDN}/npm/@fontsource/jetbrains-mono@5.1.1/files/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; background: #F2EFE7; color: #18181B; font-family: "Pretendard Variable"; word-break: keep-all; font-variant-numeric: tabular-nums; }
-.card { position: absolute; left: 44px; top: 40px; width: 1112px; height: 550px; background: #FFFFFF; border: 2px solid #18181B; overflow: hidden; }
-.flap { position: absolute; inset: 0 0 auto; width: 100%; height: 96px; }
-.text { position: absolute; left: 50px; top: 158px; width: 710px; }
-h1 { font-size: 58px; font-weight: 800; line-height: 1.22; letter-spacing: -0.03em; }
+body { width: 1200px; height: 630px; background: #F2F4F6; color: #191F28; font-family: "Pretendard Variable"; word-break: keep-all; font-variant-numeric: tabular-nums; }
+.card { position: absolute; inset: 48px 48px 112px; padding: 52px 60px; background: #FFFFFF; border-radius: 24px; box-shadow: 0 2px 12px rgb(25 31 40 / 0.04); }
+.mark { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.mark svg { width: 36px; height: 36px; }
+h1 { margin-top: 50px; font-size: 74px; font-weight: 700; line-height: 1.24; letter-spacing: -0.035em; }
 h1 span { display: block; width: max-content; }
-#evidence { width: max-content; margin-top: 26px; font-size: 31px; font-weight: 600; letter-spacing: -0.01em; color: #3F3A34; }
-#evidence b { font: 700 28px "JetBrains Mono", "Pretendard Variable"; letter-spacing: -0.03em; }
-#stamp { position: absolute; left: 818px; top: 184px; width: 220px; height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 4px double; border-radius: 4px; outline: 4px solid; outline-offset: 4px; transform: rotate(-6deg); }
-#stamp small { font-size: 32px; font-weight: 700; line-height: 1.2; }
-#stamp strong { font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
-.found { color: #B93824; background: #FDF2F0; }
-.brand { color: #57534E; background: #F4F1EA; }
-.clear { color: #1E6B47; background: #EFF7F2; }
-.plain { color: #18181B; background: #F7F4EC; }
-.bar { position: absolute; inset: auto 0 0; height: 82px; padding: 0 50px; display: flex; align-items: center; justify-content: space-between; border-top: 2px solid #18181B; font-size: 25px; font-weight: 600; color: #3F3A34; }
-.bar b { font-size: 31px; font-weight: 800; color: #18181B; }
+#evidence { width: max-content; margin-top: 22px; font-size: 32px; font-weight: 500; letter-spacing: -0.01em; color: #4E5968; }
+#pill { position: absolute; right: 60px; top: 46px; padding: 12px 22px; border: 2px solid; border-radius: 16px; font-size: 32px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; }
+/* Contrast on their own ground: red 4.9, gray 6.5, green 4.9, ink 15. */
+#pill.found { color: #C92434; background: #FFECEE; border-color: #FAD2D7; }
+#pill.brand { color: #4E5968; background: #F2F4F6; border-color: #F2F4F6; }
+#pill.clear { color: #087A52; background: #E8F8F0; border-color: #C8EBD9; }
+#pill.plain { color: #191F28; background: #F2F4F6; border-color: #F2F4F6; }
+.source { position: absolute; left: 108px; right: 108px; bottom: 40px; display: flex; justify-content: space-between; font-size: 25px; font-weight: 500; color: #4E5968; }
 </style>
 <div class="card">
-  <svg class="flap" viewBox="0 0 1108 96" preserveAspectRatio="none"><path d="M0 0 554 94 1108 0" fill="#F7F4EC" stroke="#D5CEC0" stroke-width="2"/></svg>
-  <div class="text"><h1></h1><p id="evidence"></p></div>
-  <div id="stamp"><small></small><strong></strong></div>
-  <div class="bar"><span>출처: GenRank.com · 소비자24 · 국가기술표준원 · 식품안전나라</span><b>리콜 봉투</b></div>
-</div></html>`;
+  <p class="mark">${icon.envelope}리콜 봉투</p>
+  <h1></h1><p id="evidence"></p>
+  <p id="pill"></p>
+</div>
+<p class="source"><span>출처: GenRank.com · 소비자24 · 국가기술표준원 · 식품안전나라</span></p></html>`;
 
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.setContent(html, { waitUntil: 'load' });
   const fonts = await page.evaluate(async () => {
-    await Promise.all([document.fonts.load('800 58px "Pretendard Variable"', '가'), document.fonts.load('700 28px "JetBrains Mono"', 'A1')]);
-    return ['800 58px "Pretendard Variable"', '700 28px "JetBrains Mono"'].every((font) => document.fonts.check(font)) && document.fonts.size > 1;
+    await document.fonts.load('700 74px "Pretendard Variable"', '가');
+    return document.fonts.check('700 74px "Pretendard Variable"') && document.fonts.size > 0;
   });
-  if (!fonts) throw new Error('Pretendard or JetBrains Mono did not load');
+  if (!fonts) throw new Error('Pretendard did not load');
 
   await rm(OUT, { recursive: true, force: true });
-  for (const { file, title, evidence, stamp } of cards) {
-    const problem = await page.evaluate(({ title, evidence, stamp }) => {
+  for (const { file, title, evidence, pill } of cards) {
+    const problem = await page.evaluate(({ title, evidence, pill }) => {
       const at = (selector) => document.querySelector(selector);
       at('h1').innerHTML = title.map((line) => `<span>${line}</span>`).join('');
       at('#evidence').innerHTML = evidence;
-      at('#stamp').className = stamp.tone;
-      at('#stamp small').textContent = stamp.small;
-      at('#stamp strong').textContent = stamp.big;
-      const big = at('#stamp strong');
-      let size = 60;
-      do big.style.fontSize = `${size--}px`;
-      while (big.offsetWidth > 190);
-      const box = at('#stamp').getBoundingClientRect();
+      at('#pill').className = pill.tone;
+      at('#pill').textContent = `${pill.small} ${pill.big}`;
+      const room = at('.card').clientWidth - 120;
       const widest = Math.max(...[...document.querySelectorAll('h1 span, #evidence')].map((node) => node.getBoundingClientRect().width));
-      if (widest > 710) return `text is ${Math.round(widest)}px wide, over 710px`;
-      // The outline reaches 8px past the box.
-      if (box.left - 8 < 844 || box.right + 8 > 1104) return `stamp spans ${box.left - 8} to ${box.right + 8}`;
-      return null;
-    }, {
-      title: title.map(escape),
-      // Dates, counts and model numbers in the mono face, as on the site's paper tags.
-      evidence: escape(evidence).replace(/[A-Z0-9][A-Z0-9.,-]{2,}/g, '<b>$&</b>'),
-      stamp,
-    });
+      if (widest > room) return `text is ${Math.round(widest)}px wide, over ${room}px`;
+      const foot = at('.card').getBoundingClientRect().bottom - at('#evidence').getBoundingClientRect().bottom;
+      return foot < 40 ? `text ends ${Math.round(foot)}px above the card's edge` : null;
+    }, { title: title.map(escape), evidence: escape(evidence), pill });
     if (problem) throw new Error(`${file}: ${problem}`);
     const target = path.join(OUT, `${file}.png`);
     await mkdir(path.dirname(target), { recursive: true });

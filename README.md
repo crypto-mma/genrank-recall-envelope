@@ -1,6 +1,6 @@
 # 리콜 봉투
 
-AI가 추천한 물건을 정부 리콜·회수 공표와 대조하는 웹 서비스입니다. 받은 AI 답변을 붙여넣으면 제품 이름마다 정부 공표 도장을 찍습니다. 바로 쓰기: **<https://recall-envelope.vercel.app>**
+AI가 추천한 물건을 정부 리콜·회수 공표와 대조하는 웹 서비스입니다. 받은 AI 답변을 붙여넣으면 제품마다 공표가 있는지 한 줄씩 알려 줍니다. 바로 쓰기: **<https://recall-envelope.vercel.app>**
 
 - **공개 자료:** 소비자24 · 국가기술표준원 · 식품안전나라 공표 **3,507건**을 한 형식으로 맞춘 [JSON과 사용법](datasets/README.md). 가입 없이 받아 쓸 수 있습니다.
 - **시연 영상:** <!-- YouTube 주소를 올린 뒤 이 줄에 넣기 --> YouTube 주소 (올리는 대로 추가)
@@ -9,7 +9,7 @@ AI가 추천한 물건을 정부 리콜·회수 공표와 대조하는 웹 서�
 |---|---|
 | <img src="docs/screenshots/mobile-375.png" width="250" alt="375px 첫 화면"> | <img src="docs/screenshots/desktop-1280.png" width="560" alt="1280px 첫 화면"> |
 
-반응형 CSS: [`public/styles.css:307-312`](public/styles.css#L307-L312), [`public/styles.css:315-323`](public/styles.css#L315-L323), [`public/styles.css:326-396`](public/styles.css#L326-L396)
+반응형 CSS: [`public/styles.css:389-392`](public/styles.css#L389-L392), [`public/styles.css:395-399`](public/styles.css#L395-L399), [`public/styles.css:402-447`](public/styles.css#L402-L447)
 
 ## 공식 조건 24개와 구현 위치
 
@@ -18,39 +18,39 @@ AI가 추천한 물건을 정부 리콜·회수 공표와 대조하는 웹 서�
 | # | 조건 | 구현 | 확인 |
 |---|---|---|---|
 | | **1. 독창성** | | |
-| 1 | 이미 많이 나온 형식이 아닌 것을 만든다 (순위표, AI 비교 화면, GEO·노출 진단 대시보드 제외) (3점) | 순위표가 아니라 받은 AI 답변의 문장 옆에 정부 공표 도장을 찍음 [`src/views/check.ts:35`](src/views/check.ts#L35) | [도장 찍힌 답변](https://recall-envelope.vercel.app/check?preset=stroller) · [화면](docs/screenshots/ai-paste-desktop.png) |
+| 1 | 이미 많이 나온 형식이 아닌 것을 만든다 (순위표, AI 비교 화면, GEO·노출 진단 대시보드 제외) (3점) | 순위표가 아니라 받은 AI 답변에서 제품을 찾아 정부 공표와 하나씩 대조함 [`src/views/check.ts:85`](src/views/check.ts#L85) | [대조한 답변](https://recall-envelope.vercel.app/check?preset=stroller) · [화면](docs/screenshots/ai-paste-desktop.png) |
 | 2 | 다른 참가작과 같은 사람에게 같은 결과를 주지 않는다 (2점) | 결과는 그 사람이 붙여넣은 글과 라벨 번호로 정해짐 [`src/answer-check.ts:123`](src/answer-check.ts#L123) [`src/recalls/match.ts:185`](src/recalls/match.ts#L185) | [SUV 답변 결과](https://recall-envelope.vercel.app/api/check-answer?preset=suv) |
-| 3 | 처음 본 사람이 "이런 것도 되는구나" 하고 남에게 알리고 싶을 만큼 새롭다 (5점) | 가족에게 보낼 문구, 중고거래 확인 문구, 1200x630 공유 카드 [`src/views/parts.ts:174`](src/views/parts.ts#L174) [`src/views/parts.ts:163`](src/views/parts.ts#L163) | [요요3 공표](https://recall-envelope.vercel.app/recall/kats-10020829) · [공유 카드](https://recall-envelope.vercel.app/og/page/check.png) |
+| 3 | 처음 본 사람이 "이런 것도 되는구나" 하고 남에게 알리고 싶을 만큼 새롭다 (5점) | 가족에게 보낼 문구, 중고거래 확인 문구, 1200x630 공유 카드 [`src/views/parts.ts:227`](src/views/parts.ts#L227) [`src/views/parts.ts:216`](src/views/parts.ts#L216) | [요요3 공표](https://recall-envelope.vercel.app/recall/kats-10020829) · [공유 카드](https://recall-envelope.vercel.app/og/page/check.png) |
 | | **2. 데이터의 새 쓰임** | | |
-| 4 | GenRank.com 데이터에 다른 데이터나 기능(지도, 일정, 가격, 공공 데이터, 기기 기능, 게임, 업무 흐름)을 엮어 새 일을 한다 (3점) | 정부 공표 3,507건, 카메라 라벨 읽기, 캘린더를 엮음 [`src/recalls/match.ts:95`](src/recalls/match.ts#L95) [`public/app.js:375`](public/app.js#L375) [`src/box.ts:61`](src/box.ts#L61) | [AI 답변과 공표](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) · [화면](docs/screenshots/question-compare-desktop.png) |
+| 4 | GenRank.com 데이터에 다른 데이터나 기능(지도, 일정, 가격, 공공 데이터, 기기 기능, 게임, 업무 흐름)을 엮어 새 일을 한다 (3점) | 정부 공표 3,507건, 카메라 라벨 읽기, 캘린더를 엮음 [`src/recalls/match.ts:95`](src/recalls/match.ts#L95) [`public/app.js:411`](public/app.js#L411) [`src/box.ts:61`](src/box.ts#L61) | [AI 답변과 공표](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) · [화면](docs/screenshots/question-compare-desktop.png) |
 | 5 | 화면의 핵심 결과를 GenRank.com API 응답으로 만든다 (지어내거나 코드에 적어 둔 데이터가 아니다) (2점) | `/questions/{slug}/results`의 답변 원문과 `/rankings`의 순위를 읽음 [`src/genrank/client.ts:255`](src/genrank/client.ts#L255) [`src/app.ts:110`](src/app.ts#L110) | [/api/runs](https://recall-envelope.vercel.app/api/runs) · [/api/diagnose](https://recall-envelope.vercel.app/api/diagnose) |
-| 6 | 이 서비스가 아니면 알 수 없던 사실을 데이터에서 찾아 근거와 함께 보여 준다 (5점) | 공표가 있는 브랜드를 권한 답변 597건 중 그 공표를 짚은 답변 0건 [`src/views/evidence.ts:40`](src/views/evidence.ts#L40) [`bench/`](bench) | [주간 기록](https://recall-envelope.vercel.app/week/2026-52) · [반대 사례](https://recall-envelope.vercel.app/#baseline) |
+| 6 | 이 서비스가 아니면 알 수 없던 사실을 데이터에서 찾아 근거와 함께 보여 준다 (5점) | 공표가 있는 브랜드를 권한 답변 597건 중 그 공표를 짚은 답변 0건 [`src/views/evidence.ts:16`](src/views/evidence.ts#L16) [`bench/`](bench) | [주간 기록](https://recall-envelope.vercel.app/week/2026-52) · [반대 사례](https://recall-envelope.vercel.app/#baseline) |
 | | **3. 사용자와 문제** | | |
 | 7 | 쓰는 사람과 그 사람이 이 서비스를 여는 순간을 구체적으로 정한다 (3점) | AI 추천을 받은 직후, 집에 있거나 중고로 들인 물건의 번호를 볼 때 [`src/views/home.ts:15`](src/views/home.ts#L15) | [첫 화면](https://recall-envelope.vercel.app/) |
 | 8 | 첫 화면 한 줄로 무엇을 하는 서비스인지 알린다 (2점) | "AI가 추천한 물건, 정부 리콜·회수 공표와 대조하세요" [`src/views/home.ts:14`](src/views/home.ts#L14) | [375px](docs/screenshots/mobile-375.png) · [1280px](docs/screenshots/desktop-1280.png) |
-| 9 | 설명을 읽지 않고도 첫 화면에서 바로 쓰고, 다시 찾아올 이유가 있다 (저장, 새 주 변동 추적, 캘린더 등) (5점) | 붙여넣기 칸과 실제 답변 단추 2개, 보관함, 월요일 캘린더 알림, 주간 RSS [`src/views/check.ts:134`](src/views/check.ts#L134) [`src/views/box.ts:8`](src/views/box.ts#L8) [`src/weeks.ts:57`](src/weeks.ts#L57) | [/box](https://recall-envelope.vercel.app/box) · [/box.ics](https://recall-envelope.vercel.app/box.ics) · [/week/rss.xml](https://recall-envelope.vercel.app/week/rss.xml) |
+| 9 | 설명을 읽지 않고도 첫 화면에서 바로 쓰고, 다시 찾아올 이유가 있다 (저장, 새 주 변동 추적, 캘린더 등) (5점) | 붙여넣기 칸과 실제 답변 단추, 바로 아래 대조 결과, 보관함, 월요일 캘린더 알림, 주간 RSS [`src/views/check.ts:148`](src/views/check.ts#L148) [`src/views/box.ts:8`](src/views/box.ts#L8) [`src/weeks.ts:57`](src/weeks.ts#L57) | [/box](https://recall-envelope.vercel.app/box) · [/box.ics](https://recall-envelope.vercel.app/box.ics) · [/week/rss.xml](https://recall-envelope.vercel.app/week/rss.xml) |
 | | **4. 핵심 기능** | | |
 | 10 | 데모에서 핵심 기능이 실제 GenRank.com 데이터로 의미 있는 결과(발견, 답, 추천)를 낸다 (3점) | 실제 Gemini 답변에서 스토케 요요3만 제품 일치, 부가부 버터플라이는 다른 제품(하이체어)으로 구분 [`src/recalls/match.ts:163`](src/recalls/match.ts#L163) [`tests/check.test.mjs:23`](tests/check.test.mjs#L23) | [결과](https://recall-envelope.vercel.app/check?preset=stroller) |
 | 11 | 사람이 직접 고르거나 넣은 것(브랜드, 카테고리, 질문, 장소, 조건)에 맞춰 결과가 달라진다 (2점) | AI 답변 글, 모델명, 바코드, 카테고리, 브랜드 [`src/app.ts:164`](src/app.ts#L164) [`src/app.ts:492`](src/app.ts#L492) | [/?q=A1642](https://recall-envelope.vercel.app/?q=A1642) · [보조배터리](https://recall-envelope.vercel.app/category/products-electronics-power) |
-| 12 | 결과를 보고 그 사람이 바로 할 일이 분명하고, 그 일을 화면에서 이어서 할 수 있다 (5점) | 번호 대조, 원문 열기, 교환·환불 문의 복사, 보관함 담기 [`src/views/parts.ts:124`](src/views/parts.ts#L124) [`src/views/parts.ts:135`](src/views/parts.ts#L135) | [A1642](https://recall-envelope.vercel.app/recall/kats-10021263?model=A1642) · [화면](docs/screenshots/recall-detail-desktop.png) |
+| 12 | 결과를 보고 그 사람이 바로 할 일이 분명하고, 그 일을 화면에서 이어서 할 수 있다 (5점) | 번호 대조, 원문 열기, 교환·환불 문의 복사, 보관함 담기 [`src/views/parts.ts:173`](src/views/parts.ts#L173) [`src/views/parts.ts:184`](src/views/parts.ts#L184) | [A1642](https://recall-envelope.vercel.app/recall/kats-10021263?model=A1642) · [화면](docs/screenshots/recall-detail-desktop.png) |
 | | **5. 디자인과 만듦새** | | |
-| 13 | 흔한 AI 디자인을 쓰지 않는다 (보라·파랑 그라데이션, 이모지 아이콘, 한쪽 색 띠 카드, 카드와 숫자 상자 격자, 빛나는 유리 상자 금지) (3점) | 종이 봉투와 검인 도장. 색 번짐 배경, 그림 문자, 한쪽 색 띠, 유리 효과가 없는지 자동 검사 [`scripts/hygiene.mjs:28`](scripts/hygiene.mjs#L28) [`public/styles.css:115`](public/styles.css#L115) | [1280px](docs/screenshots/desktop-1280.png) |
-| 14 | 화면 문구를 이 서비스에 맞게 구체적으로 쓴다 (2점) | "이 제품·모델 일치 1건", "같은 브랜드 다른 제품 1건 (하이체어)" [`src/views/parts.ts:40`](src/views/parts.ts#L40) [`src/views/parts.ts:66`](src/views/parts.ts#L66) | [표시 뜻](https://recall-envelope.vercel.app/check) |
-| 15 | 정보의 순서, 여백, 글꼴, 색을 이 서비스를 위해 정해 휴대폰에서도 완성도가 눈에 띄게 높다 (5점) | 좁은 화면에서는 답변마다 바로 아래에 그 답변의 공표를 놓음 [`src/views/pages.ts:369`](src/views/pages.ts#L369) [`public/styles.css:315-323`](public/styles.css#L315-L323) [`public/styles.css:326-396`](public/styles.css#L326-L396) [`public/styles.css:307-312`](public/styles.css#L307-L312) | [375px](docs/screenshots/mobile-375.png) · [1280px](docs/screenshots/desktop-1280.png) |
+| 13 | 흔한 AI 디자인을 쓰지 않는다 (보라·파랑 그라데이션, 이모지 아이콘, 한쪽 색 띠 카드, 카드와 숫자 상자 격자, 빛나는 유리 상자 금지) (3점) | 흰 카드에 제품 한 줄씩. 빨강은 공표에 그 제품이 있을 때만 씀. 색 번짐 배경, 그림 문자, 한쪽 색 띠, 유리 효과가 없는지 자동 검사 [`scripts/hygiene.mjs:28`](scripts/hygiene.mjs#L28) [`public/styles.css:180`](public/styles.css#L180) | [1280px](docs/screenshots/desktop-1280.png) |
+| 14 | 화면 문구를 이 서비스에 맞게 구체적으로 쓴다 (2점) | "일치 1건", "다른 제품 1건", "하이체어 공표 · 이 제품 아님" [`src/views/parts.ts:62`](src/views/parts.ts#L62) [`src/views/parts.ts:84`](src/views/parts.ts#L84) | [표시 뜻](https://recall-envelope.vercel.app/check) |
+| 15 | 정보의 순서, 여백, 글꼴, 색을 이 서비스를 위해 정해 휴대폰에서도 완성도가 눈에 띄게 높다 (5점) | 첫 화면에는 입력 칸과 제품별 결과만 두고 근거와 목록은 접어 둠. 좁은 화면에서는 답변마다 바로 아래에 그 답변의 공표를 놓음 [`src/views/pages.ts:366`](src/views/pages.ts#L366) [`public/styles.css:395-399`](public/styles.css#L395-L399) [`public/styles.css:402-447`](public/styles.css#L402-L447) [`public/styles.css:389-392`](public/styles.css#L389-L392) | [375px](docs/screenshots/mobile-375.png) · [1280px](docs/screenshots/desktop-1280.png) |
 | | **6. 검색 노출** | | |
 | 16 | 누구나 여는 공개 주소에 검색엔진 색인 가능 배포, 첫 HTML에 본문 (4점) | 서버 렌더링, `/robots.txt` 전체 허용. 없는 화면만 noindex [`src/app.ts:61`](src/app.ts#L61) [`src/app.ts:557`](src/app.ts#L557) [`src/app.ts:73`](src/app.ts#L73) | [/](https://recall-envelope.vercel.app/) · [/robots.txt](https://recall-envelope.vercel.app/robots.txt) |
 | 17 | 페이지마다 고유 title, meta description, og:image (3점) | [`src/views/layout.ts:32`](src/views/layout.ts#L32) [`src/views/layout.ts:43`](src/views/layout.ts#L43) [`tests/pages.test.mjs:41`](tests/pages.test.mjs#L41) | [/og/page/home.png](https://recall-envelope.vercel.app/og/page/home.png) |
 | 18 | 브랜드, 카테고리, 질문마다 따로 열리는 개별 주소와 sitemap.xml (3점) | [`src/app.ts:450`](src/app.ts#L450) [`src/app.ts:297`](src/app.ts#L297) [`src/app.ts:403`](src/app.ts#L403) | [/sitemap.xml](https://recall-envelope.vercel.app/sitemap.xml) · [/brand/bugaboo](https://recall-envelope.vercel.app/brand/bugaboo) |
 | | **7. GenRank.com 연결** | | |
-| 19 | 데이터 바로 옆에 그 데이터가 나온 GenRank.com 페이지 링크 (5점) | [`src/views/parts.ts:60`](src/views/parts.ts#L60) [`src/genrank/links.ts:6`](src/genrank/links.ts#L6) | [유모차 순위](https://recall-envelope.vercel.app/category/products-baby-strollers) |
-| 20 | 데이터 옆에 측정 주 표기 (3점) | "2026-52주 (2026-12-20)" [`src/views/parts.ts:56`](src/views/parts.ts#L56) [`src/genrank/links.ts:9`](src/genrank/links.ts#L9) | [질문 화면](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) |
+| 19 | 데이터 바로 옆에 그 데이터가 나온 GenRank.com 페이지 링크 (5점) | [`src/views/parts.ts:108`](src/views/parts.ts#L108) [`src/genrank/links.ts:6`](src/genrank/links.ts#L6) | [유모차 순위](https://recall-envelope.vercel.app/category/products-baby-strollers) |
+| 20 | 데이터 옆에 측정 주 표기 (3점) | "2026-52주 (2026-12-20)" [`src/views/parts.ts:104`](src/views/parts.ts#L104) [`src/genrank/links.ts:9`](src/genrank/links.ts#L9) | [질문 화면](https://recall-envelope.vercel.app/question/lightweight-strollers-travel-ko) |
 | 21 | 응답을 저장해 두고 쓰고, 새 주 측정이 나오면 다시 읽어 갱신 (2점) | `/runs`의 완료 주차가 바뀌면 저장본을 새로 읽음 [`src/genrank/client.ts:220`](src/genrank/client.ts#L220) [`src/genrank/store.ts:9`](src/genrank/store.ts#L9) [`vercel/server.mjs:19`](vercel/server.mjs#L19) | [/api/runs](https://recall-envelope.vercel.app/api/runs) |
 | | **8. 안정성** | | |
 | 22 | API 키를 저장소와 화면에 드러내지 않는다 (4점) | 서버 비밀값으로만 읽음 [`src/genrank/client.ts:260`](src/genrank/client.ts#L260) [`scripts/hygiene.mjs:21`](scripts/hygiene.mjs#L21) [`tests/genrank.test.mjs:62`](tests/genrank.test.mjs#L62) | [/api/diagnose](https://recall-envelope.vercel.app/api/diagnose) |
-| 23 | 빈 결과, 느린 응답, API 오류를 화면에서 알려 준다 (3점) | [`src/views/parts.ts:77`](src/views/parts.ts#L77) [`src/views/home.ts:158`](src/views/home.ts#L158) [`scripts/capture_edge_states.mjs:30`](scripts/capture_edge_states.mjs#L30) | [세 상태](docs/screenshots/edge-states.png) · [/?q=ZX-90817](https://recall-envelope.vercel.app/?q=ZX-90817) |
+| 23 | 빈 결과, 느린 응답, API 오류를 화면에서 알려 준다 (3점) | [`src/views/parts.ts:125`](src/views/parts.ts#L125) [`src/views/home.ts:133`](src/views/home.ts#L133) [`scripts/capture_edge_states.mjs:30`](scripts/capture_edge_states.mjs#L30) | [세 상태](docs/screenshots/edge-states.png) · [/?q=ZX-90817](https://recall-envelope.vercel.app/?q=ZX-90817) |
 | 24 | README에 무엇인지, 실행 방법, 쓴 GenRank.com API 경로를 적는다 (3점) | [소개](#리콜-봉투), [실행](#실행), [GenRank API v2](#genrank-api-v2) | 이 문서 |
 
-![AI 답변을 붙여넣어 도장을 찍은 화면](docs/screenshots/ai-paste-desktop.png)
+![AI 답변을 붙여넣어 제품마다 대조한 화면](docs/screenshots/ai-paste-desktop.png)
 
 ![빈 결과, 지난 측정값, 느린 응답을 알리는 화면](docs/screenshots/edge-states.png)
 
@@ -84,7 +84,7 @@ AI 추천 상위 20위 안 브랜드 50곳에 정부 공표 266건이 있습니�
 
 - **리콜 표현 규칙:** 처음 규칙은 9건을 짚어 5건만 맞았습니다(정밀도 0.556). 보증 결함, 연료비 차액 회수, 중고 매트리스 회수처럼 뜻이 다른 표현이 섞였기 때문입니다. 고친 규칙은 5건 모두 맞지만 같은 답변을 보고 고쳤으므로, 다음 주 측정이 첫 독립 시험입니다.
 - **놓친 답변:** 공표가 있는 브랜드를 말한 답변 597건에서 더 넓은 낱말로 찾은 문장 134개와 무작위 답변 25건을 읽었고, 놓친 리콜 언급은 0건이었습니다. 597건 전문을 모두 읽은 것은 아닙니다.
-- **브랜드 연결:** 공표 100건을 무작위로 뽑으니 9건은 맞게 잇고 2건은 놓쳤으며 89건은 상위 브랜드가 아니었습니다. 상위 브랜드의 공표만 보면 11건 중 2건(18.2%)을 놓칩니다. 그래서 화면에는 "없음" 대신 "이 표에서 공표 미발견"이라고 적습니다.
+- **브랜드 연결:** 공표 100건을 무작위로 뽑으니 9건은 맞게 잇고 2건은 놓쳤으며 89건은 상위 브랜드가 아니었습니다. 상위 브랜드의 공표만 보면 11건 중 2건(18.2%)을 놓칩니다. 그래서 화면의 "공표 없음"은 이 표에서 찾지 못했다는 뜻이며, 줄을 열면 "이 표에서 공표 미발견"이라고 적고 안전 보증이 아니라고 알립니다.
 
 ### 주마다 쌓는 기록
 
@@ -105,7 +105,7 @@ make test        # 형 검사와 외부 통신 없는 시험
 | `make og` | 공유 이미지 PNG를 `public/og/`에 다시 그림 |
 | `make capture` | 두 너비에서 화면과 주요 동작 확인, 스크린샷 저장 (처음 한 번 `npx playwright install chromium-headless-shell`) |
 | `npm run collect` | 정부 포털 공표 다시 수집 |
-| `node scripts/record_demo.mjs` | 자막만 있는 무음 시연 영상을 `artifacts/`에 저장. `--base=주소`로 배포본을 찍음 (ffmpeg 필요) |
+| `node scripts/record_demo.mjs` | 배포본을 실제로 눌러 찍은 38초 무음 시연 영상을 `artifacts/`에 저장. `--base=주소`로 다른 주소를 찍음 (ffmpeg 필요) |
 
 새 주를 재려면 `GENRANK_API_KEY`를 환경 변수로 넣고 `npm run match`, `npm run snapshot`, `npm run week`, `make og` 순서로 실행합니다. 분당 20회 이하로 천천히 부르고, 읽은 답은 `.cache/`에 남겨 같은 주에 다시 부르지 않습니다.
 
@@ -120,7 +120,7 @@ make test        # 형 검사와 외부 통신 없는 시험
 | `GET /categories/{key}/rankings` | 카테고리 대조표, 붙여넣은 이름의 순위, 공표 미발견 브랜드 |
 | `GET /categories/{key}/questions` | 카테고리별 질문, 안전·신뢰 질문 찾기, 사이트맵 |
 | `GET /questions/results` | 카테고리 질문들의 답변 원문 |
-| `GET /questions/{slug}/results` | 도장 찍힌 답변, 답변과 공표를 나란히 보는 화면 |
+| `GET /questions/{slug}/results` | 제품마다 대조한 답변, 답변과 공표를 나란히 보는 화면 |
 | `GET /entities/{slug}/overview` | 브랜드의 카테고리별 순위 |
 | `GET /entities/search` | 순위표에 없는 이름 찾기. 붙여넣기 한 번에 최대 5회 |
 

@@ -1,7 +1,7 @@
 import { recallWordsIn } from '../recalls/match.ts';
 import { escape, html, Raw } from './html.ts';
 
-const PREVIEW_LINES = 7;
+const PREVIEW_LINES = 4;
 
 /** Marks recall words after escaping, so an answer can never inject markup. */
 const marked = (line: string, words: string[]) =>
@@ -32,6 +32,6 @@ export function answerBody(text: string): Raw {
   const rest = lines.slice(PREVIEW_LINES);
   const block = (part: string[]) => new Raw(part.map((line) => `<p>${line}</p>`).join(''));
   return html`<div class="quote">${block(lines.slice(0, PREVIEW_LINES))}${
-    rest.length ? html`<details${new Raw(rest.some((line) => line.includes('<mark>')) ? ' open' : '')}><summary>답변 이어서 보기</summary>${block(rest)}</details>` : null
+    rest.length ? html`<details${new Raw(rest.some((line) => line.includes('<mark>')) ? ' open' : '')}><summary>답변 전체 보기</summary>${block(rest)}</details>` : null
   }</div>`;
 }

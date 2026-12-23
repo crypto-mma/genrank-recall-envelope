@@ -3,7 +3,7 @@ import { outOf } from '../stats.ts';
 import { weekBefore, WEEKS, type WeekRecord } from '../weeks.ts';
 import { baselineDrawer, discovery, evidenceTable, num } from './evidence.ts';
 import { html, type Raw } from './html.ts';
-import { disclaimer, dotted, genrankBrandSource, genrankSource, icon, ink } from './parts.ts';
+import { disclaimer, dotted, folded, genrankBrandSource, genrankSource, icon, pills } from './parts.ts';
 
 const change = (now: number, before: number | undefined) => {
   if (before === undefined) return '첫 기록';
@@ -33,17 +33,17 @@ export function weekPage(week: WeekRecord, weeks: WeekRecord[] = WEEKS): Raw {
   ];
   const after = weeks[weeks.indexOf(week) + 1];
   return html`
-<section class="sheet">
+<section class="card">
   <p class="crumb"><a href="/">대조하기</a> / 주간 기록</p>
   <h1>${week.week}주 대조 기록</h1>
-  <p>${discovery(week)}</p>
-  <p>${genrankSource(genrankHome, 'GenRank.com', week.week_start)}</p>
+  <p class="lede">${discovery(week)}</p>
+  <p class="card-meta">${genrankSource(genrankHome, 'GenRank.com', week.week_start)}</p>
   ${disclaimer()}
 </section>
-<section aria-labelledby="change-title">
+<section class="card" aria-labelledby="change-title">
   <h2 id="change-title">지난주와 견주면</h2>
   ${before ? null : html`<p>이 사이트가 남긴 첫 주간 기록이에요. 다음 기록부터 이 칸에 늘고 준 수가 나와요. 아래 순위 변동은 GenRank가 잰 지난주(${dotted(week.previous_week ?? '')})와 견준 값이에요.</p>`}
-  <div class="table-wrap"><table class="ledger">
+  <div class="table-wrap"><table class="ledger changes">
     <thead><tr><th scope="col">무엇을 셌나</th><th scope="col">${week.week}주</th><th scope="col">${before ? `${before.week}주와 견주면` : '변화'}</th></tr></thead>
     <tbody>${rows.map(([label, value, delta]) => html`<tr><th scope="row">${label}</th><td class="num" data-label="${week.week}주">${value}</td><td data-label="변화">${delta}</td></tr>`)}</tbody>
   </table></div>
@@ -53,29 +53,29 @@ export function weekPage(week: WeekRecord, weeks: WeekRecord[] = WEEKS): Raw {
     ${after ? html`<a class="button button-line" href="/week/${after.week}">${after.week}주</a>` : null}
   </nav>
 </section>
-<section aria-labelledby="fresh-title">
+<section class="card" aria-labelledby="fresh-title">
   <h2 id="fresh-title">새로 올라온 공표 ${week.new_notices.count}건</h2>
   <p>${dotted(week.new_notices.from)}부터 ${dotted(week.new_notices.to)}까지예요. 이 가운데 AI 추천 상위 브랜드의 것은 ${week.new_notices.of_ranked_brands.length}건이에요.</p>
   <ul class="gov-notices">${week.new_notices.of_ranked_brands.map(({ id, product, date }) => html`<li><time datetime="${date}">${dotted(date)}</time> <a href="/recall/${id}">${product}</a></li>`)}</ul>
 </section>
-<section aria-labelledby="moved-title">
-  <h2 id="moved-title">AI 추천 순위와 도장</h2>
+<section class="card" aria-labelledby="moved-title">
+  <h2 id="moved-title">AI 추천 순위와 정부 공표</h2>
   ${week.categories.map(({ key, name, rows: ranked }) => html`
   <h3>${name}</h3>
-  <div class="table-wrap"><table class="ledger">
+  <div class="table-wrap"><table class="ledger ranked">
     <thead><tr><th scope="col">이번 주</th><th scope="col">제품·브랜드</th><th scope="col">정부 공표</th><th scope="col">지난주 대비</th><th scope="col">출처·측정 주</th></tr></thead>
     <tbody>${ranked.slice(0, 5).map((row) => html`<tr>
       <td class="num rank" data-label="이번 주">${row.rank}위</td>
       <th scope="row">${row.name}</th>
-      <td data-label="정부 공표"><span class="inks">${row.labels.map(ink)}</span></td>
-      <td class="whole" data-label="지난주 대비">${moved(row.rank, row.previous_rank)}</td>
+      <td class="cell-notice" data-label="정부 공표">${pills(row.labels.slice(0, 1))}</td>
+      <td class="whole cell-moved" data-label="지난주 대비">${moved(row.rank, row.previous_rank)}</td>
       <td data-label="출처">${genrankBrandSource(row.slug, row.name, week.week_start)}</td></tr>`)}</tbody>
   </table></div>
   <p class="table-more"><a href="/category/${key}">지금 순위 20위까지 보기</a> · <a href="${genrankCategory(key)}" target="_blank" rel="noopener">GenRank ${name}${icon.out}</a></p>`)}
 </section>
-<section aria-labelledby="count-title">
-  <h2 id="count-title">질문 종류와 일치 단계로 나눈 표</h2>
-  ${evidenceTable(week)}
+<section class="card" aria-labelledby="count-title">
+  <h2 id="count-title">세부 기록</h2>
+  ${folded('질문 종류와 일치 단계로 나눈 표', evidenceTable(week))}
   ${baselineDrawer(week)}
 </section>`;
 }

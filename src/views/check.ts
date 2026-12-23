@@ -3,8 +3,8 @@ import { MOST_TEXT } from '../answer-check.ts';
 import { genrankBrand, genrankQuestion } from '../genrank/links.ts';
 import type { AnswerPreset } from '../presets.ts';
 import { ANSWER_PRESETS } from '../presets.ts';
-import { html, type Raw } from './html.ts';
-import { dotted, familyText, genrankSource, icon, ink, labelsOf, shareRow, shorten, stamp, tradeText, type Tone } from './parts.ts';
+import { html, Raw } from './html.ts';
+import { agencyOf, dotted, familyText, folded, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, shareRow, shorten, tradeText, txRow, type Tone } from './parts.ts';
 
 /** Where a checked answer came from. Absent for text someone pasted in. */
 export interface AnswerSource {
@@ -31,30 +31,41 @@ export function distinct(mentions: Mention[]): Mention[] {
 
 const plain = (text: string) => text.replace(/\*+/g, '');
 
-/** The answer's own words, each named product underlined, with the stamp beside the line that names it first. */
-export function stampedLines(answer: CheckedAnswer, only: 'all' | 'named'): Raw {
+/** One line of the answer with every named product underlined. */
+function marked(answer: CheckedAnswer, row: number): Raw {
+  const line = answer.lines[row] ?? '';
+  let at = 0;
+  const parts = answer.spans.filter((span) => span.line === row).map((span) => {
+    const before = line.slice(at, span.start);
+    at = span.end;
+    return html`${plain(before)}<span class="named named-${toneOf(answer.mentions[span.mention] as Mention)}">${plain(line.slice(span.start, span.end))}</span>`;
+  });
+  return html`${parts}${plain(line.slice(at))}`;
+}
+
+/** The whole answer in its own words, with the label under the line that names a product first. */
+export function stampedLines(answer: CheckedAnswer): Raw {
   const shown = new Set<Mention>();
   const kept = new Set(distinct(answer.mentions));
-  const rows = answer.lines.map((line, row) => {
+  return html`<ol class="stamped quote">${answer.lines.map((_, row) => {
     const spans = answer.spans.filter((span) => span.line === row);
     const fresh = [...new Set(spans.map((span) => answer.mentions[span.mention] as Mention))].filter((mention) => kept.has(mention) && !shown.has(mention));
     for (const mention of fresh) shown.add(mention);
-    if (only === 'named' && !fresh.length) return null;
-    // Beside the bare name, a little of what the answer goes on to say about it.
-    const about = only === 'named' && line.length < 60 ? answer.lines.slice(row + 1, row + 3).filter((_, at) => !answer.spans.some((span) => span.line === row + 1 + at)).sort((a, b) => b.length - a.length)[0] : undefined;
-    let at = 0;
-    const parts = spans.map((span) => {
-      const before = line.slice(at, span.start);
-      at = span.end;
-      return html`${plain(before)}<span class="named named-${toneOf(answer.mentions[span.mention] as Mention)}">${plain(line.slice(span.start, span.end))}</span>`;
-    });
     return html`<li>
-      <p>${parts}${plain(line.slice(at))}</p>
-      ${about ? html`<p class="said-next">${shorten(plain(about).replace(/^·\s*/, ''), 62)}</p>` : null}
+      <p>${marked(answer, row)}</p>
       ${fresh.length ? html`<p class="line-stamps">${fresh.map((mention) => html`<span class="line-stamp">${fresh.length > 1 ? html`<span class="stamp-for">${mention.name}</span>` : null}${labelsOf(mention.match).slice(0, 1).map(ink)}</span>`)}</p>` : null}
     </li>`;
-  });
-  return html`<ol class="stamped quote">${rows}</ol>`;
+  })}</ol>`;
+}
+
+/** Where the answer names it first, with a little of what it goes on to say when that line is only the name. */
+function excerpt(answer: CheckedAnswer, mention: Mention): Raw | null {
+  const row = answer.spans.find((span) => answer.mentions[span.mention] === mention)?.line;
+  if (row === undefined) return null;
+  const about = (answer.lines[row] ?? '').length < 60
+    ? answer.lines.slice(row + 1, row + 3).filter((_, at) => !answer.spans.some((span) => span.line === row + 1 + at)).sort((a, b) => b.length - a.length)[0]
+    : undefined;
+  return html`<div class="quote"><p>${marked(answer, row)}</p>${about ? html`<p>${shorten(plain(about).replace(/^·\s*/, ''), 90)}</p>` : null}</div>`;
 }
 
 const rankOf = ({ place, slug, name }: Mention, complete: boolean) => {
@@ -70,88 +81,83 @@ const ORDER: Tone[] = ['same', 'brand', 'clear'];
 const byTone = (answer: CheckedAnswer) => distinct(answer.mentions).sort((a, b) => ORDER.indexOf(toneOf(a)) - ORDER.indexOf(toneOf(b)));
 const pageOf = ({ name, match }: Mention, origin: string) => `${origin}${match.slug ? `/brand/${encodeURIComponent(match.slug)}` : `/?q=${encodeURIComponent(name)}`}`;
 
-function verdicts({ answer, noticesAt, origin }: Checked): Raw {
-  return html`<ul class="verdicts">${byTone(answer).map((mention) => {
-    const { match } = mention;
+/** One row a name: the product, one line about its notice and one pill. The proof and the next step open under it. */
+function rows({ answer, noticesAt, origin }: Checked): Raw {
+  return html`<div class="tx-list">${byTone(answer).map((mention) => {
+    const { name, match } = mention;
     const notice = match.sameProduct[0] ?? match.notices[0] ?? match.elsewhere[0];
-    return html`<li>
-      <p class="verdict-name"><strong>${mention.name}</strong> <span class="inks">${labelsOf(match).map(ink)}</span></p>
-      ${notice ? html`<p class="verdict-next"><a href="/recall/${notice.id}">${dotted(notice.published_date)} ${notice.product_name}</a>${match.sameProduct.length ? ' 공표에서 내 번호 대조하기' : ' 공표 보기'}</p>` : null}
-      <p class="verdict-rank">${rankOf(mention, answer.ranksComplete)}</p>
-      <button class="text-button" type="button" data-copy-text="${tradeText(mention.name, match, noticesAt)} ${pageOf(mention, origin)}"><span data-label>중고거래 확인용 복사</span></button>
-    </li>`;
-  })}</ul>`;
+    const labels = labelsOf(match);
+    return txRow({
+      icon: goodsIcon(notice),
+      title: name,
+      note: noteOf(match),
+      pill: labels.slice(0, 1).map(pill)[0] as Raw,
+      detail: html`${excerpt(answer, mention)}
+        <p class="inks">${labels.map(ink)}</p>
+        ${notice ? html`<p><a href="/recall/${notice.id}">${dotted(notice.published_date)} ${notice.product_name}</a> <a class="record-link" href="${notice.official_url}" target="_blank" rel="noopener">${agencyOf(notice)} 원문${icon.out}</a></p>` : null}
+        <p class="tx-rank">${rankOf(mention, answer.ranksComplete)}</p>
+        ${match.sameProduct.length || !notice ? null : html`<p class="aside">일부 공표는 모델 번호만 적어요. 라벨 번호를 한 번 대조하세요.</p>`}
+        <div class="tx-actions">
+          <a class="chip" href="${notice ? `/recall/${notice.id}#check-title` : `/?q=${encodeURIComponent(name)}`}">라벨 번호 대조하기</a>
+          <button class="chip" type="button" data-copy-text="${tradeText(name, match, noticesAt)} ${pageOf(mention, origin)}"><span data-label>중고거래 확인용 복사</span></button>
+        </div>`,
+    });
+  })}</div>`;
 }
 
 const counted = (answer: CheckedAnswer) => {
   const tones = distinct(answer.mentions).map(toneOf);
   const count = (tone: Tone) => tones.filter((each) => each === tone).length;
-  return { same: count('same'), brand: count('brand'), clear: count('clear') };
+  return { same: count('same'), brand: count('brand') };
 };
 
-export const sourceLine = (source: AnswerSource) =>
-  html`<p class="answer-from">${source.surface}의 실제 답변. 질문 "${source.asked}" ${genrankSource(genrankQuestion(source.preset.question), 'GenRank.com 원문', source.week)}</p>`;
-
-/** The whole result: stamped text first, then one line per name. Also sent as HTML to the page that asked. */
-export function checkedSheet(checked: Checked): Raw {
+/** The result card. The front page shows a real answer in the same card, under its own heading. */
+export function checkedSheet(checked: Checked, heading = ''): Raw {
   const { answer, source, origin } = checked;
-  const { same, brand, clear } = counted(answer);
+  const { same, brand } = counted(answer);
   const [first] = byTone(answer);
   if (!first) {
     return html`<div class="checked"><h2>제품이나 브랜드 이름을 찾지 못했어요</h2>
-      <p>이름이 적힌 문장까지 함께 붙여넣어 주세요. 라벨 번호가 있다면 <a href="/#number">번호로 바로 대조</a>할 수 있어요.</p></div>`;
+      <p>이름이 적힌 문장까지 함께 붙여넣어 주세요. 라벨 번호가 있다면 <a href="/#number" data-open="number">번호로 바로 대조</a>할 수 있어요.</p></div>`;
   }
+  const other = heading && source ? ANSWER_PRESETS.find(({ id }) => id !== source.preset.id) : null;
   return html`<div class="checked">
-    <div class="sheet-head">
-      <div><h2>${same ? `정부 공표에 있는 제품 이름이 ${same}개 있어요` : brand ? '같은 이름의 공표는 없고, 같은 브랜드의 공표는 있어요' : '이 표에서는 공표를 찾지 못했어요'}</h2>
-      <p class="tally"><span class="tone-same">제품 일치 ${same}</span><span class="tone-brand">브랜드만 일치 ${brand}</span><span class="tone-clear">미발견 ${clear}</span></p></div>
-      ${same ? stamp('same', '제품·모델', `일치 ${same}`) : brand ? stamp('brand', '브랜드만', `일치 ${brand}`) : stamp('clear', '이 표에서', '미발견')}
+    <div class="card-head">
+      <h2>${heading || (same ? `제품 일치 ${same}건이 있어요` : brand ? '같은 브랜드 공표가 있어요' : '이 표에서 공표를 못 찾았어요')}</h2>
+      ${source ? genrankSource(genrankQuestion(source.preset.question), 'GenRank.com 원문', source.week) : null}
     </div>
-    ${source ? sourceLine(source) : null}
-    ${stampedLines(answer, 'named')}
-    <h3>이름마다 확인할 것</h3>
-    ${verdicts(checked)}
-    ${same + brand ? html`<p class="aside">이름이 같아도 공표된 제조번호만 대상이에요. 일부 공표는 모델 번호만 적으니, '다른 제품'으로 나와도 라벨 번호를 한 번 대조하세요.</p>` : html`<p class="aside">공표를 찾지 못했다는 뜻이지 안전하다는 보증은 아니에요.</p>`}
-    <details class="drawer whole-answer"><summary>답변 전문에 찍은 도장 보기</summary>${stampedLines(answer, 'all')}</details>
-    ${shareRow({ url: pageOf(first, origin), share: familyText(first.name) })}
+    ${source ? html`<p class="card-meta">${source.surface} · "${source.asked}"</p>` : null}
+    ${rows(checked)}
+    ${folded('답변 전문 보기', stampedLines(answer), { kind: 'drawer whole-answer' })}
+    <p class="aside">${same + brand ? '이름이 같아도 공표된 제조번호만 대상이에요.' : '공표를 찾지 못했다는 뜻이지 안전 보증은 아니에요.'}</p>
+    <div class="card-foot">${other ? html`<a class="chip" href="/check?preset=${other.id}" data-preset="${other.id}">${other.say}</a>` : null}${shareRow({ url: pageOf(first, origin), share: familyText(first.name) })}</div>
   </div>`;
 }
 
-/** The result as it stands on the front page: only the lines that name something. */
-export function previewCard(checked: Checked & { source: AnswerSource }): Raw {
-  const { answer, source } = checked;
-  const { same } = counted(answer);
-  return html`<article class="preview">
-    <h2>AI 답변에 도장을 찍으면</h2>
-    ${same ? stamp('same', '제품·모델', `일치 ${same}`) : null}
-    ${sourceLine(source)}
-    ${stampedLines(answer, 'named')}
-    <p class="aside">이름이 나온 문장만 옮겼어요. <a href="/check?preset=${source.preset.id}">답변 전체와 이름별 결과 보기</a></p>
-  </article>`;
-}
+const legend = html`<h2>이렇게 표시해요</h2>
+  <ul class="legend">
+    <li>${ink({ tone: 'same', text: '일치 1건' })}<p>답변에 나온 제품 이름이 공표에 있어요. 제조번호를 대조하세요.</p></li>
+    <li>${ink({ tone: 'brand', text: '다른 제품 1건' })}<p>브랜드는 같지만 공표는 다른 제품에 나왔어요.</p></li>
+    <li>${ink({ tone: 'clear', text: '공표 없음' })}<p>2024년 이후 공표에서 찾지 못했어요. 안전 보증은 아니에요.</p></li>
+  </ul>`;
+
+/** app.js puts new results in this card, so it is on the page even when there is nothing to show yet. */
+export const resultCard = (body: Raw | null, hidden = false): Raw => html`<section class="card result" aria-label="AI 답변 대조 결과" data-check-result aria-live="polite"${hidden ? new Raw(' hidden') : null}>${body ?? legend}</section>`;
 
 /** A plain form that also works without script; with it, the answer appears on the same page. */
-export const pasteForm = (notices: number, text = '') => html`
-  <form class="envelope" action="/check" method="post" data-check-form>
-    <svg class="flap" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 300 66 600 0" vector-effect="non-scaling-stroke"/></svg>
-    <p class="seal"><span>정부 공표</span><strong>${notices.toLocaleString('ko-KR')}건</strong></p>
-    <label for="answer">내가 받은 AI 답변 붙여넣기</label>
-    <textarea id="answer" name="text" rows="4" maxlength="${MOST_TEXT}" required minlength="2" placeholder="ChatGPT, Claude, Gemini, 네이버 AI가 추천한 글을 그대로 붙여넣으세요">${text}</textarea>
+export const pasteForm = (text = '') => html`
+  <form action="/check" method="post" data-check-form>
+    <label class="visually-hidden" for="answer">내가 받은 AI 답변 붙여넣기</label>
+    <textarea id="answer" name="text" rows="2" maxlength="${MOST_TEXT}" required minlength="2" placeholder="AI가 추천한 글을 그대로 붙여넣으세요">${text}</textarea>
     <button class="button button-ink" type="submit">${text ? '다시 대조하기' : '정부 공표와 대조하기'}</button>
-    <div class="try"><span>실제 답변으로 해 보기</span>${ANSWER_PRESETS.map(({ id, say }) => html`<a class="button button-line" href="/check?preset=${id}" data-preset="${id}">${say}</a>`)}</div>
-    <p class="envelope-note">붙여넣은 문장은 서버에 저장하지 않아요. 이름만 GenRank에서 찾아요.</p>
+    <div class="chips">
+      <a class="chip" href="/check?preset=${ANSWER_PRESETS[0].id}" data-preset="${ANSWER_PRESETS[0].id}">${ANSWER_PRESETS[0].say}</a>
+      <a class="chip" href="/recall/kats-10021263?model=A1642">Anker <span class="code">A1642</span> 확인</a>
+    </div>
+    <p class="fine">붙여넣은 글은 서버에 저장하지 않아요</p>
   </form>`;
 
 export const checkPage = (options: { notices: number; checked: Checked | null; text: string; problem: string | null }): Raw => html`
-<section class="desk">
-  <div class="desk-top"><h1>AI 답변 속 제품, 정부 공표와 문장마다 대조하기</h1></div>
-  <div class="desk-search">${pasteForm(options.notices, options.text)}</div>
-  <div class="desk-side" data-check-result aria-live="polite">${options.problem ? html`<div class="notice" role="status"><strong>${options.problem}</strong></div>` : null}${
-    options.checked ? checkedSheet(options.checked) : options.problem ? null : html`<h2>이렇게 표시해요</h2>
-    <ul class="legend">
-      <li>${ink({ tone: 'same', text: '이 제품·모델 일치 1건' })}<p>답변에 나온 제품 이름이 공표에 그대로 있어요. 제조번호를 대조하세요.</p></li>
-      <li>${ink({ tone: 'brand', text: '같은 브랜드 다른 제품 1건 (하이체어)' })}<p>브랜드는 같지만 공표는 다른 제품에 나왔어요.</p></li>
-      <li>${ink({ tone: 'clear', text: '이 표에서 공표 미발견' })}<p>2024년 이후 공표에서 찾지 못했어요. 안전 보증은 아니에요.</p></li>
-    </ul>`
-  }</div>
-</section>`;
+<section class="hero"><h1>AI 답변을 정부 공표와 대조하세요</h1><p class="hero-meta">정부 공표 ${options.notices.toLocaleString('ko-KR')}건 · ChatGPT, Claude, Gemini, 네이버 AI 답변</p></section>
+<section class="card" aria-label="AI 답변 붙여넣기">${pasteForm(options.text)}</section>
+${resultCard(options.problem ? html`<div class="notice" role="status"><strong>${options.problem}</strong></div>` : options.checked ? checkedSheet(options.checked) : null)}`;

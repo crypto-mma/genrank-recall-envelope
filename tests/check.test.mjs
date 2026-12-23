@@ -7,7 +7,7 @@ import { asksForSafety } from '../src/audit.ts';
 import { BRAND_GROUPS } from '../src/recalls/brands.ts';
 import { buildIndex, isSameProduct, matchBrand } from '../src/recalls/match.ts';
 import { outOf, wilsonUpper } from '../src/stats.ts';
-import { labelsOf } from '../src/views/parts.ts';
+import { labelsOf, pillText } from '../src/views/parts.ts';
 import { weekPage } from '../src/views/week.ts';
 import { latestWeek, weekFeed, WEEKS } from '../src/weeks.ts';
 
@@ -135,9 +135,9 @@ describe('a pasted answer', () => {
 });
 
 describe('the front page', () => {
-  it('shows a stamped real answer, the numbers and both buttons in the first HTML', async () => {
+  it('shows a checked real answer, the numbers and both presets in the first HTML', async () => {
     const { text } = await render('/');
-    const desk = text.slice(text.indexOf('class="desk"'), text.indexOf('id="number"'));
+    const desk = text.slice(text.indexOf('class="desk"'), text.indexOf('id="more"'));
     for (const tone of ['ink-same', 'ink-brand', 'ink-clear']) expect(desk).toContain(tone);
     expect(desk).toMatch(/95% 상한 [\d.]+%/);
     expect(desk).toContain('1,362건');
@@ -146,6 +146,76 @@ describe('the front page', () => {
     expect(desk.match(/data-preset="/g)).toHaveLength(2);
     expect(text.match(/<details class="drawer" id="baseline">[\s\S]+?<\/details>/)[0]).toContain('Claude Haiku 5.5');
     expect(text).toContain('안전·신뢰 질문 대조군');
+  });
+});
+
+const panel = (text, name) => text.match(new RegExp(`<div id="${name}" role="tabpanel"[^>]*>`))[0];
+
+describe('the quiet front page', () => {
+  it('sends both forms and opens the one that is in use', async () => {
+    const home = (await render('/')).text;
+    expect(panel(home, 'paste')).not.toContain('hidden');
+    expect(panel(home, 'number')).toContain(' hidden');
+    expect(home).toMatch(/id="tab-paste"[^>]*aria-selected="true"/);
+    expect(home).toContain('action="/check" method="post"');
+    expect(home).toContain('<input id="q" name="q"');
+
+    const searched = (await render('/?q=A1642')).text;
+    expect(panel(searched, 'paste')).toContain(' hidden');
+    expect(panel(searched, 'number')).not.toContain('hidden');
+    expect(searched).toMatch(/id="tab-number"[^>]*aria-selected="true"/);
+  });
+
+  it('keeps every product row closed, with the notice and the next step already inside', async () => {
+    const { text } = await render('/');
+    const rows = text.match(/<details class="tx-row"[\s\S]+?<\/details>/g);
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      expect(row).toMatch(/^<details class="tx-row">/);
+      expect(row).toContain('라벨 번호 대조하기');
+      expect(row).toContain('data-copy-text=');
+    }
+    expect(rows[0]).toContain('/recall/kats-10020829');
+    expect(rows[0]).toContain('https://www.safetykorea.kr/recall/');
+  });
+
+  it('folds the evidence, the lists and the sources without leaving them out', async () => {
+    const { text } = await render('/');
+    expect(text).not.toMatch(/<details[^>]* open/);
+    for (const id of ['evidence-drawer', 'baseline', 'categories', 'box', 'recent', 'sources-drawer']) expect(text, id).toMatch(new RegExp(`<details[^>]* id="${id}"`));
+    for (const words of ['597건', '1,362건', '이 숫자는 이렇게 셌어요', '브랜드 전체 품질 평가가 아니라', '/category/products-baby-strollers']) expect(text).toContain(words);
+  });
+
+  it('ends a 부가부 stroller row with a gray pill that blames nobody', async () => {
+    for (const path of ['/', '/check?preset=stroller']) {
+      const row = (await render(path)).text.match(/<details class="tx-row">(?:(?!<\/details>)[\s\S])*?부가부 버터플라이[\s\S]*?<\/details>/g).at(-1);
+      const summary = row.match(/<summary>[\s\S]+?<\/summary>/)[0];
+      expect(summary).toContain('부가부 버터플라이');
+      expect(summary).toContain('<span class="ink ink-brand" title="같은 브랜드 다른 제품 1건 (하이체어)">다른 제품 1건</span>');
+      expect(summary).toContain('이 제품 아님');
+      expect(row).not.toContain('ink-same');
+    }
+  });
+
+  it('shortens a label without changing what it says', () => {
+    expect(pillText({ tone: 'same', text: '이 제품·모델 일치 3건' })).toBe('일치 3건');
+    expect(pillText({ tone: 'brand', text: '같은 브랜드 다른 제품 29건 (에어백)' })).toBe('다른 제품 29건');
+    expect(pillText({ tone: 'brand', text: '이 브랜드 공표 1건 (하이체어)' })).toBe('브랜드 공표 1건');
+    expect(pillText({ tone: 'clear', text: '이 표에서 공표 미발견' })).toBe('공표 없음');
+  });
+
+  it('spends red on an exact match and on nothing else', () => {
+    const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const users = [...css.matchAll(/([^{}]+)\{([^{}]*var\(--same-ink\)[^{}]*)\}/g)].map(([, selector]) => selector.trim());
+    expect(users.length).toBeGreaterThan(0);
+    for (const selector of users) expect(selector).toMatch(/same|found/);
+  });
+
+  it('folds the inquiry letter under its copy button', async () => {
+    const { text } = await render('/recall/kats-10020829');
+    expect(text).toContain('data-copy="inquiry"');
+    expect(text).toMatch(/<details class="drawer letter"><summary><span>문의 문구 미리 보기/);
+    expect(text).toMatch(/<textarea id="inquiry"[^>]*>안녕하세요\. /);
   });
 });
 

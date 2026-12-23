@@ -53,6 +53,12 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const box = await page.locator(show).first().boundingBox();
     if (!box) throw new Error(`${target} shows no ${show}`);
+    // A stale or missing measurement is told in its own box, clear of the card above it.
+    const gap = await page.locator(show).first().evaluate((node) => {
+      const above = node.previousElementSibling;
+      return above ? node.getBoundingClientRect().top - above.getBoundingClientRect().bottom : null;
+    });
+    if (show === '.notice' && gap !== null && gap < 16) throw new Error(`${target}: the notice sits ${gap}px under the part above it`);
     await page.evaluate((top) => scrollTo(0, top), Math.max(0, box.y + box.height + 60 - PHONE.height));
     const shot = (await page.screenshot()).toString('base64');
     await context.close();
@@ -60,9 +66,9 @@ try {
   }));
   const page = await browser.newPage({ viewport: { width: 1280, height: 880 } });
   await page.setContent(`<!doctype html><html lang="ko"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>
-    body{margin:0;padding:24px 20px;display:flex;gap:20px;background:#fff;color:#18181B;font-family:"Pretendard Variable",sans-serif}
-    figure{margin:0;width:400px}figcaption{height:64px;font-size:16px;line-height:1.5}strong{display:block;font-size:20px}
-    img{display:block;width:398px;border:1px solid #18181B}
+    body{margin:0;padding:24px 20px;display:flex;gap:20px;background:#F2F4F6;color:#191F28;font-family:"Pretendard Variable",sans-serif}
+    figure{margin:0;width:400px}figcaption{height:64px;font-size:16px;line-height:1.5;color:#4E5968}strong{display:block;font-size:20px;color:#191F28}
+    img{display:block;width:398px;border:1px solid #E5E8EB;border-radius:24px}
   </style>${STATES.map(({ title, about }, at) => `<figure><figcaption><strong>${title}</strong>${about}</figcaption><img src="data:image/png;base64,${shots[at]}"></figure>`).join('')}</html>`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(ROOT, 'docs', 'screenshots', 'edge-states.png'), fullPage: true });

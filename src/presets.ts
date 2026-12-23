@@ -7,6 +7,6 @@ export interface AnswerPreset {
 }
 
 export const ANSWER_PRESETS: [AnswerPreset, ...AnswerPreset[]] = [
-  { id: 'stroller', question: 'lightweight-strollers-travel-ko', model: 'google/gemini-3.5-flash-lite', say: 'Gemini의 유모차 답변' },
-  { id: 'suv', question: 'suvs-offer-value-price-ko', model: 'serpapi/naver-ai-overview', say: '네이버 AI의 SUV 답변' },
+  { id: 'stroller', question: 'lightweight-strollers-travel-ko', model: 'google/gemini-3.5-flash-lite', say: '유모차 답변 넣어보기' },
+  { id: 'suv', question: 'suvs-offer-value-price-ko', model: 'serpapi/naver-ai-overview', say: 'SUV 답변 넣어보기' },
 ];

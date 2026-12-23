@@ -1,7 +1,7 @@
 import { genrankHome, weekLabel } from '../genrank/links.ts';
 import { latestWeek } from '../weeks.ts';
 import { html, Raw } from './html.ts';
-import { DISCLAIMER, dotted, icon } from './parts.ts';
+import { DISCLAIMER, dotted, folded, icon } from './parts.ts';
 
 export interface PageMeta {
   title: string;
@@ -33,7 +33,7 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
 <meta name="description" content="${meta.description}">
 ${meta.hidden ? html`<meta name="robots" content="noindex, nofollow">` : html`<link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">`}
-<meta name="theme-color" content="#F2EFE7">
+<meta name="theme-color" content="#F2F4F6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="리콜 봉투">
 <meta property="og:locale" content="ko_KR">
@@ -61,9 +61,9 @@ ${meta.hidden ? html`<meta name="robots" content="noindex, nofollow">` : html`<l
 <header class="masthead">
   <a class="wordmark" href="/">${icon.envelope}리콜 봉투</a>
   <nav aria-label="주 메뉴">
-    <a href="/#categories">카테고리</a>
+    <a href="/box">보관함<span class="count" data-box-count></span></a>
     <a href="/week/${latestWeek.week}">주간 기록</a>
-    <a href="/box">보관함<span data-box-count></span></a>
+    <a href="/#sources-drawer" data-open="sources-drawer">출처</a>
   </nav>
 </header>
 ${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</strong>AI 순위·답변은 예시, 정부 공표는 실제예요.</p>` : null}
@@ -71,12 +71,14 @@ ${frame.sample ? html`<p class="sample" role="note"><strong>예시 화면</stron
 ${body}
 </main>
 <footer>
-  <p class="fairness">${DISCLAIMER}</p>
-  <p>GenRank 순위는 AI 답변에 이름이 나온 빈도이고, 품질이나 판매 순위가 아니에요.</p>
-  <p>출처: <a href="${genrankHome}" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.consumer.go.kr/" target="_blank" rel="noopener">소비자24</a> · <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">국가기술표준원 제품안전정보센터</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식품안전나라</a></p>
-  ${frame.edition ? html`<p>GenRank 측정 주 ${weekLabel(frame.edition.week)}${frame.edition.methodology ? `, 측정 방법 ${frame.edition.methodology}판` : ''}.</p>` : null}
-  <p>정부 공표 수집일 <time datetime="${frame.collectedAt}">${dotted(frame.collectedAt.slice(0, 10))}</time>. 그 뒤에 나온 공표는 각 원문 사이트에서 확인하세요.</p>
+  <p>출처 <a href="${genrankHome}" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.consumer.go.kr/" target="_blank" rel="noopener">소비자24</a> · <a href="https://www.safetykorea.kr/" target="_blank" rel="noopener">국가기술표준원</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식품안전나라</a></p>
+  ${folded('측정 주와 읽는 법', html`
+    <p>${DISCLAIMER}</p>
+    <p>GenRank 순위는 AI 답변에 이름이 나온 빈도이고, 품질이나 판매 순위가 아니에요.</p>
+    ${frame.edition ? html`<p>GenRank 측정 주 ${weekLabel(frame.edition.week)}${frame.edition.methodology ? `, 측정 방법 ${frame.edition.methodology}판` : ''}.</p>` : null}
+    <p>정부 공표 수집일 <time datetime="${frame.collectedAt}">${dotted(frame.collectedAt.slice(0, 10))}</time>. 그 뒤에 나온 공표는 각 원문 사이트에서 확인하세요.</p>`, { kind: 'foot-more' })}
 </footer>
+<p class="toast" role="status" data-toast hidden></p>
 <dialog class="scanner" data-scanner aria-labelledby="scanner-title">
   <h2 id="scanner-title">바코드나 모델명을 읽을게요</h2>
   <video playsinline muted data-scanner-video></video>

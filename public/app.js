@@ -45,6 +45,47 @@ async function copyText(text) {
   }
 }
 
+/** One line at the foot of the screen, for things that happen out of sight. */
+function toast(text) {
+  const line = $('[data-toast]');
+  line.textContent = text;
+  line.hidden = false;
+  clearTimeout(line.timer);
+  line.timer = setTimeout(() => (line.hidden = true), 2500);
+}
+
+/* Two ways to check in one card */
+
+function choose(name) {
+  for (const tab of $$('[data-tab]')) {
+    const chosen = tab.dataset.tab === name;
+    tab.setAttribute('aria-selected', String(chosen));
+    tab.tabIndex = chosen ? 0 : -1;
+  }
+  for (const panel of $$('[data-panel]')) panel.hidden = panel.dataset.panel !== name;
+}
+for (const tab of $$('[data-tab]')) {
+  tab.addEventListener('click', () => choose(tab.dataset.tab));
+  tab.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const other = $$('[data-tab]').find((each) => each !== tab);
+    choose(other.dataset.tab);
+    other.focus();
+  });
+}
+
+/** Opens everything around a place on the page, so a link never lands on something folded away. */
+function reveal(id) {
+  const place = id && document.getElementById(id);
+  if (!place) return false;
+  if (place.dataset.panel) choose(place.dataset.panel);
+  for (let node = place; node; node = node.parentElement) if (node.localName === 'details') node.open = true;
+  place.scrollIntoView({ block: 'start' });
+  return true;
+}
+const revealHash = () => reveal(decodeURIComponent(location.hash.slice(1)));
+addEventListener('hashchange', revealHash);
+
 /* Pasted AI answer. The result is drawn on the server; this only puts it beside the form. */
 
 const checkForm = $('[data-check-form]');
@@ -53,9 +94,10 @@ const checkResult = $('[data-check-result]');
 async function checkAnswer(address, options) {
   const busy = $('.button-ink', checkForm);
   const words = busy.textContent;
-  busy.textContent = '문장마다 대조하고 있어요';
+  busy.textContent = '정부 공표와 대조하고 있어요';
   busy.disabled = true;
   checkResult.setAttribute('aria-busy', 'true');
+  checkResult.hidden = false;
   try {
     const response = await fetch(address, { ...options, signal: AbortSignal.timeout(30_000) });
     const answer = await response.json();
@@ -73,7 +115,8 @@ async function checkAnswer(address, options) {
     busy.textContent = words;
     busy.disabled = false;
     checkResult.removeAttribute('aria-busy');
-    if (checkResult.getBoundingClientRect().top > innerHeight * 0.6) checkResult.scrollIntoView({ block: 'start' });
+    const { top } = checkResult.getBoundingClientRect();
+    if (top < 0 || top > innerHeight * 0.4) checkResult.scrollIntoView({ block: 'start' });
   }
 }
 
@@ -81,12 +124,14 @@ checkForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   checkAnswer('/api/check-answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: checkForm.text.value }) });
 });
-for (const preset of $$('[data-preset]')) {
-  preset.addEventListener('click', (event) => {
-    event.preventDefault();
-    checkAnswer(`/api/check-answer?preset=${preset.dataset.preset}`);
-  });
-}
+// A result can carry a button for another answer, so these are listened for on the document.
+document.addEventListener('click', (event) => {
+  const preset = event.target.closest('[data-preset]');
+  if (!preset || !checkForm) return;
+  event.preventDefault();
+  choose('paste');
+  checkAnswer(`/api/check-answer?preset=${preset.dataset.preset}`);
+});
 
 /* Sending on. Listened for on the document, because results arrive later. */
 
@@ -94,7 +139,7 @@ document.addEventListener('click', async (event) => {
   const share = event.target.closest('[data-share]');
   const copy = event.target.closest('[data-copy-text]');
   const open = event.target.closest('[data-open]');
-  if (open) document.getElementById(open.dataset.open).open = true;
+  if (open && reveal(open.dataset.open)) event.preventDefault();
   if (copy) {
     const copied = await copyText(copy.dataset.copyText);
     tell(copy, copied ? '복사했어요' : '복사하지 못했어요', copied);
@@ -113,7 +158,7 @@ document.addEventListener('click', async (event) => {
     tell(share, copied ? '보낼 문구를 복사했어요' : '복사하지 못했어요', copied);
   }
 });
-if (location.hash === '#baseline') document.getElementById('baseline')?.setAttribute('open', '');
+if (location.hash) revealHash();
 
 /* Model and lot checker */
 
@@ -149,7 +194,7 @@ function showHits(verdict, answer) {
     const [hit] = answer.hits;
     verdict.append(
       element('strong', {
-        className: 'found',
+        className: hit.verdict === 'exact' ? 'found' : 'near',
         textContent: hit.verdict === 'exact' ? '공표된 번호와 일치해요.' : '앞자리가 같아요.',
       }),
       ` ${hit.matched}, ${hit.product_name}. `,
@@ -166,24 +211,10 @@ function fillInquiry(model) {
 /* Copying */
 
 for (const button of $$('[data-copy]')) {
-  const original = [...button.childNodes].map((node) => node.cloneNode(true));
   button.addEventListener('click', async () => {
-    const field = document.getElementById(button.dataset.copy);
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(field.value);
-      copied = true;
-    } catch {
-      field.focus();
-      field.select();
-      copied = document.execCommand('copy');
-    }
-    button.textContent = copied ? '복사했어요' : '문구를 선택했어요. 길게 눌러 복사하세요';
-    button.toggleAttribute('data-done', copied);
-    setTimeout(() => {
-      button.replaceChildren(...original.map((node) => node.cloneNode(true)));
-      button.removeAttribute('data-done');
-    }, 2500);
+    const copied = await copyText(document.getElementById(button.dataset.copy).value);
+    tell(button, copied ? '교환 문의 복사 완료' : '복사하지 못했어요', copied);
+    toast(copied ? '교환·환불 문의를 복사했어요. 고객센터에 붙여넣으세요' : '아래 문구를 길게 눌러 복사하세요');
   });
 }
 
@@ -226,16 +257,19 @@ for (const button of $$('[data-keep]')) {
     const kept = await keep({ brand, model, category, slug, recall });
     $('[data-keep-label]', button).textContent = kept ? '보관함에 넣었어요' : '이 브라우저에서는 저장할 수 없어요';
     button.toggleAttribute('data-done', kept);
-    drawBox();
+    drawBox(kept);
   });
 }
 
 const box = $('[data-box]');
 
-async function drawBox() {
+/** Draws the list, and unfolds it on the front page when there is something in it. */
+function drawBox(unfold = false) {
   const items = readBox();
-  $('[data-box-count]').textContent = items.length ? `\u00a0(${items.length})` : '';
+  for (const count of $$('[data-box-count]')) count.textContent = items.length || '';
   if (!box) return;
+  const drawer = box.closest('details');
+  if (drawer && unfold && items.length) drawer.open = true;
   const links = $('[data-box-links]');
   links.hidden = !items.length;
   const code = items.length ? encodeBox(items.map(({ brand, model = '', recall = '' }) => ({ brand, model, recall }))) : '';
@@ -243,8 +277,9 @@ async function drawBox() {
   $('[data-box-calendar]').href = `/box.ics?b=${code}`;
   box.replaceChildren(
     ...items.map((item) => {
-      const status = element('p', { textContent: '새 공표가 있는지 대조하고 있어요.' });
-      const remove = element('button', { type: 'button', className: 'button button-line', textContent: '빼기' });
+      const status = element('span', { className: 'tx-sub', textContent: '새 공표가 있는지 대조하고 있어요' });
+      const pill = element('span', { className: 'ink ink-brand', textContent: '대조 중' });
+      const remove = element('button', { type: 'button', className: 'text-button', textContent: '빼기' });
       remove.setAttribute('aria-label', `${item.brand} ${item.model} 빼기`);
       remove.addEventListener('click', () => {
         writeBox(readBox().filter((other) => !sameItem(other, item)));
@@ -254,29 +289,30 @@ async function drawBox() {
       const href = item.slug
         ? `/brand/${encodeURIComponent(item.slug)}${item.model ? `?model=${encodeURIComponent(item.model)}` : ''}`
         : `/?q=${encodeURIComponent(item.model || item.brand)}`;
-      recheck(item, status);
-      return element('li', {}, element('a', { href, textContent: name }), remove, status);
+      recheck(item, status, pill);
+      return element('li', {}, element('span', { className: 'tx-main' }, element('a', { href, className: 'tx-title', textContent: name }), status), pill, remove);
     }),
   );
 }
 
-async function recheck(item, status) {
+async function recheck(item, status, pill) {
+  const say = (tone, short, text) => {
+    pill.className = `ink ink-${tone}`;
+    pill.textContent = short;
+    status.textContent = text;
+  };
   try {
     const answer = await checkModel({ brand: item.brand, model: item.model });
     const count = answer.brand_notices ?? 0;
     const fresh = item.notices === null ? 0 : count - item.notices;
     const exact = answer.hits?.find((hit) => hit.verdict === 'exact');
-    if (exact) {
-      status.textContent = `${exact.published_date.replaceAll('-', '.')} 공표 대상 번호와 일치해요.`;
-      status.className = 'found';
-    } else if (fresh > 0) {
-      status.textContent = `${item.checkedWeek} 주 이후 이 브랜드의 새 공표 ${fresh}건이 올라왔어요. 내 모델인지 확인하세요.`;
-      status.className = 'fresh';
-    } else {
-      status.textContent = `새 공표 없음. 브랜드 공표 ${count}건, ${item.checkedWeek} 주에 넣었어요.`;
-    }
+    if (exact) say('same', '번호 일치', `${exact.published_date.replaceAll('-', '.')} 공표 대상 번호와 같아요`);
+    else if (fresh > 0) say('brand', `새 공표 ${fresh}건`, `${item.checkedWeek} 주 이후 올라왔어요. 내 모델인지 확인하세요`);
+    else if (item.recall && !item.model) say('brand', '번호 확인 필요', '공표가 나온 제품이에요. 라벨 번호를 대조하세요');
+    else if (count) say('brand', `브랜드 공표 ${count}건`, `${item.checkedWeek} 주에 넣은 뒤 새 공표 없음`);
+    else say('clear', '공표 없음', `${item.checkedWeek} 주에 넣은 뒤 새 공표 없음`);
   } catch {
-    status.textContent = '지금은 대조하지 못했어요. 새로고침하면 다시 확인해요.';
+    say('brand', '확인 못 함', '새로고침하면 다시 확인해요');
   }
 }
 
@@ -285,9 +321,9 @@ $('[data-box-form]')?.addEventListener('submit', async (event) => {
   const form = event.currentTarget;
   await keep({ brand: form.brand.value.trim(), model: form.model.value.trim(), category: '', slug: '' });
   form.reset();
-  drawBox();
+  drawBox(true);
 });
-drawBox();
+drawBox(true);
 
 /* Label scanner: a live barcode where the browser can read one, or a photo of the label */
 
