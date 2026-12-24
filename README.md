@@ -3,7 +3,7 @@
 AI가 추천한 물건을 정부 리콜·회수 공표와 대조하고, 답변 속 그 문장에 도장을 찍어 봉투 하나로 보내는 웹 서비스입니다. 봉투는 그림 카드로 저장하고, 담긴 제품의 순위 변화와 새 공표는 매주 RSS와 캘린더로 받습니다.
 
 - **바로 쓰기:** <https://recall-envelope.vercel.app>
-- **시연 영상:** <https://youtu.be/RJG2cCT1eMg>
+- **시연 영상:** <https://youtu.be/fy0b5Dfmta0> (41초 · 한국어 내레이션 · 3차 `#FAF8F4` UI 기준)
 - **이번 주 발견:** 2026-52주 AI 추천 답변 1,500건 중 리콜·회수 공표가 있는 브랜드를 권한 답변은 597건, 그 공표를 짚은 답변은 **0건**(95% 상한 0.6%). [주간 기록](https://recall-envelope.vercel.app/week/2026-52) · [계산 원본](bench)
 - **화면 폭별 실측:** 360~1280px 여섯 폭에서 가로 넘침 0px, 첫 도장까지 첫 화면에 보임. [docs/mobile-layout.md](docs/mobile-layout.md)
 
@@ -143,7 +143,7 @@ AI 추천 상위 20위 안 브랜드 50곳에 정부 공표 266건이 있습니�
 | `make og` | 공유 이미지 PNG를 `public/og/`에 다시 그림 |
 | `make capture` | 두 너비에서 화면과 주요 동작 확인, 스크린샷 저장 (처음 한 번 `npx playwright install chromium-headless-shell`) |
 | `npm run collect` | 정부 포털 공표 다시 수집 |
-| `node scripts/record_demo.mjs` | 배포본을 실제로 눌러 찍은 38초 무음 시연 영상을 `artifacts/`에 저장. `--base=주소`로 다른 주소를 찍음 (ffmpeg 필요) |
+| `node scripts/record_demo.mjs` | 배포본을 실제로 눌러 찍은 시연 화면 녹화본을 `artifacts/`에 저장 (공개 영상은 41초 한국어 내레이션 · 3차 `#FAF8F4` UI 기준). `--base=주소`로 다른 주소를 찍음 (ffmpeg 필요) |
 
 새 주를 재려면 `GENRANK_API_KEY`를 환경 변수로 넣고 `npm run match`, `npm run snapshot`, `npm run week`, `make og` 순서로 실행합니다. 분당 20회 이하로 천천히 부르고, 읽은 답은 `.cache/`에 남겨 같은 주에 다시 부르지 않습니다.
 
