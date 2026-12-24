@@ -67,9 +67,9 @@ try {
   }));
   const page = await browser.newPage({ viewport: { width: 1700, height: 880 } });
   await page.setContent(`<!doctype html><html lang="ko"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>
-    body{margin:0;padding:24px 20px;display:flex;gap:20px;background:#F2F4F6;color:#191F28;font-family:"Pretendard Variable",sans-serif}
-    figure{margin:0;width:400px}figcaption{height:64px;font-size:16px;line-height:1.5;color:#4E5968}strong{display:block;font-size:20px;color:#191F28}
-    img{display:block;width:398px;border:1px solid #E5E8EB;border-radius:24px}
+    body{margin:0;padding:24px 20px;display:flex;gap:20px;background:#FAF8F4;color:#1A1917;font-family:"Pretendard Variable",sans-serif}
+    figure{margin:0;width:400px}figcaption{height:64px;font-size:16px;line-height:1.5;color:#57534A}strong{display:block;font-size:20px;color:#1A1917}
+    img{display:block;width:398px;border:1px solid #E6DFD3;border-radius:24px}
   </style>${STATES.map(({ title, about }, at) => `<figure><figcaption><strong>${title}</strong>${about}</figcaption><img src="data:image/png;base64,${shots[at]}"></figure>`).join('')}</html>`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(ROOT, 'docs', 'screenshots', 'edge-states.png'), fullPage: true });

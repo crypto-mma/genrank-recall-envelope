@@ -1,3 +1,5 @@
+import { auditSource } from '../scripts/design_audit.mjs';
+import { boxFeed, changeOf } from '../src/watch.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { modelCodes } from '../public/codes.js';
@@ -160,7 +162,15 @@ describe('the stamped envelope', () => {
     expect(front).toMatch(/stamp-same" href="\/recall\/kats-10020829"[^>]*><b>일치 1건<\/b><span>2024\.10\.28/);
     expect(front).toMatch(/named-brand">부가부 버터플라이<\/span>/);
     expect(front).toMatch(/stamp-brand" [^>]*><b>다른 제품 1건<\/b><span>하이체어/);
-    expect(front.match(/https:\/\/www\.genrank\.com\/ko-kr\/e\//g)).toHaveLength(2);
+    // Every stamp has its brand, question and category page beside it, and the week they were measured.
+    for (const item of front.split('<li>').slice(1)) {
+      for (const [kind, words] of [['e', '브랜드'], ['q', '질문'], ['c', '카테고리']]) {
+        expect(item).toMatch(new RegExp(`<a href="https://www\\.genrank\\.com/ko-kr/${kind}/[^"]+" target="_blank" rel="noopener noreferrer"[^>]*>GenRank ${words} 원문`));
+      }
+      expect(item).toContain('GenRank API 응답 출처(2026-52주)');
+      expect(item).toMatch(/<b>이번 주<\/b> .*새 공표 없음/);
+    }
+    expect(front).toContain('2위, 지난주와 같음');
     expect(text.slice(0, text.indexOf('<ol class="struck">')).match(/<details/g)).toBeNull();
   });
 
@@ -176,7 +186,7 @@ describe('the stamped envelope', () => {
     expect(shared.text.match(/ink ink-same" title/g)).toHaveLength(1);
     const calendar = await render(send.match(/href="(\/box\.ics\?b=[^"]+)"/)[1]);
     expect(calendar.text.replaceAll('\r\n ', '')).toContain('스토케 요요3: 공표가 나온 제품');
-    expect(send).toContain('webcal://recall.example/box.ics?b=');
+    expect(text).toContain('webcal://recall.example/box.ics?b=');
   });
 
   it('shows the week\'s finding without opening anything', async () => {
@@ -334,6 +344,65 @@ describe('names in running text', () => {
   ])('keeps products joined in one sentence apart: %s', async (text, expected) => {
     expect(await read(text)).toEqual(expected);
   });
+});
+
+describe('coming back every week', () => {
+  const kept = [['스토케', '요요3'], ['부가부', '버터플라이'], ['앤커', 'A1642'], ['BMW', 'X3'], ['테슬라', 'Model Y'], ['윈익스', '']].map(([brand, model]) => ({ brand, model, recall: '' }));
+  const code = encodeBox(kept);
+
+  it('sets each kept product beside last week: its rank and its new notices', async () => {
+    const { text } = await render(`/box?b=${code}`);
+    const weekly = text.match(/<ul class="weekly">([\s\S]+?)<\/ul>/)[1].split('<li>').slice(1);
+    expect(weekly).toHaveLength(5);
+    expect(text).toContain('2026-52주 변동 봉투');
+    expect(text).toContain('앞에 담은 5개만');
+    expect(weekly[3]).toContain('지난주 14위에서 3칸 오름');
+    expect(weekly[3]).toContain('같은 브랜드 새 공표 2건');
+    expect(weekly[3]).toContain('class="moved"');
+    expect(weekly[1]).toContain('지난주와 같음');
+    expect(weekly[1]).not.toContain('class="moved"');
+  });
+
+  it('is a feed with one entry a week for that box, and the weekly record without one', async () => {
+    const { status, headers, text } = await render(`/feed.xml?b=${code}`);
+    expect(status).toBe(200);
+    expect(headers.get('content-type')).toBe('application/rss+xml; charset=utf-8');
+    expect(headers.get('x-robots-tag')).toBe('noindex');
+    expect(text.match(/<item>/g)).toHaveLength(1);
+    expect(text).toContain(`<guid isPermaLink="false">2026-12-20/2026-12-22/${code}</guid>`);
+    expect(text).toContain('BMW X3: SUV 및 크로스오버 11위(지난주 14위에서 3칸 오름), 같은 브랜드 새 공표 2건');
+    const general = await render('/feed.xml');
+    expect(general.text).toContain('href="https://recall.example/feed.xml" rel="self"');
+    expect(general.text).toContain('/week/2026-52');
+    expect((await render('/feed.xml?b=zz')).status).toBe(400);
+  });
+
+  it('makes a new entry when GenRank opens a new week', () => {
+    const watch = { week: '2026-53', weekStart: '2026-12-27', since: '2026-12-20', until: '2026-12-28', left: 0, changes: [] };
+    const feed = boxFeed(watch, 'abc', 'https://recall.example', '2026-12-28T09:00:00+09:00');
+    expect(feed).toContain('2026-12-27/2026-12-28/abc');
+    const record = { published_date: '2026-12-21' };
+    const mention = { name: '가', match: { sameProduct: [record], notices: [], elsewhere: [] }, place: { rank: 3, previous: 1, category: '나', name: '가', slug: null } };
+    expect(changeOf(mention, '2026-12-20')).toMatchObject({ moved: '지난주 1위에서 2칸 내림', notice: '이 제품 새 공표 1건', changed: true });
+    expect(changeOf(mention, '2026-12-21')).toMatchObject({ notice: '새 공표 없음' });
+  });
+
+  it('draws the box as a 1080x1350 picture', async () => {
+    const { status, headers, text } = await render(`/api/stamp-card?b=${code}`);
+    expect(status).toBe(200);
+    expect(headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
+    expect(text).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="1080" height="1350"/);
+    for (const words of ['스토케 요요3', '일치 1건', '번호 일치', '하이체어', '외 1개', '안전 보증은 아니에요', '출처: GenRank.com 2026-52주']) expect(text, words).toContain(words);
+    const hostile = encodeBox([{ brand: '<script>', model: '"&', recall: '' }]);
+    expect((await render(`/api/stamp-card?b=${hostile}`)).text).not.toContain('<script>');
+    expect((await render('/api/stamp-card')).status).toBe(400);
+  });
+});
+
+it('draws nothing that every generated page has, in the colours it says it uses', async () => {
+  const { counts, tokens } = await auditSource();
+  expect(counts).toEqual({ 'linear·radial 색 번짐': 0, '유리 효과': 0, '그림 문자 아이콘': 0, '왼쪽 색 띠': 0 });
+  for (const { token, value, expected } of tokens) expect(value, token).toBe(expected);
 });
 
 describe('weekly records', () => {

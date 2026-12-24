@@ -33,7 +33,7 @@ export function page(frame: Frame, meta: PageMeta, body: Raw): string {
 <meta name="description" content="${meta.description}">
 ${meta.hidden ? html`<meta name="robots" content="noindex, nofollow">` : html`<link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">`}
-<meta name="theme-color" content="#F2F4F6">
+<meta name="theme-color" content="#FAF8F4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="리콜 봉투">
 <meta property="og:locale" content="ko_KR">
@@ -50,7 +50,7 @@ ${meta.hidden ? html`<meta name="robots" content="noindex, nofollow">` : html`<l
 <meta name="twitter:description" content="${meta.description}">
 <meta name="twitter:image" content="${frame.origin}${meta.og}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="리콜 봉투 주간 기록" href="/week/rss.xml">
+<link rel="alternate" type="application/rss+xml" title="리콜 봉투 주간 기록" href="/feed.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="${PRETENDARD}">
 <link rel="stylesheet" href="/styles.css">

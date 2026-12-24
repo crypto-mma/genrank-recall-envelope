@@ -1,11 +1,13 @@
 import type { CheckedAnswer, Mention } from '../answer-check.ts';
 import { MOST_TEXT } from '../answer-check.ts';
 import { encodeBox } from '../box.ts';
-import { genrankBrand, genrankQuestion } from '../genrank/links.ts';
+import { genrankBrand, genrankCategory, genrankQuestion, weekLabel } from '../genrank/links.ts';
+import { latestWeek } from '../weeks.ts';
+import { changeOf, weekBefore } from '../watch.ts';
 import type { AnswerPreset } from '../presets.ts';
 import { ANSWER_PRESETS } from '../presets.ts';
 import { html, Raw } from './html.ts';
-import { agencyOf, dotted, emptyState, flap, folded, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, shorten, stamp, tradeText, txRow, type Tone } from './parts.ts';
+import { agencyOf, dotted, emptyState, flap, folded, genrankSource, goodsIcon, icon, ink, labelsOf, noteOf, pill, sendRow, shorten, stamp, tradeText, txRow, type Tone } from './parts.ts';
 
 /** Where a checked answer came from. Absent for text someone pasted in. */
 export interface AnswerSource {
@@ -138,6 +140,25 @@ function struck(answer: CheckedAnswer): Mention[] {
 /** The names in this answer as an address, so that whoever gets the link sees the same envelope. */
 const boxCode = (answer: CheckedAnswer) => encodeBox(byTone(answer).map(({ name, match }) => ({ brand: name, model: '', recall: match.sameProduct[0]?.id ?? '' })));
 
+/** Beside each stamp: what this week changed, and the GenRank pages the sentence and the rank were read from. */
+function origins(mention: Mention, source: AnswerSource | null): Raw | null {
+  const { place, slug } = mention;
+  const week = place?.week ?? source?.week ?? null;
+  const brand = place?.slug ?? slug;
+  const links: [string, string, string][] = [
+    ...(brand ? [[genrankBrand(brand), 'GenRank 브랜드 원문', place?.name ?? mention.name] as [string, string, string]] : []),
+    ...(source ? [[genrankQuestion(source.preset.question), 'GenRank 질문 원문', source.asked] as [string, string, string]] : []),
+    ...(place ? [[genrankCategory(place.key), 'GenRank 카테고리 원문', place.category] as [string, string, string]] : []),
+  ];
+  if (!links.length) return null;
+  const { rank, moved, notice } = changeOf(mention, weekBefore(week ?? latestWeek.week_start));
+  return html`<div class="origin">
+        <p class="this-week"><b>이번 주</b> ${rank ? `${place?.name === mention.name ? '' : `${place?.name} `}${rank}${moved ? `, ${moved}` : ''} · ` : ''}${notice}</p>
+        <p class="origin-links">${links.map(([href, words, about]) => html`<a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${words}, ${about}">${words}${icon.out}</a>`)}</p>
+        ${week ? html`<p class="origin-week">GenRank API 응답 출처(${weekLabel(week).slice(0, 8)})</p>` : null}
+      </div>`;
+}
+
 /** The result: an envelope with the answer's own sentences, each stamped with what the government record says. */
 export function checkedSheet(checked: Checked, heading = ''): Raw {
   const { answer, source, origin } = checked;
@@ -149,8 +170,8 @@ export function checkedSheet(checked: Checked, heading = ''): Raw {
       <a class="button button-line" href="/check?preset=${ANSWER_PRESETS[0].id}" data-preset="${ANSWER_PRESETS[0].id}">실제 답변으로 해 보기</a>`)}</div>`;
   }
   const other = heading && source ? ANSWER_PRESETS.find(({ id }) => id !== source.preset.id) : null;
-  const address = `/box?b=${boxCode(answer)}`;
-  const calendar = address.replace('/box?', '/box.ics?');
+  const code = boxCode(answer);
+  const address = `/box?b=${code}`;
   return html`<div class="checked">
     ${flap}
     <div class="card-head">
@@ -161,16 +182,13 @@ export function checkedSheet(checked: Checked, heading = ''): Raw {
     <ol class="struck">${struck(answer).map((mention) => html`<li>
       <blockquote class="quote">${sentence(answer, mention)}</blockquote>
       ${stamp(mention.match)}
-      ${mention.place?.slug ? genrankSource(genrankBrand(mention.place.slug), `GenRank ${mention.place.name} ${mention.place.rank}위`, mention.place.week) : null}
+      ${origins(mention, source)}
     </li>`)}</ol>
     ${heading ? folded(`답변 속 제품 ${names.length}개 모두 보기`, rows(checked), { kind: 'drawer all-names' }) : rows(checked)}
     ${folded('답변 전문 보기', stampedLines(answer), { kind: 'drawer whole-answer' })}
     <p class="aside">${same + brand ? '이름이 같아도 공표된 제조번호만 대상이에요.' : '공표를 찾지 못했다는 뜻이지 안전 보증은 아니에요.'}</p>
-    <div class="send">
-      <button class="button button-ink" type="button" data-copy-text="${origin}${address}">${icon.copy}<span data-label>이 봉투 링크 복사</span></button>
-      <a class="button button-line" href="${calendar}">${icon.calendar}매주 월요일 새 공표 알림 (.ics)</a>
-      <p class="fine">중고거래 상대나 가족이 열면 <a href="${address}">같은 봉투</a>가 보여요. 주소에는 제품 이름만 담겨요. <a href="${origin.replace(/^https?/, 'webcal')}${calendar}">캘린더 앱으로 구독</a></p>
-    </div>
+    ${sendRow(code, origin)}
+    <p class="fine">받은 사람도 <a href="${address}">같은 봉투</a>를 봐요. 주소에는 제품 이름만 담겨요. <a href="${origin.replace(/^https?/, 'webcal')}/box.ics?b=${code}">캘린더 앱으로 구독</a></p>
     ${other ? html`<div class="card-foot"><a class="chip" href="/check?preset=${other.id}" data-preset="${other.id}">${other.say}</a></div>` : null}
   </div>`;
 }

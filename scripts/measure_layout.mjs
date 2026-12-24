@@ -2,23 +2,24 @@
 // Measures the real pages at six widths and writes the numbers to docs/mobile-layout.md. Fails on sideways scroll.
 // With --base=https://... it measures a deployed site instead of the local Worker.
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { auditDrawn, auditSource, PAGES, TOKENS } from './design_audit.mjs';
 import { startWorker } from './local_worker.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCREENS = [[360, 800], [375, 812], [390, 844], [414, 896], [768, 1024], [1280, 800]];
 const PATHS = ['/', '/?q=A1642', '/?q=ZX-90817', '/check?preset=stroller', '/check?preset=suv', '/box', '/recall/kats-10021263?model=A1642', '/brand/bugaboo',
   '/category/products-baby-strollers', '/question/lightweight-strollers-travel-ko', '/week/2026-52'];
-const PLACES = [['대조하기 버튼', '[data-check-form] .button-ink'], ['첫 도장', '.struck .stamp'], ['봉투 링크 복사', '.send .button-ink'], ['실측 영수증', '#evidence']];
-const TYPE = [['제목', '.hero h1'], ['카드 제목', '.result h2'], ['답변 문장', '.struck .quote p'], ['도장', '.stamp b'], ['주 버튼', '[data-check-form] .button-ink'], ['영수증 숫자', '.receipt dd'], ['출처와 측정 주', '.result .source a'], ['안내', '.send .fine']];
-const TOKENS = [['--bg', '바탕'], ['--surface', '카드'], ['--ink', '제목, 주 버튼'], ['--body', '본문'], ['--soft', '보조 글'], ['--muted', '출처, 안내'], ['--same-ink', '그 제품의 공표가 있을 때만'], ['--clear-ink', '공표를 찾지 못함'], ['--line', '칸 테두리']];
+const PLACES = [['대조하기 버튼', '[data-check-form] .button-ink'], ['첫 도장', '.struck .stamp'], ['도장 카드 저장', '.send .button-ink'], ['실측 영수증', '#evidence']];
+const TYPE = [['제목', '.hero h1'], ['카드 제목', '.result h2'], ['답변 문장', '.struck .quote p'], ['도장', '.stamp b'], ['주 버튼', '[data-check-form] .button-ink'], ['영수증 숫자', '.receipt dd'], ['GenRank 원문 링크', '.origin-links a'], ['안내', '.result .fine']];
 
 const given = process.argv.find((arg) => arg.startsWith('--base='))?.slice(7).replace(/\/$/, '');
 const { base, stop } = given ? { base: given, stop: () => {} } : await startWorker(8793, 9333);
 const measured = [];
+let audit;
 try {
   const browser = await chromium.launch();
   await Promise.all(SCREENS.map(async ([width, height], at) => {
@@ -48,15 +49,17 @@ try {
     measured[at] = { width, height, overflow, ...front };
     await page.close();
   }));
+  audit = { ...(await auditSource()), drawn: await auditDrawn(browser, base) };
   await browser.close();
 } finally {
   stop();
 }
 
-const css = await readFile(path.join(ROOT, 'public', 'styles.css'), 'utf8');
-const colour = (token) => new RegExp(`${token}: (#[0-9a-f]{6});`).exec(css)[1];
 const light = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)).reduce((sum, part, at) => sum + part * [0.2126, 0.7152, 0.0722][at], 0);
-const contrast = (hex) => (1.05 / (light(hex) + 0.05)).toFixed(1);
+const onPaper = (hex) => {
+  const [text, paper] = [light(hex), light('#fffdf9')];
+  return ((Math.max(text, paper) + 0.05) / (Math.min(text, paper) + 0.05)).toFixed(1);
+};
 const row = (cells) => `| ${cells.join(' | ')} |`;
 const table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
 const [phone, desktop] = [measured.find(({ width }) => width === 375), measured.find(({ width }) => width === 1280)];
@@ -74,22 +77,39 @@ ${table(['화면', '가로 넘침', ...PLACES.map(([name]) => name), '첫 도장
 
 ## 글자
 
-크기 / 행간, 굵기입니다. 본문은 Pretendard, 번호와 영수증 숫자는 JetBrains Mono입니다.
+크기 / 행간, 굵기입니다. 본문은 Pretendard, 번호와 영수증 숫자는 IBM Plex Mono입니다.
 
 ${table(['쓰는 곳', '375px', '1280px'], TYPE.map(([name], at) => [name, phone.type[at], desktop.type[at]]))}
 
 ## 색
 
-${table(['토큰', '값', '쓰는 곳', '흰 카드 위 대비'], TOKENS.map(([token, use]) => [`\`${token}\``, `\`${colour(token)}\``, use, `${contrast(colour(token))}:1`]))}
+${table(['토큰', '값', '쓰는 곳', '봉투 위 대비'], TOKENS.map(([token, value, use]) => [`\`${token}\``, `\`${value.toUpperCase()}\``, use, /ink|soft|muted/.test(token) ? `${onPaper(value)}:1` : '글자색 아님']))}
 
 빨강은 공표에 그 제품이 있을 때만 씁니다. 다른 곳에 쓰면 \`tests/check.test.mjs\`가 실패합니다.
 
+## 디자인 검사 결과
+
+\`npm run design-audit\`가 스타일시트와 화면 ${PAGES.length}종의 HTML을 훑고, 같은 화면을 Chromium으로 그려 모든 요소의 계산된 스타일을 읽습니다. 하나라도 어긋나면 실패합니다. AI 답변 인용문은 원문 그대로 두므로 그림 문자 검사에서 뺍니다.
+
+${table(['흔한 꾸밈', '찾은 수'], Object.entries(audit.counts).map(([name, count]) => [name, `${count}건`]))}
+
+${table(['그려서 잰 값', ...audit.drawn.map(({ width }) => `${width}px`)], [
+  ['읽은 글자 묶음', ...audit.drawn.map(({ texts }) => `${texts.toLocaleString('ko-KR')}개`)],
+  ['가장 낮은 글자 대비', ...audit.drawn.map(({ contrast }) => `${(Math.floor(contrast * 100) / 100).toFixed(2)}:1`)],
+  ['화면 옆 여백', ...audit.drawn.map(({ gutter }) => `${gutter}px`)],
+  ['카드 안 여백', ...audit.drawn.map(({ padding }) => `${padding}px`)],
+  ['내려받은 글꼴', ...audit.drawn.map(({ fonts }) => Object.keys(fonts).filter((font) => fonts[font]).join(', '))],
+  ['어긋난 곳', ...audit.drawn.map(({ problems }) => `${problems.length}건`)],
+])}
+
 ## 봉투의 규칙
 
-- 덮개: 카드 위쪽에 접힌 선 하나. 휴대폰 22px, 그보다 넓으면 30px 깊이(\`--flap\`).
+- 덮개: 카드 위쪽에 접힌 선 하나. 휴대폰 30px, 그보다 넓으면 44px 깊이(\`--flap\`).
 - 도장: 두 겹 테두리에 판정과 공표일(또는 공표된 품목). 모두 같은 폭의 오른쪽 칸(\`--stamp-column\`)에 서고 3도 기웁니다.
 - 뜯는 선: 문장, 영수증, 보내기 칸을 나누는 점선(\`--tear\`) 한 가지.
 - 640px 이하에서는 표가 줄로 바뀌고, 900px 이하에서는 답변 바로 아래에 그 답변의 공표가 놓입니다.
 `);
 for (const { width, overflow, places } of measured) console.log(`${width}px: overflow ${overflow}px, button ${places[0]}, first stamp ${places[1]}`);
-if (measured.some(({ overflow }) => overflow > 0)) process.exit(1);
+const problems = audit.drawn.flatMap((each) => each.problems);
+if (problems.length) console.error(problems.join('\n'));
+if (problems.length || measured.some(({ overflow }) => overflow > 0)) process.exit(1);

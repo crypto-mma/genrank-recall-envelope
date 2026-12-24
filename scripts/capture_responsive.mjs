@@ -2,6 +2,7 @@
 // Starts the local Worker, checks every kind of page at phone and desktop width, and saves the README screenshots.
 // Fails on sideways scroll, on any console or page error, and on the main flows not working.
 
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -113,10 +114,17 @@ try {
       check('the copied envelope opens with the same names', /스토케 요요3[\s\S]*부가부 버터플라이/.test(await envelope.text()));
       const calendar = await context.request.get(BASE + (await page.locator('.send a[href^="/box.ics"]').getAttribute('href')));
       check('the envelope has a weekly reminder', (await calendar.text()).includes('RRULE:FREQ=WEEKLY;BYDAY=MO'));
+      const feed = await context.request.get(BASE + (await page.locator('.send a[href^="/feed.xml"]').getAttribute('href')));
+      check('the envelope has a weekly feed', (await feed.text()).includes('<item>'));
+      const [saved] = await Promise.all([page.waitForEvent('download'), page.click('.send [data-stamp-card]')]);
+      const png = await readFile(await saved.path());
+      check('the stamp card is saved as a 1080x1350 PNG', saved.suggestedFilename() === 'recall-envelope.png' && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350);
       if (view.width === 375) {
+        await writeFile(path.join(SHOTS, 'stamp-card.png'), png);
         await rows.first().locator('summary').click();
         await page.locator('[data-check-result]').evaluate((node) => scrollTo({ top: node.getBoundingClientRect().top + scrollY - 12, behavior: 'instant' }));
         await page.locator('.send [data-copy-text]:not([data-done])').waitFor();
+        await page.locator('.send [data-stamp-card]:not([data-done])').waitFor();
         await shoot(page, 'mobile-result');
         await rows.first().locator('summary').click();
       }
@@ -138,6 +146,15 @@ try {
       const under = await page.locator('.under-answer').evaluateAll((items) => items.filter((item) => item.checkVisibility()).length);
       check(`${under} answers carry their own notices`, view.width < 900 ? under >= 5 : under === 0);
 
+      await page.goto(`${BASE}/box`, { waitUntil: 'load' });
+      await page.click('[data-box-empty] a');
+      await page.locator('#weekly li').nth(4).waitFor();
+      check('the weekly envelope says what changed', await page.locator('.moved').count() >= 1);
+      if (view.width === 375) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator('#weekly').evaluate((node) => scrollTo({ top: node.getBoundingClientRect().top + scrollY - 12, behavior: 'instant' }));
+        await shoot(page, 'mobile-weekly');
+      }
       for (const [where, target, selector] of [['an unknown number', '/?q=ZX-90817', '.results .empty'], ['an empty home box', '/box', '[data-box-empty] .empty']]) {
         await page.goto(BASE + target, { waitUntil: 'load' });
         check(`${where} says what to do next`, await page.isVisible(selector) && await page.locator(`${selector} .button`).count() >= 2);
@@ -190,4 +207,4 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log(`saved mobile-home, mobile-result, desktop-home, ai-paste-desktop, recall-detail-desktop and question-compare-desktop in ${path.relative(ROOT, SHOTS)}`);
+console.log(`saved mobile-home, mobile-result, stamp-card, mobile-weekly, desktop-home, ai-paste-desktop, recall-detail-desktop and question-compare-desktop in ${path.relative(ROOT, SHOTS)}`);

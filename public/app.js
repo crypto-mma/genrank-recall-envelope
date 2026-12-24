@@ -158,6 +158,39 @@ document.addEventListener('click', async (event) => {
     tell(share, copied ? '보낼 문구를 복사했어요' : '복사하지 못했어요', copied);
   }
 });
+/** Draws the server's envelope picture as a PNG: into the share sheet on a phone, into a file elsewhere. */
+async function saveCard(link) {
+  const drawn = await fetch(link.href, { signal: AbortSignal.timeout(15_000) });
+  if (!drawn.ok) throw new Error(`HTTP ${drawn.status}`);
+  const image = new Image();
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(await drawn.text())}`;
+  await image.decode();
+  const canvas = element('canvas', { width: 1080, height: 1350 });
+  canvas.getContext('2d').drawImage(image, 0, 0);
+  const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const file = new File([png], 'recall-envelope.png', { type: 'image/png' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      return await navigator.share({ files: [file] });
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  const save = element('a', { href: URL.createObjectURL(file), download: file.name });
+  save.click();
+  setTimeout(() => URL.revokeObjectURL(save.href), 10_000);
+}
+document.addEventListener('click', async (event) => {
+  const link = event.target.closest('[data-stamp-card]');
+  if (!link) return;
+  event.preventDefault();
+  try {
+    await saveCard(link);
+    tell(link, '카드를 만들었어요');
+  } catch {
+    tell(link, '만들지 못했어요', false);
+  }
+});
 if (location.hash) revealHash();
 
 /* Model and lot checker */
@@ -278,6 +311,8 @@ function drawBox(unfold = false) {
   const code = items.length ? encodeBox(items.map(({ brand, model = '', recall = '' }) => ({ brand, model, recall }))) : '';
   $('[data-box-share]').href = `/box?b=${code}`;
   $('[data-box-calendar]').href = `/box.ics?b=${code}`;
+  $('[data-box-feed]').href = `/feed.xml?b=${code}`;
+  $('[data-box-card]').href = `/api/stamp-card?b=${code}`;
   box.replaceChildren(
     ...items.map((item) => {
       const status = element('span', { className: 'tx-sub', textContent: '새 공표가 있는지 대조하고 있어요' });

@@ -21,6 +21,7 @@ export const icon = {
   copy: svg('<path d="M7 7h9.5v9.5H7z"/><path d="M13 7V3.5H3.5V13H7"/>'),
   share: svg('<path d="M10 12.5V3M6.5 6 10 2.5 13.5 6"/><path d="M5 9H3.5v8h13V9H15"/>'),
   photo: svg('<path d="M2.5 6h3.5l1.5-2h5L14 6h3.5v10h-15z"/><path d="M10 8a2.75 2.75 0 1 0 0 5.5A2.75 2.75 0 0 0 10 8z"/>'),
+  feed: svg('<path d="M4 9a7 7 0 0 1 7 7M4 4a12 12 0 0 1 12 12"/><circle cx="5" cy="15" r="1"/>'),
   calendar: svg('<path d="M3 5h14v12H3zM3 9h14M7 3v4M13 3v4"/>'),
   keep: svg('<path d="M3 8.5 10 3l7 5.5V17H3z"/><path d="M10 8.5v5M7.5 11h5"/>'),
 };
@@ -74,15 +75,27 @@ export function labelsOf(match: Pick<BrandMatch, 'sameProduct' | 'notices' | 'el
 /** The whole label, as it stands inside an opened row. */
 export const ink = ({ tone, text }: { tone: Tone; text: string }) => html`<span class="ink ink-${tone}">${text}</span>`;
 
-/** The label struck beside a sentence, with the day of the notice or the goods it is on under it. */
-export function stamp(match: Parameters<typeof labelsOf>[0]): Raw {
-  const [label] = labelsOf(match);
-  const { tone, text } = label as { tone: Tone; text: string };
+/** The words on a stamp: the finding, and under it the day of the notice or the goods it is on. */
+export function stampWords(match: Parameters<typeof labelsOf>[0]) {
+  const { tone, text } = labelsOf(match)[0] as { tone: Tone; text: string };
   const notice = match.sameProduct[0] ?? match.notices[0] ?? match.elsewhere[0];
-  const under = !notice ? '2024년 이후' : tone === 'same' ? dotted(notice.published_date) : shorten(itemOf(notice), 9);
-  const body = html`<b>${pillText({ tone, text })}</b><span>${under}</span>`;
+  return { tone, text, notice, big: pillText({ tone, text }), under: !notice ? '2024년 이후' : tone === 'same' ? dotted(notice.published_date) : shorten(itemOf(notice), 9) };
+}
+
+/** The stamp struck beside a sentence. */
+export function stamp(match: Parameters<typeof labelsOf>[0]): Raw {
+  const { tone, text, notice, big, under } = stampWords(match);
+  const body = html`<b>${big}</b><span>${under}</span>`;
   return notice ? html`<a class="stamp stamp-${tone}" href="/recall/${notice.id}" title="${text}">${body}</a>` : html`<span class="stamp stamp-${tone}" title="${text}">${body}</span>`;
 }
+
+/** Everything that keeps an envelope alive after this visit: the picture, the link, the Monday reminder and the feed. */
+export const sendRow = (code: string, origin: string) => html`<div class="send">
+      <a class="button button-ink" href="/api/stamp-card?b=${code}" download="recall-envelope.svg" data-stamp-card>${icon.photo}<span data-label>도장 카드 저장</span></a>
+      <button class="button button-line" type="button" data-copy-text="${origin}/box?b=${code}">${icon.copy}<span data-label>이 봉투 링크 복사</span></button>
+      <a class="button button-line" href="/box.ics?b=${code}">${icon.calendar}월요일 알림 .ics</a>
+      <a class="button button-line" href="/feed.xml?b=${code}">${icon.feed}주간 변동 RSS</a>
+    </div>`;
 
 /** Nothing to show is still an answer: what happened, what to try, and a button that does it. */
 export const emptyState = (title: string, body: string | Raw, actions: Raw, heading: 'h2' | 'p' = 'h2') => html`<div class="empty" data-empty>

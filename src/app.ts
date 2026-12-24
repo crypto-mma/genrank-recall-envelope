@@ -8,9 +8,9 @@ import { ogFallback } from './og.ts';
 import { BRAND_GROUPS, brandLabel, entitySlug, isBrandItself } from './recalls/brands.ts';
 import { checkModel, findModel, matchBrand, recallCategoryOf, search, type BrandEntry, type RecallIndex } from './recalls/match.ts';
 import { CATEGORY_LABEL, TYPE_LABEL, type RecallCategory, type RecallRecord } from './recalls/types.ts';
-import { checkAnswer, MOST_TEXT, MOST_UPSTREAM, placeNames } from './answer-check.ts';
-import { boxCalendar, decodeBox, encodeBox, readLines } from './box.ts';
-import { FRONT_KEYS, NEIGHBOURS } from './categories.ts';
+import { checkAnswer, MOST_TEXT, MOST_UPSTREAM, placeNames, type Mention } from './answer-check.ts';
+import { boxCalendar, decodeBox, encodeBox, readLines, type BoxItem } from './box.ts';
+import { FRONT_KEYS, NEIGHBOURS, SHORT_KEYS } from './categories.ts';
 import { genrankBrand } from './genrank/links.ts';
 import { ANSWER_PRESETS, type AnswerPreset } from './presets.ts';
 import { answerLines } from './views/answer.ts';
@@ -20,6 +20,8 @@ import { frontCategories, HEADLINE, home } from './views/home.ts';
 import { weekMeta, weekPage } from './views/week.ts';
 import { findWeek, latestWeek, weekFeed, WEEKS } from './weeks.ts';
 import type { Raw } from './views/html.ts';
+import { stampCard } from './views/stamp-card.ts';
+import { boxFeed, watchBox } from './watch.ts';
 import { page, type Frame, type PageMeta } from './views/layout.ts';
 import { brandCount, brandPage, categoryPage, kindPage, messagePage, questionPage, recallPage, verdictText, type OtherBrands, type RankedProduct } from './views/pages.ts';
 import { agencyOf, dotted, genrankNotice, holder, labelsOf, shorten, titleOf } from './views/parts.ts';
@@ -219,8 +221,42 @@ async function checkAnswerApi(context: Context, request: Request): Promise<Respo
   }, 200, text === null && answer.ranksComplete ? REUSABLE : 'no-store');
 }
 
+/** A box with everything known about it this week. The page, the feed and the picture all read it here. */
+async function openBox({ index, genrank }: Context, items: BoxItem[]) {
+  const lines = readLines(index, items);
+  const mentions: Mention[] = lines.map(({ name, match }) => ({ name, match, slug: null, place: null }));
+  genrank.budget = MOST_UPSTREAM;
+  const ranksComplete = await placeNames(index, genrank, mentions, FRONT_KEYS);
+  const week = (await genrank.currentWeek()) ?? latestWeek.week_start;
+  return { lines, mentions, ranksComplete, watch: watchBox(lines, mentions, week, index.snapshot.to) };
+}
+
+const CUT = '보관함 주소가 잘렸어요. /box 에서 다시 만들어 주세요.';
+
+/** Without a box this is the site's weekly record; with one it is that box's own changes. */
+async function feedRoute(context: Context): Promise<Response> {
+  const code = context.url.searchParams.get('b');
+  const { origin } = context.frame;
+  if (!code) return send(weekFeed(origin, WEEKS, '/feed.xml'), 'application/rss+xml');
+  const items = decodeBox(code);
+  if (!items) return json({ error: CUT }, 400);
+  const { watch, ranksComplete } = await openBox(context, items);
+  return unlisted(send(boxFeed(watch, encodeBox(items), origin, context.index.snapshot.collected_at_kst), 'application/rss+xml', 200, ranksComplete ? REUSABLE : 'no-store'));
+}
+
+async function stampCardApi(context: Context): Promise<Response> {
+  const code = context.url.searchParams.get('b');
+  const items = code ? decodeBox(code) : null;
+  if (!items) return json({ error: code ? CUT : 'b에 보관함 주소의 코드를 넣어 주세요.' }, 400);
+  const { lines, mentions, watch, ranksComplete } = await openBox(context, items);
+  // A rank that belongs to another product of the brand is shown under that product's name.
+  const ranks = mentions.map(({ name, place }) => place && `${shorten(place.name === name ? place.category : place.name, 16)} ${place.rank}위`);
+  const card = stampCard({ lines, ranks, noticesAt: context.index.snapshot.to, week: watch.week, host: new URL(context.frame.origin).host });
+  return unlisted(send(card, 'image/svg+xml', 200, ranksComplete ? REUSABLE : 'no-store'));
+}
+
 async function boxRoute(context: Context): Promise<Response> {
-  const { url, index, genrank, frame } = context;
+  const { url, index, frame } = context;
   const given = url.searchParams.get('b');
   const items = given ? decodeBox(given) : null;
   if (!items) {
@@ -231,14 +267,11 @@ async function boxRoute(context: Context): Promise<Response> {
       hidden: given !== null,
     }, emptyBoxPage(given !== null));
   }
-  const lines = readLines(index, items);
-  const mentions = lines.map(({ name, match }) => ({ name, match, slug: null, place: null }));
-  genrank.budget = MOST_UPSTREAM;
-  const ranksComplete = await placeNames(index, genrank, mentions, FRONT_KEYS);
+  const { lines, mentions, ranksComplete, watch } = await openBox(context, items);
   return show(
     context,
     { title: `우리 집 제품 ${lines.length}개 점검표 | 리콜 봉투`, description: `집에 있는 제품 ${lines.length}개를 정부 리콜·회수 공표와 대조한 점검표예요.`, og: '/og/page/box.png', hidden: true },
-    boxPage({ lines, mentions, ranksComplete, code: encodeBox(items), collectedAt: index.snapshot.collected_at_kst, origin: frame.origin }),
+    boxPage({ lines, mentions, ranksComplete, code: encodeBox(items), collectedAt: index.snapshot.collected_at_kst, origin: frame.origin, watch }),
     { settled: ranksComplete },
   );
 }
@@ -247,7 +280,7 @@ function boxCalendarRoute({ url, index, frame }: Context): Response {
   const code = url.searchParams.get('b');
   // Without a box the address still gives the weekly reminder, so it can be subscribed to before anything is kept.
   const items = code ? decodeBox(code) : [];
-  if (!items) return json({ error: '보관함 주소가 잘렸어요. /box 에서 다시 만들어 주세요.' }, 400);
+  if (!items) return json({ error: CUT }, 400);
   const body = boxCalendar({ lines: readLines(index, items), code: encodeBox(items), origin: frame.origin, collectedAt: index.snapshot.collected_at_kst, weekStart: latestWeek.week_start });
   const response = unlisted(send(body, 'text/calendar'));
   response.headers.set('content-disposition', 'inline; filename="recall-envelope.ics"');
@@ -549,8 +582,18 @@ async function diagnoseApi({ genrank, index, env }: Context): Promise<Response> 
   });
 }
 
+/** Short addresses people can say or type. They answer with the full page, whose canonical link names the full address. */
+function longPath(path: string): string | null {
+  const [, kind, name] = /^\/(q|category)\/([^/]+)$/.exec(path) ?? [];
+  if (kind === 'q') return `/question/${name}`;
+  const key = kind && name && Object.hasOwn(SHORT_KEYS, name) ? SHORT_KEYS[name] : null;
+  return key ? `/category/${key}` : null;
+}
+
 async function route(context: Context, request: Request): Promise<Response> {
   const { url, index } = context;
+  const short = longPath(url.pathname);
+  if (short) return route({ ...context, url: new URL(short + url.search, url) }, request);
   const [head = '', ...rest] = url.pathname.split('/').filter(Boolean).map(decodeSegment);
   const tail = rest.join('/');
   if (url.pathname === '/') return homeRoute(context);
@@ -564,11 +607,13 @@ async function route(context: Context, request: Request): Promise<Response> {
   if (url.pathname === '/box') return boxRoute(context);
   if (url.pathname === '/box.ics') return boxCalendarRoute(context);
   if (url.pathname === '/week') return new Response(null, { status: 302, headers: { location: `/week/${latestWeek.week}`, 'cache-control': 'no-store' } });
+  if (url.pathname === '/feed.xml') return feedRoute(context);
   if (url.pathname === '/week/rss.xml') return send(weekFeed(context.frame.origin), 'application/rss+xml');
   if (head === 'week' && tail) return weekRoute(context, tail);
   if (head === 'og' && rest.length >= 2 && tail.endsWith('.png')) return og(context, rest[0] ?? '', rest.slice(1).join('/').slice(0, -4));
   if (head === 'api') {
     if (tail === 'health') return json({ ok: true, notices: index.snapshot.records.length });
+    if (tail === 'stamp-card') return stampCardApi(context);
     if (tail === 'runs') return runsApi(context);
     if (tail === 'check-model') return checkModelApi(context);
     if (tail === 'check-answer') return checkAnswerApi(context, request);
@@ -606,7 +651,7 @@ export async function respond(request: Request, env: Env, fixtures?: (path: stri
       sample: genrank.mode === 'fixture',
       collectedAt: index.snapshot.collected_at_kst,
       // Machine routes and images carry no footer, so they skip this read.
-      edition: /^\/(?:api|og|robots|sitemap|box\.ics|week\/rss)/.test(url.pathname) ? null : await genrank.edition(),
+      edition: /^\/(?:api|og|robots|sitemap|box\.ics|feed\.xml|week\/rss)/.test(url.pathname) ? null : await genrank.edition(),
     };
     const response = await route({ url, env, index, genrank, frame }, request);
     return response.status >= 400 ? unlisted(response) : response;

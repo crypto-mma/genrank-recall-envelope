@@ -85,23 +85,22 @@ const html = `<!doctype html><html lang="ko"><meta charset="utf-8">
 <link rel="stylesheet" href="${CDN}/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; background: #F2F4F6; color: #191F28; font-family: "Pretendard Variable"; word-break: keep-all; font-variant-numeric: tabular-nums; }
-.card { position: absolute; inset: 48px 48px 112px; padding: 52px 60px; background: #FFFFFF; border-radius: 24px; box-shadow: 0 2px 12px rgb(25 31 40 / 0.04); }
+body { width: 1200px; height: 630px; background: #FAF8F4; color: #1A1917; font-family: "Pretendard Variable"; word-break: keep-all; font-variant-numeric: tabular-nums; }
+.card { position: absolute; inset: 48px 48px 112px; padding: 52px 60px; background: #FFFDF9; border-radius: 24px; box-shadow: 0 2px 12px rgb(26 25 23 / 0.04); }
 .mark { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
 .mark svg { width: 36px; height: 36px; }
 h1 { margin-top: 50px; font-size: 74px; font-weight: 700; line-height: 1.24; letter-spacing: -0.035em; }
 h1 span { display: block; width: max-content; }
-#evidence { width: max-content; margin-top: 22px; font-size: 32px; font-weight: 500; letter-spacing: -0.01em; color: #4E5968; }
+#evidence { width: max-content; margin-top: 22px; font-size: 32px; font-weight: 500; letter-spacing: -0.01em; color: #57534A; }
 #pill { position: absolute; right: 60px; top: 46px; padding: 12px 22px; border: 2px solid; border-radius: 16px; font-size: 32px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; }
-/* Contrast on their own ground: red 4.9, gray 6.5, green 4.9, ink 15. */
-#pill.found { color: #C92434; background: #FFECEE; border-color: #FAD2D7; }
-#pill.brand { color: #4E5968; background: #F2F4F6; border-color: #F2F4F6; }
-#pill.clear { color: #087A52; background: #E8F8F0; border-color: #C8EBD9; }
-#pill.plain { color: #191F28; background: #F2F4F6; border-color: #F2F4F6; }
-.source { position: absolute; left: 108px; right: 108px; bottom: 40px; display: flex; justify-content: space-between; font-size: 25px; font-weight: 500; color: #4E5968; }
+#pill.found { color: #E11D48; background: #FFFBF8; border-color: #F3B3C0; }
+#pill.brand { color: #57534A; background: #F1ECE2; border-color: #F1ECE2; }
+#pill.clear { color: #0F766E; background: #EAF4F1; border-color: #BFDFD9; }
+#pill.plain { color: #1A1917; background: #F1ECE2; border-color: #F1ECE2; }
+.source { position: absolute; left: 108px; right: 108px; bottom: 40px; display: flex; justify-content: space-between; font-size: 25px; font-weight: 500; color: #57534A; }
 </style>
 <div class="card">
-  <p class="mark">${icon.envelope}리콜 봉투</p>
+  <p class="mark">${icon.mark}리콜 봉투</p>
   <h1></h1><p id="evidence"></p>
   <p id="pill"></p>
 </div>

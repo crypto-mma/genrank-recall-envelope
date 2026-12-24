@@ -117,17 +117,17 @@ ${evidenceCard(latestWeek)}
 </section>
 
 <nav class="card ways" aria-labelledby="ways-title">
-  <h2 id="ways-title">바로 가기</h2>
+  <h2 id="ways-title">따로 열리는 화면</h2>
   <ul>
-    ${way('질문', [['/question/lightweight-strollers-travel-ko', '여행용 경량 유모차'], ['/question/suvs-offer-value-price-ko', '가성비 좋은 SUV']])}
-    ${way('카테고리', [['/category/products-baby-strollers', '유모차'], ['/category/products-electronics-power', '보조배터리'], ['/category/products-vehicles-suvs', 'SUV']])}
-    ${way('제품', [['/recall/kats-10020829', '스토케 요요3'], ['/recall/kats-10021263', '앤커 A1642'], ['/brand/bugaboo', '부가부']])}
-    ${way('기록', [[`/week/${latestWeek.week}`, `${latestWeek.week}주`], ['/week/rss.xml', 'RSS']])}
+    ${way('브랜드', '/brand/stokke', '스토케 공표와 대상 모델', [['/brand/bugaboo', '부가부'], ['/recall/kats-10021263', '앤커 A1642 공표']])}
+    ${way('카테고리', '/category/strollers', '유모차 AI 추천과 공표 대조', [['/category/power-banks', '보조배터리'], ['/category/suvs', 'SUV']])}
+    ${way('질문', '/q/lightweight-strollers-travel-ko', '"여행용으로 좋은 경량 유모차는?"', [['/q/suvs-offer-value-price-ko', '가성비 좋은 SUV']])}
+    ${way('주간 기록', `/week/${latestWeek.week}`, `${latestWeek.week}주 대조 기록`, [['/feed.xml', 'RSS']])}
   </ul>
 </nav>`;
 }
 
-const way = (kind: string, links: [string, string][]) => html`<li><span>${kind}</span>${links.map(([href, words]) => html`<a href="${href}">${words}</a>`)}</li>`;
+const way = (kind: string, href: string, title: string, more: [string, string][]) => html`<li><span>${kind}</span><p><a href="${href}"><b>${title}</b><span class="code">${href}</span></a>${more.map(([to, words]) => html`<a class="way-more" href="${to}">${words}</a>`)}</p></li>`;
 
 /** One category: its page, its GenRank source and the three names AI gives most often. */
 function shelf(index: RecallIndex, category: Category, week: string | null): Raw {

@@ -72,7 +72,7 @@ const TITLES = {
     .mark { left: 340px; top: 212px; width: 128px; height: 128px; border-radius: 36px; background: #191F28; color: #fff; display: grid; place-items: center; }
     .mark svg { width: 72px; height: 72px; }
   </style>
-  <div class="card" data-in="0"></div><div class="mark" data-in="0.15">${icon.envelope}</div>
+  <div class="card" data-in="0"></div><div class="mark" data-in="0.15">${icon.mark}</div>
   <h1 data-in="0.3" style="left:336px;top:366px;font-size:136px;line-height:1.2;font-weight:800;letter-spacing:-0.045em">리콜 봉투</h1>
   <p data-in="0.5" style="left:340px;top:540px;font:600 60px/1.3 'JetBrains Mono';letter-spacing:-0.04em">recall-envelope.vercel.app</p>
   <p data-in="0.8" style="left:340px;top:716px;font-size:42px;font-weight:700">출처: GenRank.com · GenRank API v2로 제작</p>

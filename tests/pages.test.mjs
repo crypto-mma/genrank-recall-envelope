@@ -192,11 +192,27 @@ describe('crawlers and machines', () => {
     }
   });
 
+  it('gives the four example addresses their own title, description, image and full address', async () => {
+    const examples = { '/brand/stokke': '/brand/stokke', '/category/strollers': '/category/products-baby-strollers', '/q/lightweight-strollers-travel-ko': '/question/lightweight-strollers-travel-ko', '/week/2026-52': '/week/2026-52' };
+    const seen = [new Set(), new Set(), new Set()];
+    for (const [path, full] of Object.entries(examples)) {
+      const { status, text } = await render(path);
+      expect(status, path).toBe(200);
+      expect(tag(text, /<link rel="canonical" href="([^"]+)"/), path).toBe(`https://recall.example${full}`);
+      const image = tag(text, /<meta property="og:image" content="([^"]+)"/);
+      expect(pngSize((await render(new URL(image).pathname)).bytes), path).toEqual([1200, 630]);
+      [tag(text, /<title>([^<]+)</), tag(text, /<meta name="description" content="([^"]+)"/), image].forEach((value, at) => seen[at].add(value));
+    }
+    for (const values of seen) expect(values.size).toBe(4);
+    expect((await render('/category/nope')).status).toBe(404);
+    expect((await render('/q/nope')).status).toBe(404);
+  });
+
   it('links pages of every kind from the front page', async () => {
     const { text } = await render('/');
     const ways = tag(text, /<nav class="card ways"[^>]*>([\s\S]+?)<\/nav>/);
     const links = [...ways.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
-    for (const kind of ['/question/', '/category/', '/recall/', '/brand/', '/week/']) expect(links.some((href) => href.startsWith(kind)), kind).toBe(true);
+    for (const kind of ['/q/', '/category/', '/recall/', '/brand/', '/week/']) expect(links.some((href) => href.startsWith(kind)), kind).toBe(true);
     for (const href of links) expect((await render(href)).status, href).toBe(200);
   });
 

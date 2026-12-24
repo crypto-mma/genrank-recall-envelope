@@ -54,7 +54,7 @@ const xml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charC
 export const weekSummary = ({ matched_brands, matched_notices, recommendation_questions: group, new_notices, mandatory_notices }: WeekRecord) =>
   `AI 추천 상위 브랜드 ${matched_brands}곳에 정부 공표 ${matched_notices}건. 추천 답변 ${group.answers.toLocaleString('ko-KR')}건 중 리콜을 말한 답변 ${group.speaking_of_a_recall}건. 새로 올라온 공표 ${new_notices.count}건. 강제 회수 ${mandatory_notices.all.toLocaleString('ko-KR')}건 중 상위 브랜드 것 ${mandatory_notices.of_ranked_brands}건.`;
 
-export function weekFeed(origin: string, weeks: WeekRecord[] = WEEKS): string {
+export function weekFeed(origin: string, weeks: WeekRecord[] = WEEKS, self = '/week/rss.xml'): string {
   const items = [...weeks].reverse().map((record) => {
     const url = `${origin}/week/${record.week}`;
     return `<item><title>${xml(`${record.week}주 AI 추천과 정부 공표 대조`)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><pubDate>${new Date(record.recorded_at).toUTCString()}</pubDate><description>${xml(`${weekSummary(record)} 출처: GenRank.com`)}</description></item>`;
@@ -63,7 +63,7 @@ export function weekFeed(origin: string, weeks: WeekRecord[] = WEEKS): string {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>리콜 봉투 주간 기록</title>
 <link>${origin}/week/${(weeks.at(-1) as WeekRecord).week}</link>
-<atom:link href="${origin}/week/rss.xml" rel="self" type="application/rss+xml"/>
+<atom:link href="${origin}${self}" rel="self" type="application/rss+xml"/>
 <description>AI 추천 브랜드와 정부 리콜·회수 공표를 매주 대조한 기록</description>
 <language>ko</language>
 <ttl>720</ttl>

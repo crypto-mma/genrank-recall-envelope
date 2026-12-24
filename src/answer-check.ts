@@ -14,6 +14,8 @@ export const MOST_UPSTREAM = 5;
 
 export interface Place {
   rank: number;
+  /** Last week's rank; null when it was unranked, absent when the source does not say. */
+  previous?: number | null | undefined;
   category: string;
   key: string;
   /** The ranked name, which can be another product of the same brand. */
@@ -50,7 +52,7 @@ interface Listing {
   key: string;
   name: string;
   week: string | null;
-  rows: { rank: number; name: string; slug: string | null }[];
+  rows: { rank: number; previous_rank?: number | null; name: string; slug: string | null }[];
 }
 
 /** Ending that can follow a name in a Korean sentence, as in 앤커는 or 부가부의. */
@@ -344,7 +346,7 @@ function codesIn(index: RecallIndex, text: string, mentions: Mention[]) {
 function placeIn(index: RecallIndex, lists: Listing[], mention: Mention, scope: RecallCategory | undefined): Place | null {
   const wanted = squash(plainName(mention.name));
   const places = (same: (name: string) => boolean) =>
-    lists.flatMap(({ key, name: category, week, rows }) => rows.filter(({ name }) => same(name)).map(({ rank, name, slug }) => ({ rank, category, key, name, slug, week })));
+    lists.flatMap(({ key, name: category, week, rows }) => rows.filter(({ name }) => same(name)).map(({ rank, previous_rank: previous, name, slug }) => ({ rank, previous, category, key, name, slug, week })));
   const exact = places((name) => squash(plainName(name)) === wanted);
   // 쏘렌토 is what GenRank ranks as 기아 쏘렌토.
   const sameModel = mention.match.product && !exact.length ? places((name) => matchBrand(index, name, [], scope).slug === mention.match.slug && squash(name).endsWith(squash(mention.match.product))) : [];
